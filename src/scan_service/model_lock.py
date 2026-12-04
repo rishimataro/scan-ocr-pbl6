@@ -8,6 +8,7 @@ from pathlib import Path
 from .config import ROOT
 
 MANIFEST = ROOT / 'configs/research_assets.json'
+EXTERNAL_MANIFEST = ROOT / 'configs/f03_external_models.json'   # third-party pretrained models (UVDoc, PP-OCRv5 det)
 
 
 class ModelLockError(RuntimeError):
@@ -34,9 +35,17 @@ def manifest_profiles(manifest_path: Path = MANIFEST) -> dict:
     return {profile['id']: profile for profile in manifest['profiles']}
 
 
-def verify_profiles(profile_ids, manifest_path: Path = MANIFEST, root: Path = ROOT) -> dict:
-    """Return {profile_id: {path, sha256, ref}} after hashing every requested checkpoint."""
+def verify_profiles(profile_ids, manifest_path: Path = MANIFEST, root: Path = ROOT,
+                    extra_manifests=(EXTERNAL_MANIFEST,)) -> dict:
+    """Return {profile_id: {path, sha256, ref}} after hashing every requested checkpoint.
+
+    Ids are looked up in the F01 manifest first, then in `extra_manifests` (an id may not appear twice)."""
     profiles = manifest_profiles(manifest_path)
+    for extra in extra_manifests:
+        for profile_id, profile in manifest_profiles(extra).items():
+            if profile_id in profiles:
+                raise ModelLockError(f'Profile mô hình bị khai báo hai lần: {profile_id}')
+            profiles[profile_id] = profile
     locked = {}
     for profile_id in profile_ids:
         if profile_id not in profiles:

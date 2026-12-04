@@ -52,4 +52,12 @@ class Settings:
     def locked_profile_ids(self) -> tuple:
         if self.lock_profiles is not None:
             return tuple(self.lock_profiles)
-        return tuple(self.profile().get('lock_profiles', ()))
+        profile = self.profile()
+        ids = list(profile.get('lock_profiles', ()))
+        # third-party models are required only when the profile turns their step on
+        geometry, lines = profile.get('geometry') or {}, profile.get('lines') or {}
+        if geometry.get('dewarp') == 'uvdoc':
+            ids.append(geometry.get('dewarp_profile', 'uvdocBest'))
+        if lines.get('detector') == 'ppocr_det' and lines.get('detector_profile'):
+            ids.append(lines['detector_profile'])
+        return tuple(dict.fromkeys(ids))

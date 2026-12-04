@@ -1,0 +1,141 @@
+"""T079/T080: the Processor uses UVDoc geometry and the PP-OCRv5 line detector, with a visible fallback.
+
+The detector runs through tests/f03/fake_text_det_worker.py (test-only process); the recognizer test replaces
+only `predict` in a test subclass. No model is loaded except UVDoc, and that test skips without its weights.
+"""
+import sys
+import unittest
+
+import numpy as np
+
+from . import ROOT
+from .support import temp_settings
+from scan_service.adapters.geometry import rectify
+from scan_service.adapters.recognizer import Recognizer
+from scan_service.pipeline import Processor
+from scan_service.store import Store
+
+FAKE = ROOT / 'tests/f03/fake_text_det_worker.py'
+UVDOC = ROOT / 'models/dewarp/uvdoc_best_model.pkl'
+
+
+def processor(**profile):
+    settings, _ = temp_settings(profile_overrides=profile)
+    store = Store(settings)
+    full = settings.profile()
+    return Processor(store, settings, {}, full, store.ensure_profile(full))
+
+
+def fake_lines(**extra):
+    return {'detector': 'ppocr_det', 'python': sys.executable, 'script': str(FAKE), 'pad': 0.15, 'timeout_s': 20,
+            **extra}
+
+
+class LineStageTests(unittest.TestCase):
+    def test_detector_lines_carry_polygons_in_reading_order(self):
+        proc = processor(lines=fake_lines())
+        img = np.full((200, 300, 3), 255, np.uint8)
+        try:
+            selected, matrix, items, record, warnings = proc.detect_lines(img, img)
+        finally:
+            proc.close()
+        self.assertIs(selected, img)
+        np.testing.assert_allclose(matrix, np.eye(3))
+        self.assertEqual(record['detector'], 'ppocr_det')
+        self.assertEqual(record['count'], 3)
+        self.assertEqual(warnings, [])
+        self.assertEqual([it['bbox'][1] for it in items[:2]], [10, 60])
+        self.assertTrue(all(len(it['poly']) == 4 for it in items))
+
+    def test_detector_failure_falls_back_to_projection_with_a_warning(self):
+        proc = processor(lines=fake_lines(python=str(ROOT / 'no/such/python.exe')))
+        img = np.full((200, 300, 3), 255, np.uint8)
+        _selected, _matrix, items, record, warnings = proc.detect_lines(img, img)
+        proc.close()
+        self.assertEqual(record['detector'], 'projection')
+        self.assertIn('fallback_reason', record)
+        self.assertEqual(warnings, ['lines_fallback_projection'])
+        self.assertTrue(all(it.get('poly') is None for it in items))
+
+    def test_projection_when_configured_has_no_warning(self):
+        proc = processor()                     # temp_settings default: projection, no detector process
+        img = np.full((200, 300, 3), 255, np.uint8)
+        _s, _m, _items, record, warnings = proc.detect_lines(img, img)
+        self.assertEqual(record['detector'], 'projection')
+        self.assertNotIn('fallback_reason', record)
+        self.assertEqual(warnings, [])
+
+
+class EchoRecognizer(Recognizer):
+    """Test double: answers with each crop's size instead of running VietOCR."""
+    def __init__(self):                        # noqa: D401 - no model
+        self.calls = []
+
+    def predict(self, images, fast=None):
+        self.calls.append([im.size for im in images])
+        return [(f'{im.size[0]}x{im.size[1]}', 0.5) for im in images]
+
+
+class ReadPolysTests(unittest.TestCase):
+    def test_each_polygon_is_cropped_padded_and_long_lines_are_split(self):
+        img = np.full((300, 2000, 3), 255, np.uint8)
+        img[100:130, 50:1950] = 0
+        polys = [[[50, 20], [250, 20], [250, 50], [50, 50]],          # short: 200 x 30
+                 [[50, 100], [1950, 100], [1950, 130], [50, 130]],    # long: split into chunks
+                 [[5, 5], [7, 5], [7, 7], [5, 7]]]                    # too small: empty text
+        rec = EchoRecognizer()
+        out = rec.read_polys(img, polys, pad=0.2)
+        self.assertEqual(len(out), 3)
+        self.assertEqual(out[0], ('212x42', 0.5))
+        self.assertGreater(len(out[1][0].split()), 1, 'a 63:1 line must be read in several chunks')
+        self.assertEqual(out[2], ('', None))
+
+
+class GeometryStageTests(unittest.TestCase):
+    def test_dewarp_none_is_the_old_rectify(self):
+        proc = processor(geometry={'dewarp': 'none'})
+        img = np.full((400, 300, 3), 200, np.uint8)
+        got, matrix, info = proc.prepare_geometry(img, {'rotation': 90})
+        want, want_matrix, _ = rectify(img, None, 90, auto=True)
+        np.testing.assert_array_equal(got, want)
+        np.testing.assert_allclose(matrix, want_matrix)
+        self.assertEqual(info['dewarp'], 'none')
+
+    @unittest.skipUnless(UVDOC.is_file(), 'Thiếu trọng số UVDoc (models/dewarp/uvdoc_best_model.pkl).')
+    def test_uvdoc_is_locked_and_marked_nonlinear(self):
+        proc = processor(geometry={'dewarp': 'uvdoc', 'dewarp_profile': 'uvdocBest', 'user_corner_margin': 0.06})
+        img = np.full((400, 300, 3), 200, np.uint8)
+        out, _matrix, info = proc.prepare_geometry(img, {'rotation': 0})
+        self.assertEqual(out.shape, img.shape)
+        self.assertEqual(info['dewarp'], 'uvdoc')
+        self.assertIn('uvdocBest', proc.locked)
+        self.assertEqual(proc.geometry_warnings(info), ['geometry_dewarp_nonlinear'])
+        self.assertEqual(proc.geometry_warnings({'dewarp': 'none'}), [])
+
+
+class PortableConfigTests(unittest.TestCase):
+    def test_locked_models_follow_the_enabled_steps(self):
+        from scan_service.config import Settings
+        on = Settings(profile_overrides={}).locked_profile_ids()
+        self.assertTrue({'uvdocBest', 'ppocrV5ServerDet'} <= set(on))
+        off = Settings(profile_overrides={'geometry': {'dewarp': 'none'},
+                                          'lines': {'detector': 'projection'}}).locked_profile_ids()
+        self.assertFalse({'uvdocBest', 'ppocrV5ServerDet'} & set(off))
+        self.assertIn('deployedVietOCRInheritedStage3', off)
+
+    def test_paddle_python_resolves_on_windows_and_posix_layouts(self):
+        import tempfile
+        from pathlib import Path
+        from scan_service.adapters.text_detector import resolve_python
+        root = Path(tempfile.mkdtemp())
+        (root / 'venv/bin').mkdir(parents=True)
+        (root / 'venv/bin/python').write_text('')
+        self.assertEqual(resolve_python('venv/Scripts/python.exe', root), root / 'venv/bin/python')
+        (root / 'venv/Scripts').mkdir()
+        (root / 'venv/Scripts/python.exe').write_text('')
+        self.assertEqual(resolve_python('venv/Scripts/python.exe', root), root / 'venv/Scripts/python.exe')
+        self.assertEqual(resolve_python('other/bin/python', root), root / 'other/bin/python')   # missing: as given
+
+
+if __name__ == '__main__':
+    unittest.main()

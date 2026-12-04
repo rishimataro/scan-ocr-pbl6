@@ -182,6 +182,8 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, proc
         yield
         stop.set()
         jobs.stop()
+        if hasattr(processor, 'close'):
+            processor.close()                       # PP-OCRv5 detection worker
 
     app = FastAPI(title='F03 scan service', version='1.0.0', docs_url=None, redoc_url=None, openapi_url=None,
                   lifespan=lifespan)
@@ -310,7 +312,34 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, proc
         except GeometryError as error:
             raise ApiProblem(422, 'INVALID_INPUT', str(error)) from error
         merged = {**(page['prepare_json'] or {}), **prepare}
+        # a new crop invalidates the stored quality check; a non-zero rotation is the user's choice (no auto-orient)
+        merged.pop('quality', None)
+        merged['rotation_source'] = 'user' if prepare['rotation'] else 'auto'
         return page_out(store, store.set_prepare(page_id, merged))
+
+    def owned_page(document_id, page_id, user):
+        owned_document(document_id, user)
+        page = store.get_page(page_id)
+        if page is None or page['document_id'] != document_id:
+            raise ApiProblem(404, 'NOT_FOUND', 'Không tìm thấy trang.')
+        return page
+
+    @app.get(prefix + '/documents/{document_id}/pages/{page_id}/quality')
+    def get_quality(document_id: str, page_id: str, authorization: str | None = Header(default=None)):
+        from .adapters.quality import report
+        page = owned_page(document_id, page_id, user_of(authorization))
+        return report(page_id, (page['prepare_json'] or {}).get('quality'))
+
+    @app.post(prefix + '/documents/{document_id}/pages/{page_id}/quality', status_code=202)
+    def post_quality(document_id: str, page_id: str, authorization: str | None = Header(default=None)):
+        user = user_of(authorization)
+        owned_page(document_id, page_id, user)
+        if not (profile.get('quality') or {}).get('thresholds'):
+            raise ApiProblem(503, 'SERVICE_UNAVAILABLE', 'Chưa có ngưỡng chất lượng đã hiệu chỉnh.')
+        job = store.create_job(document_id, user, 'quality', {'page_ids': [page_id]}, profile['id'])
+        jobs.submit(job['id'])
+        store.touch_document(document_id)
+        return job_out(job)
 
     @app.post(prefix + '/documents/{document_id}/jobs', status_code=202)
     def post_jobs(document_id: str, body: JobCreate, authorization: str | None = Header(default=None),

@@ -1,4 +1,6 @@
-// Upload -> process -> export DOCX -> download, with idempotency keys kept for resends (edge case: network loss).
+// Upload -> corners (op 5) -> server quality check (op 6, FR-003) -> process -> export DOCX -> download, with
+// idempotency keys kept for resends (edge case: network loss). A quality warning pauses before processing so the
+// user can retake the photo or go on (T048).
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -7,23 +9,40 @@ import 'package:http/http.dart' as http;
 import '../api/client.dart';
 
 class PageImage {
-  PageImage(this.bytes, this.mime, this.name);
+  PageImage(this.bytes, this.mime, this.name, {this.corners, this.preview});
+
+  /// The original photo, uploaded as is (the server keeps it and rectifies with [corners]).
   final Uint8List bytes;
   final String mime;
   final String name;
+
+  /// Page corners in [bytes] pixels, TL-TR-BR-BL; null = the server detects them.
+  final List<List<double>>? corners;
+
+  /// On-device rectified preview (JPEG) shown in the page grid; never uploaded.
+  final Uint8List? preview;
 }
 
-enum JobStage { uploading, processing, exporting, done, failed, cancelled }
+/// Quality flags of one page, for the warning banner.
+class PageQualityIssue {
+  const PageQualityIssue(this.pageIndex, this.flags, this.severity);
+  final int pageIndex;
+  final List<String> flags;
+  final String severity;
+}
+
+enum JobStage { uploading, checkingQuality, qualityReview, processing, exporting, done, failed, cancelled }
 
 class JobViewState {
   const JobViewState(this.stage, {this.progress = 0, this.message, this.filePath, this.lowConfidence = const [],
-      this.warnings = const []});
+      this.warnings = const [], this.qualityIssues = const []});
   final JobStage stage;
   final int progress;
   final String? message;
   final String? filePath;
   final List<LowConfidenceLine> lowConfidence;
   final List<String> warnings;
+  final List<PageQualityIssue> qualityIssues;
 }
 
 typedef SaveFile = Future<String> Function(String name, List<int> bytes);
@@ -40,6 +59,9 @@ class JobRepository {
   String? _jobId;
   final _pageKeys = <int, String>{};
   final _uploaded = <int>{};
+  final _pageIds = <int, String>{};
+  final _prepared = <int>{};
+  bool _qualityChecked = false;
   String? _jobKey;
 
   /// Upload every page not yet uploaded (same keys on resend), then process and export.
@@ -50,19 +72,67 @@ class JobRepository {
       for (var i = 0; i < pages.length; i++) {
         if (_uploaded.contains(i)) continue;
         final page = pages[i];
-        await api.uploadPage(_documentId!, page.bytes, page.name, page.mime,
+        final ids = await api.uploadPage(_documentId!, page.bytes, page.name, page.mime,
             idempotencyKey: _pageKeys.putIfAbsent(i, newIdempotencyKey));
+        _pageIds[i] = ids.single;
         _uploaded.add(i);
         yield JobViewState(JobStage.uploading, progress: (100 * (i + 1) / pages.length).round());
       }
-      final job = await api.createJob(_documentId!, idempotencyKey: _jobKey ??= newIdempotencyKey());
-      _jobId = job.id;
-      yield* _follow(job);
+      for (var i = 0; i < pages.length; i++) {
+        if (_prepared.contains(i) || pages[i].corners == null) continue;
+        await api.setPrepare(_documentId!, _pageIds[i]!, corners: pages[i].corners);
+        _prepared.add(i);
+      }
+      if (!_qualityChecked) {
+        yield const JobViewState(JobStage.checkingQuality);
+        final issues = await _checkQuality(pages.length);
+        _qualityChecked = true;
+        if (issues.isNotEmpty) {
+          yield JobViewState(JobStage.qualityReview, qualityIssues: issues);
+          return;                                   // wait for proceed() or a retake
+        }
+      }
+      yield* _process();
     } on ApiProblem catch (problem) {
       yield JobViewState(JobStage.failed, message: problem.detail.isEmpty ? 'Lỗi máy chủ (${problem.code}).' : problem.detail);
     } on http.ClientException {
       yield const JobViewState(JobStage.failed, message: _networkMessage);
     }
+  }
+
+  /// The user saw the quality warning and chose to process anyway.
+  Stream<JobViewState> proceed() async* {
+    try {
+      yield* _process();
+    } on ApiProblem catch (problem) {
+      yield JobViewState(JobStage.failed, message: problem.detail.isEmpty ? 'Lỗi máy chủ (${problem.code}).' : problem.detail);
+    } on http.ClientException {
+      yield const JobViewState(JobStage.failed, message: _networkMessage);
+    }
+  }
+
+  Stream<JobViewState> _process() async* {
+    final job = await api.createJob(_documentId!, idempotencyKey: _jobKey ??= newIdempotencyKey());
+    _jobId = job.id;
+    yield* _follow(job);
+  }
+
+  /// Server quality check of every uploaded page. A server without calibrated thresholds answers 503: the check is
+  /// then skipped (the IR keeps its `quality_not_evaluated` warning); any other error stops the flow.
+  Future<List<PageQualityIssue>> _checkQuality(int pageCount) async {
+    final issues = <PageQualityIssue>[];
+    for (var i = 0; i < pageCount; i++) {
+      final pageId = _pageIds[i]!;
+      try {
+        await _waitFor(await api.requestQuality(_documentId!, pageId), JobStage.checkingQuality, null);
+      } on ApiProblem catch (problem) {
+        if (problem.status == 503) return const [];
+        rethrow;
+      }
+      final quality = await api.getQuality(_documentId!, pageId);
+      if (quality.ready && quality.flags.isNotEmpty) issues.add(PageQualityIssue(i, quality.flags, quality.severity));
+    }
+    return issues;
   }
 
   /// Retry: a failed job gets a server-side retry; an interrupted upload resends with the same keys.

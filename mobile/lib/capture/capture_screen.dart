@@ -1,8 +1,12 @@
-// FR-001: take photos with the camera or pick from the gallery (live edge detection comes with US2).
+// FR-001/FR-002: take photos with the live page outline (US2) or pick from the gallery; every page goes through the
+// automatic crop and the 4-corner editor before it is added.
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../crop/crop_editor_screen.dart';
+import '../crop/crop_pipeline.dart';
 import '../jobs/job_repository.dart';
+import 'live_capture_screen.dart';
 
 typedef OpenJob = void Function(BuildContext context, List<PageImage> pages);
 
@@ -20,23 +24,33 @@ class _CaptureScreenState extends State<CaptureScreen> {
   final _pages = <PageImage>[];
   late final ImagePicker _picker = widget._picker ?? ImagePicker();
 
-  Future<void> _add(Future<List<XFile>> Function() pick) async {
-    final files = await pick();
+  Future<void> _camera() async {
+    if (_pages.length >= maxPages) return;
+    final page = await Navigator.of(context).push<PageImage>(
+        MaterialPageRoute(builder: (_) => LiveCaptureScreen(pageNumber: _pages.length + 1)));
+    if (page != null && mounted) setState(() => _pages.add(page));
+  }
+
+  Future<void> _gallery() async {
+    final files = await _picker.pickMultiImage(limit: maxPages - _pages.length);
     for (final file in files) {
-      if (_pages.length >= maxPages) break;
-      final name = file.name.toLowerCase();
-      final mime = name.endsWith('.png') ? 'image/png' : 'image/jpeg';
-      _pages.add(PageImage(await file.readAsBytes(), mime, file.name));
+      if (_pages.length >= maxPages || !mounted) break;
+      final mime = file.name.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+      final CaptureDraft draft;
+      try {
+        draft = await prepareCapture(await file.readAsBytes(), mime);
+      } on FormatException {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Không đọc được ảnh ${file.name}.')));
+        }
+        continue;
+      }
+      if (!mounted) return;
+      final page = await Navigator.of(context).push<PageImage>(
+          MaterialPageRoute(builder: (_) => CropEditorScreen(draft: draft, name: file.name)));
+      if (page != null && mounted) setState(() => _pages.add(page));
     }
-    if (mounted) setState(() {});
   }
-
-  Future<List<XFile>> _camera() async {
-    final shot = await _picker.pickImage(source: ImageSource.camera, imageQuality: 95);
-    return shot == null ? const [] : [shot];
-  }
-
-  Future<List<XFile>> _gallery() => _picker.pickMultiImage(imageQuality: 95, limit: maxPages - _pages.length);
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +66,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
               children: [
                 for (var i = 0; i < _pages.length; i++)
                   Stack(fit: StackFit.expand, children: [
-                    Image.memory(_pages[i].bytes, fit: BoxFit.cover),
+                    Image.memory(_pages[i].preview ?? _pages[i].bytes, fit: BoxFit.cover),
                     Positioned(
                       right: 0,
                       top: 0,
@@ -70,10 +84,10 @@ class _CaptureScreenState extends State<CaptureScreen> {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: () => _add(_camera), icon: const Icon(Icons.photo_camera),
+            Expanded(child: OutlinedButton.icon(onPressed: _camera, icon: const Icon(Icons.photo_camera),
                 label: const Text('Chụp'))),
             const SizedBox(width: 8),
-            Expanded(child: OutlinedButton.icon(onPressed: () => _add(_gallery), icon: const Icon(Icons.photo_library),
+            Expanded(child: OutlinedButton.icon(onPressed: _gallery, icon: const Icon(Icons.photo_library),
                 label: const Text('Thư viện'))),
             const SizedBox(width: 8),
             Expanded(child: FilledButton(

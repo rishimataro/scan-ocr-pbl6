@@ -32,7 +32,10 @@ Map<String, dynamic> job(String id, String status, {int progress = 0, List<Strin
       'document_id': docId, 'warnings': warnings, 'revision_id': revision, 'output_id': output, 'error_code': error,
     };
 
-MockClient fakeServer({required List<Map<String, dynamic>> processStates, required List<String> seen}) {
+const qualityJobId = '00000000-0000-4000-8000-000000000007';
+
+MockClient fakeServer({required List<Map<String, dynamic>> processStates, required List<String> seen,
+    List<String> qualityFlags = const [], int? qualityPostStatus}) {
   var poll = 0;
   return MockClient((request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
@@ -52,6 +55,21 @@ MockClient fakeServer({required List<Map<String, dynamic>> processStates, requir
         expect(request.headers['Idempotency-Key'], isNotNull);
         return json({'source_ids': ['s'], 'pages': [{'id': pageId, 'page_index': 0, 'width_px': 4, 'height_px': 4,
           'original_artifact_id': 'a', 'prepare': {}}], 'warnings': []}, 201);
+      case 'PATCH /documents/$docId/pages/$pageId/prepare':
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        return json({'id': pageId, 'page_index': 0, 'width_px': 4, 'height_px': 4, 'original_artifact_id': 'a',
+          'prepare': body}, 200);
+      case 'POST /documents/$docId/pages/$pageId/quality':
+        if (qualityPostStatus != null) {
+          return json({'type': 'x', 'title': 'SERVICE_UNAVAILABLE', 'status': qualityPostStatus,
+            'code': 'SERVICE_UNAVAILABLE', 'detail': 'no thresholds', 'request_id': 'r', 'errors': []}, qualityPostStatus);
+        }
+        return json({...job(qualityJobId, 'QUEUED'), 'kind': 'quality'}, 202);
+      case 'GET /jobs/$qualityJobId':
+        return json({...job(qualityJobId, 'SUCCEEDED', progress: 100), 'kind': 'quality'}, 200);
+      case 'GET /documents/$docId/pages/$pageId/quality':
+        return json({'page_id': pageId, 'status': 'ready', 'features': {'sharpness': 0.2}, 'flags': qualityFlags,
+          'severity': qualityFlags.isEmpty ? 'clean' : 'mild'}, 200);
       case 'POST /documents/$docId/jobs':
         return json(job(jobId, 'QUEUED'), 202);
       case 'GET /jobs/$jobId':
@@ -76,8 +94,16 @@ MockClient fakeServer({required List<Map<String, dynamic>> processStates, requir
   });
 }
 
-Widget app(JobRepository repository) => MaterialApp(
-    home: JobScreen(repository: repository, pages: [PageImage(Uint8List.fromList([1, 2, 3]), 'image/jpeg', 'a.jpg')]));
+Widget app(JobRepository repository, {List<List<double>>? corners}) => MaterialApp(
+    home: JobScreen(repository: repository,
+        pages: [PageImage(Uint8List.fromList([1, 2, 3]), 'image/jpeg', 'a.jpg', corners: corners)]));
+
+JobRepository repo(MockClient client) => JobRepository(
+    api: ScanApi(baseUrl: Uri.parse('https://scan.test/api/v1'), client: client, tokens: MemoryTokens()),
+    pollInterval: Duration.zero,
+    save: (name, bytes) async => '/docs/$name');
+
+final doneStates = [job(jobId, 'SUCCEEDED', progress: 100, revision: revId)];
 
 void main() {
   testWidgets('one page: upload, process, export, show low-confidence line', (tester) async {
@@ -100,8 +126,58 @@ void main() {
     expect(find.text('Độc lập - Tự do'), findsOneWidget);
     expect(saved.values.single, [80, 75, 3, 4]);
     expect(seen, containsAllInOrder(['POST /auth/device', 'POST /documents', 'POST /documents/$docId/sources',
+      'POST /documents/$docId/pages/$pageId/quality', 'GET /documents/$docId/pages/$pageId/quality',
       'POST /documents/$docId/jobs', 'GET /jobs/$jobId', 'POST /documents/$docId/exports',
       'GET /exports/$exportId/download']));
+    expect(seen, isNot(contains('PATCH /documents/$docId/pages/$pageId/prepare')), reason: 'no corners -> server finds them');
+  });
+
+  testWidgets('T045: corners from the crop editor go to operation 5 before processing', (tester) async {
+    final seen = <String>[];
+    await tester.pumpWidget(app(repo(fakeServer(processStates: doneStates, seen: seen)),
+        corners: [[1, 1], [3, 1], [3, 3], [1, 3]]));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn tất'), findsOneWidget);
+    expect(seen, containsAllInOrder(['POST /documents/$docId/sources', 'PATCH /documents/$docId/pages/$pageId/prepare',
+      'POST /documents/$docId/pages/$pageId/quality', 'POST /documents/$docId/jobs']));
+  });
+
+  testWidgets('T048: quality warning pauses before processing; "Vẫn xử lý" continues', (tester) async {
+    final seen = <String>[];
+    await tester.pumpWidget(app(repo(fakeServer(processStates: doneStates, seen: seen, qualityFlags: ['blur', 'glare']))));
+    await tester.pumpAndSettle();
+    expect(find.text('Trang 1: ảnh bị mờ, ảnh bị lóa sáng'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Chụp lại'), findsOneWidget);
+    expect(seen, isNot(contains('POST /documents/$docId/jobs')), reason: 'nothing is processed before the user decides');
+    await tester.tap(find.text('Vẫn xử lý'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn tất'), findsOneWidget);
+    expect(seen, contains('POST /documents/$docId/jobs'));
+  });
+
+  testWidgets('T048: "Chụp lại" returns to the capture screen without processing', (tester) async {
+    final seen = <String>[];
+    Object? popped;
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) => TextButton(
+        onPressed: () async {
+          popped = await Navigator.of(context).push(MaterialPageRoute<Object>(builder: (_) => JobScreen(
+              repository: repo(fakeServer(processStates: doneStates, seen: seen, qualityFlags: ['dark'])),
+              pages: [PageImage(Uint8List.fromList([1, 2, 3]), 'image/jpeg', 'a.jpg')])));
+        },
+        child: const Text('open')))));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trang 1: ảnh quá tối'), findsOneWidget);
+    await tester.tap(find.text('Chụp lại'));
+    await tester.pumpAndSettle();
+    expect(popped, JobScreen.retakeResult);
+    expect(seen, isNot(contains('POST /documents/$docId/jobs')));
+  });
+
+  testWidgets('server without calibrated thresholds (503): quality check skipped, processing goes on', (tester) async {
+    await tester.pumpWidget(app(repo(fakeServer(processStates: doneStates, seen: <String>[], qualityPostStatus: 503))));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn tất'), findsOneWidget);
   });
 
   testWidgets('failed job shows Vietnamese message and retry button', (tester) async {

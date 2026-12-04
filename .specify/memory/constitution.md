@@ -1,15 +1,17 @@
 <!--
 Sync Impact Report
-- Version change: template (unversioned) → 1.0.0 (first ratification)
-- Principles: template placeholders replaced by 10 principles (I–X), taken from
-  docs/audit/2026-12-04/SPEC_KIT_ADOPTION_PLAN.md §2 and the user's decisions of 2026-12-04
-- Added sections: Technology & Data Constraints; Development Workflow & Quality Gates; Governance
-- Removed sections: none
-- Templates checked: .specify/templates/{spec,plan,tasks}-template.md have generic
-  "Constitution Check" slots; no edit needed
-- Dependent artifacts to re-check: specs/003-scan-to-word/plan.md (Constitution Check used the
-  same 10 principles as an interim gate)
-- Deferred TODOs: none
+- Version change: 1.1.0 → 1.2.0 (MINOR: bỏ điều khoản GPU trả phí vừa thêm ở 1.1.0; không bỏ nguyên tắc nào)
+- Modified principles:
+  - V. Riêng tư, bảo mật và quyền dữ liệu: bỏ điều kiện gửi ảnh tới máy chủ GPU thuê từ xa
+    (người dùng loại bỏ phương án Modal, 2026-12-05); giữ quy tắc token/secret
+  - VI. Thực tế tài nguyên: trở lại "MUST NOT tự khởi chạy job trả phí"; bỏ phần GPU trả phí từ xa
+  - I. giữ nguyên điều khoản "huấn luyện thêm có giới hạn" của 1.1.0 (người dùng 2026-12-05 tạm bỏ qua
+    phương án huấn luyện; điều khoản chỉ cho phép khi có yêu cầu riêng được duyệt)
+- Added sections: none
+- Removed sections: none (gạch đầu dòng Modal trong Technology & Data Constraints được bỏ)
+- Templates checked: .specify/templates/{spec,plan,tasks}-template.md không cần sửa
+- Dependent artifacts: specs/003-scan-to-word FR-017 giữ "không fine-tune" cho F03 (không mâu thuẫn)
+- Deferred TODOs: người dùng xác nhận yêu cầu đề tài gốc có cấm fine-tune hay không (chưa truy xuất được)
 -->
 # Constitution — Hệ thống số hóa tài liệu thông minh ứng dụng học sâu (VietOCR + NAFNet_M4)
 
@@ -21,6 +23,14 @@ Sync Impact Report
   di chuyển hay ghi đè; mọi phiên bản mới là file mới có hash.
 - Kiến trúc và trọng số VietOCR và NAFNet_M4 MUST NOT bị thay đổi hay fine-tune trong mọi
   feature, trừ khi có yêu cầu huấn luyện riêng được người dùng phê duyệt rõ ràng.
+- Huấn luyện thêm có giới hạn (được người dùng cho phép 2026-12-05) MUST thỏa tất cả:
+  - có yêu cầu huấn luyện riêng, được duyệt, ghi mục tiêu, dữ liệu, hạn mức chi phí và tiêu chí nhận;
+  - giữ nguyên kiến trúc, bộ ký tự và cấu hình đầu vào của mô hình gốc;
+  - trọng số mới là file mới có hash; trọng số gốc (VietOCR Stage 3, NAFNet M4/M4d) giữ nguyên
+    và luôn được báo cáo làm mốc so sánh;
+  - chỉ thay mô hình đang phục vụ khi đạt tiêu chí nhận trên tập test độc lập đã khóa (Principle III),
+    và sau khi spec của feature liên quan được sửa tương ứng;
+  - dữ liệu huấn luyện có quyền rõ; dữ liệu chưa rõ quyền chỉ cho ra mô hình dùng nghiên cứu.
 - Hệ thống đang phục vụ MUST kiểm SHA-256 trọng số với manifest nghiên cứu và từ chối chạy nếu lệch.
 - MUST NOT thay bộ nhận dạng bằng dịch vụ OCR/AI thương mại. Mô hình khác chỉ được dùng để so sánh.
 
@@ -49,6 +59,8 @@ với hash; bản xuất gắn đúng revision đã dùng.
 ### V. Riêng tư, bảo mật và quyền dữ liệu
 
 - Ảnh và văn bản người dùng MUST NOT gửi tới bên thứ ba hay dùng để huấn luyện khi chưa có đồng ý.
+- Token và secret của dịch vụ bên ngoài MUST do người dùng tự cấu hình trên máy (CLI hoặc kho secret),
+  MUST NOT xuất hiện trong chat, mã nguồn, tài liệu hay log.
 - Kết nối MUST được mã hóa. Truy cập MUST kiểm chủ sở hữu.
 - Log MUST NOT chứa văn bản OCR, ảnh hay secret.
 - Dữ liệu người dùng trên máy chủ MUST bị xóa theo thời hạn đã duyệt.
@@ -112,4 +124,4 @@ Kết quả trên tập val MUST được gắn nhãn "thăm dò".
   hay mục; PATCH khi chỉnh câu chữ.
 - Mỗi plan MUST có mục Constitution Check; mỗi review kiểm tuân thủ.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-04
+**Version**: 1.2.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-05

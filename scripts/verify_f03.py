@@ -24,7 +24,9 @@ from verify_f02 import DENIED, F01_TESTS, F02_TESTS
 F03_TESTS = ('f03.test_model_lock', 'f03.test_store', 'f03.test_auth', 'f03.test_contracts',
              'f03.test_jobs', 'f03.test_retention', 'f03.test_geometry', 'f03.test_ir_builder',
              'f03.test_docx_writer', 'f03.test_job_failures', 'f03.test_low_confidence',
-             'f03.test_recognizer_equivalence', 'f03.test_pipeline_single_page', 'f03.test_verify_f03')
+             'f03.test_recognizer_equivalence', 'f03.test_pipeline_single_page', 'f03.test_verify_f03',
+             'f03.test_quality', 'f03.test_orientation', 'f03.test_dewarp', 'f03.test_text_detector',
+             'f03.test_pipeline_lines')
 CORE_MIN_COVERAGE = 80.0
 REPORT_DIR = ROOT / 'outputs/f03'
 ENV = {**os.environ, 'PYTHONUTF8': '1', 'PYTHONDONTWRITEBYTECODE': '1'}

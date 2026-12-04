@@ -3,11 +3,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../quality/quality_banner.dart';
 import 'job_repository.dart';
 import 'low_confidence_view.dart';
 
 class JobScreen extends StatefulWidget {
+  /// Pops with [retakeResult] when the user chooses to retake after a quality warning.
   const JobScreen({super.key, required this.repository, required this.pages});
+  static const retakeResult = 'retake';
   final JobRepository repository;
   final List<PageImage> pages;
 
@@ -40,6 +43,8 @@ class _JobScreenState extends State<JobScreen> {
 
   String get _label => switch (_state.stage) {
         JobStage.uploading => 'Đang tải ảnh lên… ${_state.progress}%',
+        JobStage.checkingQuality => 'Đang kiểm tra chất lượng ảnh…',
+        JobStage.qualityReview => 'Cần bạn xem lại ảnh',
         JobStage.processing => 'Đang xử lý… ${_state.progress}%',
         JobStage.exporting => 'Đang tạo file Word…',
         JobStage.done => 'Hoàn tất',
@@ -49,15 +54,28 @@ class _JobScreenState extends State<JobScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final busy = const {JobStage.uploading, JobStage.processing, JobStage.exporting}.contains(_state.stage);
+    final busy = const {JobStage.uploading, JobStage.checkingQuality, JobStage.processing, JobStage.exporting}
+        .contains(_state.stage);
     return Scaffold(
       appBar: AppBar(title: const Text('Xử lý tài liệu')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (_state.stage == JobStage.qualityReview) ...[
+            QualityBanner(
+              issues: _state.qualityIssues,
+              onRetake: () => Navigator.of(context).pop(JobScreen.retakeResult),
+              onProceed: () => _listen(widget.repository.proceed()),
+            ),
+            const SizedBox(height: 12),
+          ],
           Text(_label, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          if (busy) LinearProgressIndicator(value: _state.stage == JobStage.exporting ? null : _state.progress / 100),
+          if (busy)
+            LinearProgressIndicator(
+                value: const {JobStage.exporting, JobStage.checkingQuality}.contains(_state.stage)
+                    ? null
+                    : _state.progress / 100),
           if (_state.message != null) ...[
             const SizedBox(height: 12),
             Text(_state.message!, style: TextStyle(color: Theme.of(context).colorScheme.error)),

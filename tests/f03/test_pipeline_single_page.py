@@ -40,6 +40,13 @@ class SinglePagePipelineTests(unittest.TestCase):
             self.assertIn('enhance_uncalibrated', revision['ir']['warnings'])
             stages = {s['stage'] for s in store.stages(job['id'])}
             self.assertTrue({'geometry', 'quality', 'enhance', 'lines', 'recognize', 'ir'} <= stages)
+            # US2: quality evaluated (not SKIPPED) and orientation checked on an upright val page
+            quality_stage = [s for s in store.stages(job['id']) if s['stage'] == 'quality'][0]
+            self.assertEqual(quality_stage['state'], 'SUCCEEDED', quality_stage)
+            self.assertNotIn('quality_not_evaluated', revision['ir']['warnings'])
+            prepare = store.list_pages(doc['id'])[0]['prepare_json']
+            self.assertEqual(prepare['quality']['status'], 'ready')
+            self.assertIn(prepare['orientation']['rotation'], (0,), prepare['orientation'])
             export_job = client.post(f"/api/v1/documents/{doc['id']}/exports", headers={**headers, 'Idempotency-Key': 'e2e-exp-1'},
                                      json={'revision_id': job['revision_id'], 'format': 'docx', 'mode': 'editable',
                                            'pdf_kind': None, 'allow_partial': False, 'include_unreviewed': True}).json()

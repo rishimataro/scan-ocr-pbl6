@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-05",
+  "purpose": "F03 third-party pretrained models used as-is (no training). Pinned by SHA-256; the server refuses to start when a file differs (FR-017). Weights are local under models/ and are not committed.",
+  "profiles": [
+    {
+      "id": "uvdocBest",
+      "kind": "dewarp",
+      "description": "UVDoc best_model (Verhoeven et al., SIGGRAPH Asia 2023): page flattening, loaded with torch.load(weights_only=True).",
+      "checkpoint": {
+        "path": "models/dewarp/uvdoc_best_model.pkl",
+        "bytes": 32158393,
+        "sha256": "7e90861b8a516eb4bc51f84bd889cb77275743d2d1d3ca8091951ec9f2b7da23"
+      },
+      "source": {
+        "url": "https://github.com/tanguymagne/UVDoc/blob/4c9b82b537057aff2526e6dd118a847cdd072e82/model/best_model.pkl",
+        "commit": "4c9b82b537057aff2526e6dd118a847cdd072e82",
+        "git_blob_sha1": "418108b3fcc9b49df64cb3bae0f5506b3e406934"
+      },
+      "rights": {"license": "MIT", "license_file": "models/dewarp/UVDOC_LICENSE.txt"},
+      "approved": "2026-12-04, user download approval"
+    },
+    {
+      "id": "ppocrV5ServerDet",
+      "kind": "text_line_detection",
+      "description": "PP-OCRv5_server_det (DB detector), run in .venv-paddle by src/text_det_worker.py; recognition stays VietOCR.",
+      "checkpoint": {
+        "path": "models/text_det/PP-OCRv5_server_det/inference.pdiparams",
+        "bytes": 87932887,
+        "sha256": "183146fe9d9910352f68482f623bcbbb9fa7b9e8fa1463b9ad288cef00524d2d"
+      },
+      "source": {
+        "url": "https://huggingface.co/PaddlePaddle/PP-OCRv5_server_det/tree/ca867c897ecbca8873081573a802ad70d499cb94",
+        "commit": "ca867c897ecbca8873081573a802ad70d499cb94"
+      },
+      "rights": {"license": "Apache-2.0"},
+      "runtime": ".venv-paddle: Python 3.10, paddlepaddle==3.3.1, paddleocr==3.8.0",
+      "approved": "2026-12-04, user download approval"
+    }
+  ]
+}

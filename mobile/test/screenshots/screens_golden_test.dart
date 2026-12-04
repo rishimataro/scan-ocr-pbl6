@@ -4,6 +4,9 @@ import 'dart:io';
 
 import 'package:docscan/api/client.dart';
 import 'package:docscan/capture/capture_screen.dart';
+import 'package:docscan/crop/crop_editor_screen.dart';
+import 'package:docscan/crop/crop_pipeline.dart';
+import 'package:docscan/crop/quad.dart';
 import 'package:docscan/jobs/job_repository.dart';
 import 'package:docscan/jobs/job_screen.dart';
 import 'package:flutter/material.dart';
@@ -31,9 +34,11 @@ Widget frame(Widget home) => MaterialApp(
     theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true, fontFamily: 'Roboto'),
     home: home);
 
-JobRepository repo(List<Map<String, dynamic>> states, Duration poll) => JobRepository(
+JobRepository repo(List<Map<String, dynamic>> states, Duration poll, {List<String> qualityFlags = const []}) =>
+    JobRepository(
     api: ScanApi(baseUrl: Uri.parse('https://scan.test/api/v1'),
-        client: flow.fakeServer(processStates: states, seen: <String>[]), tokens: flow.MemoryTokens()),
+        client: flow.fakeServer(processStates: states, seen: <String>[], qualityFlags: qualityFlags),
+        tokens: flow.MemoryTokens()),
     pollInterval: poll,
     save: (name, bytes) async => '/storage/emulated/0/Documents/$name');
 
@@ -87,5 +92,33 @@ void main() {
         pages: pages)));
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04_failed.png'));
+  });
+
+  testWidgets('05 quality warning', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(frame(JobScreen(
+        repository: repo([flow.job(flow.jobId, 'SUCCEEDED', progress: 100, revision: flow.revId)], Duration.zero,
+            qualityFlags: ['blur', 'glare']),
+        pages: pages)));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/05_quality_warning.png'));
+  });
+
+  testWidgets('06 corner editor', (tester) async {
+    phone(tester);
+    final bytes = File('test/fixtures/crop/page_dark_desk.png').readAsBytesSync();
+    // corners as src/dewarp.py found them on this fixture (test/fixtures/crop/fixtures.json)
+    final quad = Quad(const [Pt(126.4, 166.4), Pt(822.4, 116.8), Pt(883.2, 1132.8), Pt(86.4, 1182.4)]);
+    final draft = CaptureDraft(upload: bytes, mime: 'image/png', width: 960, height: 1280, detected: quad,
+        preview: bytes, elapsedMs: 0);
+    await tester.pumpWidget(frame(CropEditorScreen(draft: draft, name: 'p.png')));
+    await tester.tap(find.text('Chỉnh góc'));
+    await tester.runAsync(() async {
+      for (final element in find.byType(Image).evaluate()) {
+        await precacheImage((element.widget as Image).image, element);
+      }
+    });
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/06_corner_editor.png'));
   });
 }

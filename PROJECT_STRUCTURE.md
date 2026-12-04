@@ -17,6 +17,28 @@ Cập nhật: 04/12/2026, sau đợt dọn dẹp.
 - **Code mới** đặt ở `src/`, `scripts/` và `mobile/`. Test đặt ở `tests/`.
 - **Đường dẫn cứng**: code nghiên cứu dùng đường dẫn cứng tới `data/`, `models/`, `reports/results/`… (xem `src/paths.py`). Vì vậy **không đổi tên các thư mục này**.
 
+## Mô hình bên ngoài của máy chủ F03 (cập nhật 05/12/2026)
+
+Máy chủ F03 dùng thêm hai mô hình có sẵn, dùng nguyên, không huấn luyện:
+- **UVDoc**: làm phẳng trang, giấy phép MIT.
+- **PP-OCRv5_server_det**: phát hiện dòng chữ, giấy phép Apache-2.0.
+
+Trọng số **không có trong Git** (`models/` bị bỏ qua). Nguồn, commit và SHA-256 ghi trong `configs/f03_external_models.json`; máy chủ kiểm SHA khi khởi động.
+
+Cài trên máy mới:
+1. Tải trọng số đúng commit trong manifest:
+   - `models/dewarp/uvdoc_best_model.pkl`
+   - toàn bộ thư mục `models/text_det/PP-OCRv5_server_det/`
+2. Tạo venv riêng cho bộ phát hiện dòng theo `requirements/paddle_det.txt` (Python 3.10).
+   Máy chủ tự tìm `Scripts/python.exe` trên Windows hoặc `bin/python` trên Linux.
+3. Muốn chạy khi chưa có các mô hình này, đặt trong `configs/f03_profile.json`:
+   - `"geometry": {"dewarp": "none"}`: chỉ nắn phối cảnh như trước;
+   - `"lines": {"detector": "projection"}`: tìm dòng như trước.
+
+   Bước nào tắt thì máy chủ không kiểm trọng số của bước đó.
+
+Nếu bộ phát hiện dòng lỗi khi đang chạy, máy chủ dùng cách tìm dòng cũ và ghi cảnh báo `lines_fallback_projection` cho trang.
+
 ## Sơ đồ
 
 ```

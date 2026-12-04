@@ -1,4 +1,4 @@
-"""Job processor: geometry -> quality (stub until US2) -> enhance -> lines -> recognize -> IR; and DOCX export.
+"""Job processor: geometry (+ orientation) -> quality -> enhance -> lines -> recognize -> IR; DOCX export; quality jobs.
 
 Every stage writes processing_stages with duration (ms) and the model SHA it used. Per-page failures end the page
 as `failed` (job PARTIAL/FAILED); nothing is faked when a model is missing.
@@ -38,6 +38,13 @@ def low_confidence_lines(ir: dict) -> list:
     return out
 
 
+def _clip_box(box, width, height):
+    """Detector polygons may reach past the page edge; IR boxes stay inside the page."""
+    x0, y0, x1, y1 = box
+    x0, y0 = min(max(int(x0), 0), width - 1), min(max(int(y0), 0), height - 1)
+    return [x0, y0, max(min(int(x1), width), x0 + 1), max(min(int(y1), height), y0 + 1)]
+
+
 class PageDecodeError(ValueError):
     pass
 
@@ -66,13 +73,40 @@ class Processor:
     def __init__(self, store: Store, settings, locked: dict, profile: dict, profile_sha: str):
         self.store, self.settings, self.locked = store, settings, dict(locked)
         self.profile, self.profile_sha = profile, profile_sha
-        self._recognizer = None
+        self._recognizer, self._dewarp_model, self._detector = None, None, None
 
     # ------------------------------------------------------------------ models
     def lock(self, profile_id) -> dict:
         if profile_id not in self.locked:
             self.locked.update(model_lock.verify_profiles((profile_id,), self.settings.manifest_path))
         return self.locked[profile_id]
+
+    def dewarp_model(self):
+        """UVDoc, hash-checked against configs/f03_external_models.json before torch.load(weights_only=True)."""
+        if self._dewarp_model is None:
+            from .adapters import dewarp
+            info = self.lock(self.geometry_config().get('dewarp_profile', 'uvdocBest'))
+            self._dewarp_model = dewarp.load_model(info['path'], self.settings.device)
+        return self._dewarp_model
+
+    def text_detector(self):
+        """One persistent PP-OCRv5 detection worker (.venv-paddle); weights hash-checked before it starts."""
+        if self._detector is None:
+            from .adapters.text_detector import DEFAULT_SCRIPT, TextDetector, resolve_python
+            config = self.lines_config()
+            model_dir = config.get('model_dir')
+            if config.get('detector_profile'):
+                model_dir = self.lock(config['detector_profile'])['path'].parent
+            self._detector = TextDetector(python=resolve_python(config['python']),
+                                          script=config.get('script') or DEFAULT_SCRIPT, model_dir=model_dir,
+                                          timeout=float(config.get('timeout_s', 300)))
+        return self._detector
+
+    def close(self):
+        """Stop helper processes (called when the server shuts down)."""
+        detector, self._detector = self._detector, None
+        if detector is not None:
+            detector.close()
 
     def recognizer(self):
         if self._recognizer is None:
@@ -91,6 +125,8 @@ class Processor:
             return self.process(job, ctx)
         if job['kind'] == 'export':
             return self.export(job, ctx)
+        if job['kind'] == 'quality':
+            return self.quality_job(job, ctx)
         raise ValueError(f"job kind không hỗ trợ: {job['kind']}")
 
     def _stage(self, job_id, page_id, stage, started, result, output_ref=None, state='SUCCEEDED'):
@@ -133,7 +169,9 @@ class Processor:
         warnings = []
         if not self.profile['enhance'].get('calibrated', False) and self.profile['enhance']['mode'] != 'raw':
             warnings.append('enhance_uncalibrated')
-        warnings += ['quality_not_evaluated', 'layout_heuristic_paragraphs_only']
+        if not self.quality_config():
+            warnings.append('quality_not_evaluated')
+        warnings.append('layout_heuristic_paragraphs_only')
         refs = sorted({info['ref'] for info in self.locked.values()})
         revision_id = new_id()
         ir = build_ir(doc, job['id'], revision_id, results, refs, self.profile_sha, iso(now_utc()),
@@ -159,30 +197,142 @@ class Processor:
         h, w = img.shape[:2]
         return self.store.put_artifact(doc_id, kind, encode_png(img), 'image/png', w, h)
 
-    def process_page(self, job_id, page, ctx, progress):
-        from .adapters import enhance as enhance_adapter
-        from .adapters.geometry import rectify
-        from .adapters.lines import find_lines
-        doc_id = page['document_id']
+    # ------------------------------------------------------------- US2 steps
+    def quality_config(self):
+        config = self.profile.get('quality') or {}
+        return config if config.get('thresholds') else None
+
+    def orientation_config(self):
+        config = self.profile.get('orientation') or {}
+        ready = config.get('enabled') and config.get('axis_margin') is not None and config.get('flip_margin') is not None
+        return config if ready else None
+
+    def geometry_config(self):
+        return self.profile.get('geometry') or {'dewarp': 'none'}
+
+    def lines_config(self):
+        return self.profile.get('lines') or {'detector': 'projection'}
+
+    def prepare_geometry(self, source, prepare):
+        """Perspective (+ UVDoc when the profile says so) and rotation, before the canonical resize."""
+        from .adapters.dewarp import prepare_page
+        config = self.geometry_config()
+        model = self.dewarp_model() if config.get('dewarp') == 'uvdoc' else None
+        return prepare_page(source, prepare.get('corners'), prepare.get('rotation', 0), config, model)
+
+    @staticmethod
+    def geometry_warnings(info):
+        """UVDoc's grid is not a homography: the stored page->original matrix is approximate."""
+        return ['geometry_dewarp_nonlinear'] if info.get('dewarp') == 'uvdoc' else []
+
+    def rectified(self, page):
+        """Decode the original and apply the stored corners/rotation (auto corners when none) at canonical size."""
         original = self.store.get_artifact(page['original_artifact_id'])
         prepare = dict(page['prepare_json'] or {})
-        # geometry
-        started = time.perf_counter()
         source = decode_image(self.store.read_artifact(original['id']))
-        rectified, matrix, info = rectify(source, prepare.get('corners'), prepare.get('rotation', 0),
-                                          auto=prepare.get('corners') is None)
+        image, matrix, info = self.prepare_geometry(source, prepare)
         long_side = int(self.profile.get('canonical_long_side') or 0)
-        if long_side and max(rectified.shape[:2]) > long_side:
+        if long_side and max(image.shape[:2]) > long_side:
             import cv2
-            scale = long_side / max(rectified.shape[:2])
-            rectified = cv2.resize(rectified, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+            scale = long_side / max(image.shape[:2])
+            image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
             matrix = np.diag([scale, scale, 1.0]) @ matrix
+        return original, prepare, image, matrix, info
+
+    def orient(self, image, matrix, prepare):
+        """Auto-orientation unless the user chose a rotation. Returns (image, matrix, record or None)."""
+        config = self.orientation_config()
+        if config is None or prepare.get('rotation_source') == 'user':
+            return image, matrix, None
+        from .adapters import orientation
+        from .adapters.geometry import _rotation_matrix
+        record = orientation.detect(image, config, self.recognizer().read_boxes)
+        if record['confident'] and record['rotation']:
+            h, w = image.shape[:2]
+            matrix = _rotation_matrix(record['rotation'], w, h) @ matrix
+            image = orientation._rotate(image, record['rotation'])
+        return np.ascontiguousarray(image), matrix, record
+
+    def detect_lines(self, enhanced, rectified):
+        """-> (selected image, matrix selected<-enhanced, [{'bbox', 'poly'|None}], record, page warnings).
+
+        PP-OCRv5 detection on the enhanced page when configured; if the worker is missing or fails, the old
+        projection detector runs instead and the page says so (`lines_fallback_projection`)."""
+        from .adapters.lines import find_lines
+        config, record, warnings = self.lines_config(), {}, []
+        if config.get('detector') == 'ppocr_det':
+            from .adapters.text_detector import TextDetectorError
+            try:
+                found = self.text_detector().detect(enhanced)
+                items = [{'bbox': line['bbox'], 'poly': line['poly']} for line in found]
+                return enhanced, np.eye(3), items, {'detector': 'ppocr_det', 'count': len(items)}, warnings
+            except (TextDetectorError, model_lock.ModelLockError) as error:
+                LOG.error('line detector unavailable: %s', error)
+                record['fallback_reason'] = str(error)[:200]
+                warnings.append('lines_fallback_projection')
+        selected, matrix, boxes, degrees = find_lines(enhanced, color_ref=rectified)
+        record.update(detector='projection', count=len(boxes), skew_deg=round(degrees, 3))
+        return selected, matrix, [{'bbox': list(box), 'poly': None} for box in boxes], record, warnings
+
+    def assess_quality(self, image):
+        from .adapters.quality import assess
+        return assess(image, self.quality_config())
+
+    def quality_job(self, job, ctx):
+        """Operation 6 (POST): assess the page as it will be processed; result in prepare_json.quality."""
+        done, failed = [], []
+        for page_id in job['spec'].get('page_ids') or []:
+            ctx.check_cancel()
+            page = self.store.get_page(page_id)
+            started = time.perf_counter()
+            try:
+                _original, prepare, image, _matrix, _info = self.rectified(page)
+            except PageDecodeError:
+                failed.append(page_id)
+                prepare = dict(page['prepare_json'] or {})
+                prepare['quality'] = {'status': 'failed', 'features': {}, 'flags': [], 'severity': 'unknown'}
+                self.store.set_prepare(page_id, prepare)
+                self._stage(job['id'], page_id, 'quality', started, {'status': 'failed'}, state='FAILED')
+                continue
+            record = self.assess_quality(image)
+            prepare['quality'] = record
+            self.store.set_prepare(page_id, prepare)
+            self._stage(job['id'], page_id, 'quality', started, {'flags': record['flags'], 'severity': record['severity']})
+            done.append(page_id)
+        if failed and not done:
+            return {'status': 'FAILED', 'error_code': 'ALL_PAGES_FAILED',
+                    'warnings': ['Không đọc được ảnh: tệp hỏng hoặc không phải JPEG/PNG. Hãy chụp lại.']}
+        return {'status': 'PARTIAL' if failed else 'SUCCEEDED', 'warnings': []}
+
+    def process_page(self, job_id, page, ctx, progress):
+        from .adapters import enhance as enhance_adapter
+        doc_id = page['document_id']
+        page_warnings = []
+        # geometry (+ orientation, T047: before enhance)
+        started = time.perf_counter()
+        original, prepare, rectified, matrix, info = self.rectified(page)
+        rectified, matrix, oriented = self.orient(rectified, matrix, prepare)
+        page_warnings += self.geometry_warnings(info)
+        prepare['geometry'] = {key: info[key] for key in ('dewarp', 'corners_source', 'margin') if key in info}
+        prepare['geometry']['size'] = list(rectified.shape[1::-1])
+        if oriented is not None:
+            info['orientation'] = oriented
+            prepare['orientation'] = oriented
+            if not oriented['confident'] and oriented['reason'] != 'blank':
+                page_warnings.append('orientation_uncertain')
         rect_art = self._save(doc_id, 'rectified', rectified)
         self._stage(job_id, page['id'], 'geometry', started, {**info, 'size': list(rectified.shape[1::-1])}, rect_art['id'])
         progress(5)
-        # quality (US2)
+        # quality (T046)
         started = time.perf_counter()
-        self._stage(job_id, page['id'], 'quality', started, {'status': 'not_evaluated'}, state='SKIPPED')
+        if self.quality_config():
+            record = self.assess_quality(rectified)
+            prepare['quality'] = record
+            page_warnings += [f'quality_{flag}' for flag in record['flags']]
+            self._stage(job_id, page['id'], 'quality', started, {'flags': record['flags'], 'severity': record['severity']})
+        else:
+            self._stage(job_id, page['id'], 'quality', started, {'status': 'not_evaluated'}, state='SKIPPED')
+        self.store.set_prepare(page['id'], prepare)
         ctx.check_cancel()
         progress(7)
         # enhance
@@ -202,29 +352,37 @@ class Processor:
         progress(50)
         # lines
         started = time.perf_counter()
-        selected, deskew_matrix, boxes, degrees = find_lines(enhanced, color_ref=rectified)
+        selected, deskew_matrix, items, lines_record, lines_warnings = self.detect_lines(enhanced, rectified)
         matrix = deskew_matrix @ matrix
+        page_warnings += lines_warnings
+        prepare['lines'] = lines_record
+        self.store.set_prepare(page['id'], prepare)
         sel_art = enh_art if selected is enhanced else self._save(doc_id, 'selected', selected)
-        self._stage(job_id, page['id'], 'lines', started, {'count': len(boxes), 'skew_deg': round(degrees, 3)}, sel_art['id'])
+        self._stage(job_id, page['id'], 'lines', started, lines_record, sel_art['id'])
         ctx.check_cancel()
         progress(58)
         # recognize
         started = time.perf_counter()
-        recognizer = self.recognizer() if boxes else None
-        read = recognizer.read_boxes(selected, boxes) if boxes else []
-        lines = [{'bbox': list(box), 'text': text, 'confidence': confidence}
-                 for box, (text, confidence) in zip(boxes, read) if any(ch.isalnum() for ch in text)]
+        recognizer = self.recognizer() if items else None
+        if not items:
+            read = []
+        elif items[0]['poly'] is not None:
+            read = recognizer.read_polys(selected, [it['poly'] for it in items], float(self.lines_config().get('pad', 0.15)))
+        else:
+            read = recognizer.read_boxes(selected, [it['bbox'] for it in items])
+        h, w = selected.shape[:2]
+        lines = [{'bbox': _clip_box(item['bbox'], w, h), 'text': text, 'confidence': confidence}
+                 for item, (text, confidence) in zip(items, read) if any(ch.isalnum() for ch in text)]
         self._stage(job_id, page['id'], 'recognize', started,
                     {'count': len(lines), 'model_sha': recognizer.checkpoint_sha256 if recognizer else None})
         progress(98)
 
         def ref(art):
             return {'artifact_id': art['id'], 'sha256': art['sha256'], 'mime': art['mime']}
-        h, w = selected.shape[:2]
         return {'page_id': page['id'], 'page_index': page['page_index'], 'status': 'ready', 'width': w, 'height': h,
                 'source_width': original['width_px'], 'source_height': original['height_px'],
                 'original': ref(original), 'selected': ref(sel_art), 'matrix': (matrix / matrix[2, 2]).tolist(),
-                'lines': lines, 'warnings': []}
+                'lines': lines, 'warnings': page_warnings}
 
     # ------------------------------------------------------------------ export
     def export(self, job, ctx):

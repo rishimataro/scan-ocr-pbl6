@@ -1,0 +1,7 @@
+# F03 text-line detection worker (src/text_det_worker.py), separate venv `.venv-paddle` (approved 2026-12-04/05).
+# Measured on Windows CPU with Python 3.10.11. Detection only; recognition stays VietOCR in the main venv.
+#   py -3.10 -m venv .venv-paddle
+#   .venv-paddle/Scripts/python.exe -m pip install -r requirements/paddle_det.txt      (Linux: .venv-paddle/bin/python)
+# paddleocr pulls paddlex 3.8.0 and opencv-contrib-python 4.10.0.84 (observed).
+paddlepaddle==3.3.1
+paddleocr==3.8.0

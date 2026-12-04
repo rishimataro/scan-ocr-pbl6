@@ -98,16 +98,33 @@ class Recognizer:
     def read_boxes(self, img_bgr, boxes):
         """Crop each line box (long lines split like src/ocr_pipeline.recognize) -> [(text, confidence)]."""
         import cv2
+        rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
+        return self._read_crops([rgb[y0:y1, x0:x1] for x0, y0, x1, y1 in boxes])
+
+    def read_polys(self, img_bgr, polys, pad: float = 0.15):
+        """Perspective-crop each detected line polygon (padded, upright; see adapters/text_detector.poly_crop)
+        -> [(text, confidence)]; boxes too small to read give ('', None)."""
+        import cv2
+        from .text_detector import poly_crop
+        crops = []
+        for poly in polys:
+            crop = poly_crop(img_bgr, poly, pad)
+            crops.append(None if crop is None else cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
+        return self._read_crops(crops)
+
+    def _read_crops(self, crops):
+        """RGB line crops (None = skip) -> [(text, confidence)], splitting long lines into chunks."""
         from PIL import Image
         from ocr_pipeline import _chunks
-        rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
         pieces, owner = [], []
-        for index, (x0, y0, x1, y1) in enumerate(boxes):
-            for chunk in _chunks(rgb[y0:y1, x0:x1]):
+        for index, crop in enumerate(crops):
+            if crop is None or crop.size == 0:
+                continue
+            for chunk in _chunks(crop):
                 pieces.append(Image.fromarray(np.ascontiguousarray(chunk)))
                 owner.append(index)
         outputs = self.predict(pieces) if pieces else []
-        texts, weights = [[] for _ in boxes], [[] for _ in boxes]
+        texts, weights = [[] for _ in crops], [[] for _ in crops]
         for index, (text, confidence) in zip(owner, outputs):
             texts[index].append(text.strip())
             if confidence is not None and text.strip():

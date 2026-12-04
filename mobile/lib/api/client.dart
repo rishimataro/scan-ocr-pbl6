@@ -80,6 +80,21 @@ class ExportInfo {
   final List<LowConfidenceLine> lowConfidence;
 }
 
+/// Server quality report (operation 6, openapi `Quality`).
+class QualityInfo {
+  QualityInfo({required this.pageId, required this.status, required this.flags, required this.severity});
+  factory QualityInfo.fromJson(Map<String, dynamic> j) => QualityInfo(
+      pageId: j['page_id'] as String,
+      status: j['status'] as String,
+      flags: [for (final f in (j['flags'] as List? ?? const [])) f as String],
+      severity: j['severity'] as String? ?? 'unknown');
+  final String pageId;
+  final String status;
+  final List<String> flags;
+  final String severity;
+  bool get ready => status == 'ready';
+}
+
 class ScanApi {
   ScanApi({required this.baseUrl, required this.client, required this.tokens});
   final Uri baseUrl;
@@ -148,6 +163,20 @@ class ScanApi {
     final body = _decode(response, 201) as Map<String, dynamic>;
     return [for (final p in body['pages'] as List) (p as Map)['id'] as String];
   }
+
+  /// Operation 5: corners in ORIGINAL image pixels, TL-TR-BR-BL (null = let the server find them), rotation clockwise.
+  Future<Map<String, dynamic>> setPrepare(String documentId, String pageId,
+          {required List<List<double>>? corners, int rotation = 0}) =>
+      _json('PATCH', '/documents/$documentId/pages/$pageId/prepare', 200,
+          body: {'rotation': rotation, 'corners': corners});
+
+  /// Operation 6 (POST): queue the server-side quality check (FR-003).
+  Future<JobInfo> requestQuality(String documentId, String pageId) async =>
+      JobInfo.fromJson(await _json('POST', '/documents/$documentId/pages/$pageId/quality', 202));
+
+  /// Operation 6 (GET): pending until the quality job has run.
+  Future<QualityInfo> getQuality(String documentId, String pageId) async =>
+      QualityInfo.fromJson(await _json('GET', '/documents/$documentId/pages/$pageId/quality', 200));
 
   Future<JobInfo> createJob(String documentId, {required String idempotencyKey}) async => JobInfo.fromJson(
       await _json('POST', '/documents/$documentId/jobs', 202,

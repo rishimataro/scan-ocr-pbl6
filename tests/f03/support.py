@@ -20,6 +20,10 @@ def temp_settings(**overrides):
     folder = Path(tempfile.mkdtemp(prefix='f03-test-'))
     values = dict(data_dir=folder, lock_profiles=())
     values.update(overrides)
+    if values['lock_profiles'] == ():
+        # light tests load no model: perspective-only geometry and projection lines unless a test asks otherwise
+        values['profile_overrides'] = {'geometry': {'dewarp': 'none'}, 'lines': {'detector': 'projection'},
+                                       **values.get('profile_overrides', {})}
     return Settings(**values), folder
 
 

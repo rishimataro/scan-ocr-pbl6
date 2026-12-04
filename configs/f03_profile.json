@@ -24,5 +24,42 @@
     "enhance.mode",
     "enhance.tile",
     "canonical_long_side"
+  ],
+  "quality": {
+    "proxy_long_side": 1024,
+    "thresholds": {
+      "blur_sharpness_below": 0.33489,
+      "dark_p95_below": 0.51373,
+      "glare_frac_above": 0.01733
+    },
+    "evidence": "outputs/f03/quality_calibration_2026-12-04.json (DocLayNet val 200 pages: fit 100 / holdout 100, synthetic degradations, Youden J; exploratory)"
+  },
+  "orientation": {
+    "enabled": true,
+    "proxy_long_side": 1024,
+    "sample_lines": 5,
+    "axis_margin": 0.201,
+    "flip_margin": 0.0548,
+    "evidence": "outputs/f03/orientation_calibration_2026-12-04.json (DocLayNet val HR, fit=sorted[:100], holdout=rest; 0 errors fit/holdout; exploratory)"
+  },
+  "geometry": {
+    "dewarp": "uvdoc",
+    "dewarp_profile": "uvdocBest",
+    "user_corner_margin": 0.06,
+    "evidence": "outputs/f03/demo_2026-12-04/matrix.json (13 phone photos, val only; pooled CER on 3 hand-transcribed pages 35.5% -> 26.3% with projection lines, 24.9% -> 20.9% with PP-OCRv5 det; exploratory)"
+  },
+  "lines": {
+    "detector": "ppocr_det",
+    "detector_profile": "ppocrV5ServerDet",
+    "python": ".venv-paddle/Scripts/python.exe",
+    "pad": 0.15,
+    "timeout_s": 300,
+    "evidence": "outputs/f03/demo_2026-12-04/matrix.json (same 3 pages: pooled CER 38.2% -> 27.4% auto crop, 26.3% -> 20.9% hand corners + UVDoc; CPU median 26 s/page; exploratory)"
+  },
+  "exploratory": [
+    "quality.thresholds",
+    "orientation",
+    "geometry",
+    "lines"
   ]
 }
