@@ -1,7 +1,6 @@
 // Screenshots of the real MVP screens for review: flutter test --update-goldens test/screenshots
 // The fake server is test-only; fonts come from the Flutter SDK cache so Vietnamese text renders.
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:docscan/api/client.dart';
 import 'package:docscan/capture/capture_screen.dart';
