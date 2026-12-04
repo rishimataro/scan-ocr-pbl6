@@ -15,7 +15,7 @@ from dataset_contracts import write_json_new
 F01_TESTS = ('test_smartdoc_prepare', 'test_vietocr_scan_data', 'test_vietocr_scan_eval',
              'test_vietocr_scan_inputs', 'test_vietocr_scan_notebook', 'test_vietocr_scan_store',
              'test_research_assets', 'test_f01_contracts', 'test_f01_environment', 'test_verify_f01')
-F02_TESTS = ('test_dataset_contracts', 'test_dataset_inventory', 'test_dataset_leakage',
+F02_TESTS = ('test_dataset_contracts', 'test_dataset_inventory', 'test_dataset_phone', 'test_dataset_leakage',
              'test_ground_truth', 'test_benchmark_lock', 'test_benchmark_metrics',
              'test_independent_benchmark', 'test_dataset_f02_cli', 'test_verify_f02')
 DENIED = {'test_train_restore_checkpoints', 'test_vietocr_scan_train', 'discover'}

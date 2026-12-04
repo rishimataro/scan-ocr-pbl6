@@ -219,3 +219,138 @@ def inventory_doclaynet(dataset_root, dataset_id="doclaynet-legacy", fingerprint
                 "rights": {"status": "unknown", "evidence": None},
             })
     return _finish({**manifest, "samples": samples}, root, fingerprint_images)
+
+
+# --------------------------------------------------------------- phone photos
+# Step 0 of the 05/12/2026 accuracy plan: real phone photos for the F03 val/test sets. The photo folder and its
+# documents.csv (written by the person who took the photos) are read-only inputs; nothing is renamed or moved.
+CATALOG_FIELDS = ("file", "document_id", "page_no", "rights_status", "rights_evidence", "source_evidence",
+                  "personal_data", "used_for_tuning", "doc_type", "has_table")
+PHONE_EXTENSIONS = (".jpg", ".jpeg", ".png")
+RIGHTS = ("unknown", "research_only", "approved")
+
+
+def phone_split(document_id, salt, test_fraction, used_for_tuning):
+    """val/test by document, from a salted hash (no hand-picking). Photos already used for tuning stay in val."""
+    if used_for_tuning:
+        return "val"
+    value = int(_sha(f"{salt}:{document_id}"), 16) / float(1 << 256)
+    return "test" if value < test_fraction else "val"
+
+
+def _yes(value, field, name):
+    value = (value or "").strip().lower()
+    if value not in ("yes", "no"):
+        raise ValueError(f"{name}: {field} must be yes or no")
+    return value == "yes"
+
+
+def _table_flag(value, name):
+    value = (value or "").strip().lower()
+    if value not in ("yes", "no", "unknown"):
+        raise ValueError(f"{name}: has_table must be yes, no or unknown")
+    return value
+
+
+def _catalog(root):
+    import csv
+
+    path = root / "documents.csv"
+    if not path.is_file():
+        raise ValueError("Missing documents.csv in the photo folder")
+    with open(path, encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if tuple(reader.fieldnames or ()) != CATALOG_FIELDS:
+            raise ValueError(f"documents.csv columns must be exactly: {', '.join(CATALOG_FIELDS)}")
+        rows = list(reader)
+    if not rows:
+        raise ValueError("documents.csv has no rows")
+    return path, rows
+
+
+def inventory_phone(dataset_root, dataset_id="f03-phone-photos", dataset_version="phone-v1", salt="phone-v1",
+                    test_fraction=0.5, training_exposure="unknown", fingerprint_images=False):
+    """Manifest for a folder of phone photos described by documents.csv (one row per photo)."""
+    root = Path(dataset_root).resolve(strict=True)
+    if not 0.0 <= float(test_fraction) <= 1.0:
+        raise ValueError("test_fraction must be within [0, 1]")
+    if training_exposure not in ("unknown", "exposed", "unexposed"):
+        raise ValueError("training_exposure must be unknown, exposed or unexposed")
+    catalog_path, rows = _catalog(root)
+    photos = {p.name for p in root.iterdir() if p.is_file() and p.suffix.lower() in PHONE_EXTENSIONS + (".heic",)}
+    listed, pages, samples = set(), set(), []
+    for number, row in enumerate(rows, start=2):
+        name = f"documents.csv line {number}"
+        file, doc = (row["file"] or "").strip(), (row["document_id"] or "").strip()
+        if not file or not doc or "/" in file or "\\" in file:
+            raise ValueError(f"{name}: file and document_id are required (file name only)")
+        if Path(file).suffix.lower() not in PHONE_EXTENSIONS:
+            raise ValueError(f"{name}: only JPEG/PNG photos are supported (convert HEIC first)")
+        if not (root / file).is_file():
+            raise ValueError(f"{name}: photo not found: {file}")
+        if file in listed:
+            raise ValueError(f"{name}: photo listed twice: {file}")
+        try:
+            page_no = int(row["page_no"])
+        except (TypeError, ValueError):
+            raise ValueError(f"{name}: page_no must be an integer") from None
+        if page_no < 1 or (doc, page_no) in pages:
+            raise ValueError(f"{name}: page_no must be >= 1 and unique within a document")
+        rights = (row["rights_status"] or "").strip()
+        evidence = (row["rights_evidence"] or "").strip() or None
+        if rights not in RIGHTS:
+            raise ValueError(f"{name}: rights_status must be one of {', '.join(RIGHTS)}")
+        if rights == "approved" and not evidence:
+            raise ValueError(f"{name}: approved rights need rights_evidence")
+        tuned = _yes(row["used_for_tuning"], "used_for_tuning", name)
+        source = (row["source_evidence"] or "").strip() or None
+        listed.add(file)
+        pages.add((doc, page_no))
+        samples.append({
+            "sample_id": f"phone:{doc}:p{page_no}", "source_doc_id": doc, "source_verified": source is not None,
+            "source_evidence": source, "group_id": f"phone:doc:{doc}", "page_id": f"phone:{doc}:p{page_no}",
+            "split": phone_split(doc, salt, float(test_fraction), tuned), "task": "page_ocr",
+            "image": _image_record(root / file, root, fingerprint_images), "reference": None,
+            "annotation": {"kind": "none", "status": "unreviewed", "label_sha256": None},
+            "rights": {"status": rights, "evidence": evidence},
+            "strata": {"doc_type": (row["doc_type"] or "").strip() or "unknown",
+                       "has_table": _table_flag(row["has_table"], name),
+                       "personal_data": "yes" if _yes(row["personal_data"], "personal_data", name) else "no",
+                       "used_for_tuning": "yes" if tuned else "no"},
+        })
+    stray = sorted(photos - listed)
+    if stray:
+        raise ValueError(f"Photos missing from documents.csv: {', '.join(stray[:5])}")
+    manifest = {**_base(dataset_id, training_exposure), "dataset_version": dataset_version, "data_kind": "real",
+                "metadata": {"catalog": artifact_record(catalog_path, root), "split_rule": "sha256(salt:document_id)",
+                             "split_salt": salt, "test_fraction": float(test_fraction),
+                             "tuned_photos_forced_to": "val"}}
+    return _finish({**manifest, "samples": samples}, root, fingerprint_images)
+
+
+def select_split(manifest, dataset_root, split):
+    """One split as its own manifest, after screening the WHOLE set: no duplicate or near-duplicate across splits."""
+    from dataset_leakage import leakage_report
+
+    if split not in ("val", "test"):
+        raise ValueError("split must be val or test")
+    report = leakage_report(manifest)
+    if report["cross_split_components"]:
+        raise ValueError("Duplicate photos across val/test; fix documents.csv before splitting")
+    by_id = {s["sample_id"]: s["split"] for s in manifest["samples"]}
+    crossing = [e for e in report["unresolved_duplicate_candidates"] if by_id.get(e["a"]) != by_id.get(e["b"])]
+    if crossing:
+        raise ValueError(f"{len(crossing)} near-duplicate candidate(s) across val/test; review them first")
+    if not report["candidate_screening_complete"]:
+        raise ValueError("Duplicate screening incomplete (run the inventory with fingerprints)")
+    samples = [s for s in manifest["samples"] if s["split"] == split]
+    if not samples:
+        raise ValueError(f"No {split} samples")
+    coverage = manifest.get("fingerprint_coverage", {})
+    subset = {**manifest, "samples": samples, "purpose": "independent_test" if split == "test" else "inventory",
+              "dataset_id": f"{manifest['dataset_id']}-{split}",
+              "metadata": {**manifest.get("metadata", {}), "selected_split": split,
+                           "screened_with_full_set_samples": len(manifest["samples"])}}
+    result = _finish(subset, Path(dataset_root).resolve(strict=True), bool(coverage.get("image_decode_enabled")))
+    result["fingerprint_coverage"]["candidate_screening_complete"] = True
+    return result

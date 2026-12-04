@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 
 from dataset_contracts import assert_safe_output, read_json, validate_manifest, write_json_new
-from dataset_inventory import inventory_n2, inventory_doclaynet
+from dataset_inventory import inventory_n2, inventory_doclaynet, inventory_phone, select_split
 from dataset_leakage import leakage_report
 from ground_truth import prepare_reviews, finalize_reviews
 from benchmark_lock import freeze_benchmark
@@ -32,10 +32,17 @@ def _parser():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     inventory = commands.add_parser('inventory')
-    inventory.add_argument('kind', choices=('n2', 'doclaynet'))
+    inventory.add_argument('kind', choices=('n2', 'doclaynet', 'phone'))
     inventory.add_argument('--dataset-root', type=Path, required=True)
     inventory.add_argument('--out', type=Path, required=True)
     inventory.add_argument('--fingerprints', action='store_true', help='Bounded decode/pixel/pHash')
+    phone = inventory.add_argument_group('phone', 'photo folder + documents.csv (F03 val/test, 2026-12-05)')
+    phone.add_argument('--training-exposure', choices=('unknown', 'exposed', 'unexposed'), default='unknown')
+    phone.add_argument('--split-salt', default='phone-v1')
+    phone.add_argument('--test-fraction', type=float, default=0.5)
+    phone.add_argument('--dataset-version', default='phone-v1')
+    phone.add_argument('--only-split', choices=('val', 'test'),
+                       help='Screen the whole set, then write only this split')
     for name in ('validate', 'leakage'):
         p = commands.add_parser(name)
         p.add_argument('--manifest', type=Path, required=True)
@@ -67,8 +74,17 @@ def _parser():
 def execute(args):
     output = _destination(getattr(args, 'out', None), args.dataset_root)
     if args.command == 'inventory':
-        builder = inventory_n2 if args.kind == 'n2' else inventory_doclaynet
-        manifest = builder(args.dataset_root, fingerprint_images=args.fingerprints)
+        if args.kind == 'phone':
+            manifest = inventory_phone(args.dataset_root, dataset_version=args.dataset_version, salt=args.split_salt,
+                                       test_fraction=args.test_fraction, training_exposure=args.training_exposure,
+                                       fingerprint_images=args.fingerprints)
+            if args.only_split:
+                manifest = select_split(manifest, args.dataset_root, args.only_split)
+        else:
+            if args.only_split:
+                raise ValueError('--only-split applies to phone inventories only')
+            builder = inventory_n2 if args.kind == 'n2' else inventory_doclaynet
+            manifest = builder(args.dataset_root, fingerprint_images=args.fingerprints)
         report = leakage_report(manifest)
         manifest = {**manifest, 'fingerprint_coverage': {
             **manifest.get('fingerprint_coverage', {}),
