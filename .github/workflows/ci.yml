@@ -1,0 +1,41 @@
+name: CI
+
+# Runs only checks that need no datasets or model weights (they are not in Git,
+# see PROJECT_STRUCTURE.md). Model-dependent tests run locally via scripts/verify_f03.py.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install jsonschema==4.25.1 pyyaml referencing
+      - name: Validate API/DB/IR contracts
+        run: python docs/requirements/contracts/validate_contracts.py
+      - name: F01 contract tests
+        run: python -m unittest tests.test_f01_contracts -v
+
+  mobile:
+    # Goldens were recorded on Windows; render on the same OS to avoid font diffs.
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.6'
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
