@@ -1,0 +1,5832 @@
+openapi: 3.1.0
+info:
+  title: Intelligent Document Digitization API (Proposed)
+  version: 1.0.0
+  description: Design contract; all examples are fixtures. Not a running API.
+servers:
+- url: /api/v1
+paths:
+  /auth/device:
+    post:
+      operationId: postauth_device
+      summary: Cấp token thiết bị ẩn danh (F03 delta, APPROVED 2026-12-04)
+      description: 'Token 32 byte base64url; server chỉ lưu SHA-256 trong sessions.token_hash; rate limit theo IP; scopes: public'
+      security: []
+      parameters: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRegister'
+            example:
+              device_label: Pixel 7
+      responses:
+        '201':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSession'
+              example:
+                token: fixture-token-not-a-secret-0000000000000000000
+                expires_at: '2026-12-11T02:00:00Z'
+                user_id: 00000000-0000-4000-8000-000000000009
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /auth/login:
+    post:
+      operationId: postauth_login
+      summary: Xác thực session
+      description: 'Email valid, password ≥8; rate limit, secure cookie; scopes: public'
+      security: []
+      parameters: []
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+              example: &id001
+                user_id: 00000000-0000-4000-8000-000000000009
+                role: owner
+                expires_at: '2026-11-26T02:00:00Z'
+                csrf_token: fixture-token
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: demo@example.invalid
+              password: example-only
+  /auth/logout:
+    post:
+      operationId: postauth_logout
+      summary: Thu hồi session
+      description: 'CSRF; revoke session; scopes: U/R/A'
+      security:
+      - sessionCookie: []
+        csrf: []
+      parameters: []
+      responses:
+        '204':
+          description: Thành công (theo thiết kế)
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /auth/me:
+    get:
+      operationId: getauth_me
+      summary: Thông tin actor hiện tại
+      description: 'Valid session; scopes: U/R/A'
+      security:
+      - sessionCookie: []
+      parameters: []
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+              example: *id001
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /documents:
+    post:
+      operationId: postdocuments
+      summary: Tạo document
+      description: 'Title 1–200 chars; locale vi-VN; scopes: U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      - deviceBearer: []
+      parameters: []
+      responses:
+        '201':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+              example: &id002
+                id: 00000000-0000-4000-8000-000000000001
+                title: Tài liệu mẫu
+                locale: vi-VN
+                lifecycle: ACTIVE
+                state: DRAFT
+                current_revision_id: null
+                created_at: '2026-11-26T02:00:00Z'
+                updated_at: '2026-11-26T02:00:00Z'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentCreate'
+            example:
+              title: Tài liệu mẫu
+              locale: vi-VN
+    get:
+      operationId: getdocuments
+      summary: Danh sách tài liệu
+      description: 'limit 1–100; cursor opaque; owner filter; scopes: U'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: &id004
+          type: string
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentList'
+              example:
+                items:
+                - *id002
+                next_cursor: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /documents/{document_id}:
+    get:
+      operationId: getdocuments_document_id
+      summary: Chi tiết tài liệu
+      description: 'Owner check; scopes: U'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: &id003
+          type: string
+          format: uuid
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+              example: *id002
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+    patch:
+      operationId: patchdocuments_document_id
+      summary: Đổi metadata hoặc archive
+      description: 'Only title/lifecycle; cannot restore deleted; scopes: U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+              example: *id002
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentPatch'
+            example:
+              title: Tên mới
+    delete:
+      operationId: deletedocuments_document_id
+      summary: Tombstone và purge async
+      description: 'Owner, cancel active jobs; no content after tombstone; scopes:
+        U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '202':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example: &id007
+                id: 00000000-0000-4000-8000-000000000003
+                kind: process
+                status: QUEUED
+                progress: 0
+                document_id: 00000000-0000-4000-8000-000000000001
+                warnings: []
+                revision_id: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /documents/{document_id}/sources:
+    post:
+      operationId: postdocuments_document_id_sources
+      summary: Upload JPG/PNG/PDF, camera/scanner indirect
+      description: '≤25 MiB/file, ≤40 pages, ≤25MP/page, magic+decode; scopes: U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      - deviceBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '201':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResult'
+              example:
+                source_ids:
+                - 00000000-0000-4000-8000-000000000006
+                pages: []
+                warnings: []
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '413':
+          description: FILE_TOO_LARGE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:file_too_large
+                title: FILE_TOO_LARGE
+                status: 413
+                code: FILE_TOO_LARGE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '415':
+          description: UNSUPPORTED_MEDIA
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:unsupported_media
+                title: UNSUPPORTED_MEDIA
+                status: 415
+                code: UNSUPPORTED_MEDIA
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Upload'
+  /documents/{document_id}/pages:
+    get:
+      operationId: getdocuments_document_id_pages
+      summary: List pages theo thứ tự
+      description: 'Owner, no raw content inline; scopes: U'
+      security:
+      - sessionCookie: []
+      - deviceBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageList'
+              example: &id005
+                items:
+                - &id006
+                  id: 00000000-0000-4000-8000-000000000002
+                  page_index: 0
+                  width_px: 1600
+                  height_px: 2263
+                  original_artifact_id: 00000000-0000-4000-8000-000000000005
+                  prepare:
+                    rotation: 0
+                    corners: null
+                next_cursor: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /documents/{document_id}/pages/order:
+    patch:
+      operationId: patchdocuments_document_id_pages_order
+      summary: Đổi thứ tự trang
+      description: 'Permutation of current pages; snapshot unaffected; scopes: U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      - deviceBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageList'
+              example: *id005
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageOrder'
+            example:
+              page_ids:
+              - 00000000-0000-4000-8000-000000000002
+  /documents/{document_id}/pages/{page_id}/prepare:
+    patch:
+      operationId: patchdocuments_document_id_pages_page_id_prepare
+      summary: Góc crop/rotation
+      description: 'Four corners, convex/in bounds, angle enum; scopes: U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      - deviceBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: page_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+              example: *id006
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Prepare'
+            example:
+              rotation: 0
+              corners: null
+  /documents/{document_id}/pages/{page_id}/quality:
+    get:
+      operationId: getdocuments_document_id_pages_page_id_quality
+      summary: Quality report hiện có
+      description: 'If not computed return status pending; scopes: U'
+      security:
+      - sessionCookie: []
+      - deviceBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: page_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quality'
+              example:
+                page_id: 00000000-0000-4000-8000-000000000002
+                status: pending
+                features: {}
+                flags: []
+                severity: unknown
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+    post:
+      operationId: postdocuments_document_id_pages_page_id_quality
+      summary: Queue quality assessment
+      description: 'Authorized page; budget; no inference inline; scopes: U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      - deviceBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: page_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '202':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example: *id007
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /documents/{document_id}/jobs:
+    post:
+      operationId: postdocuments_document_id_jobs
+      summary: Xử lý pipeline (image/detect/OCR/layout/table)
+      description: 'Profile exists, page subset, idem key; active conflict; scopes:
+        U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      - deviceBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+      responses:
+        '202':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example: *id007
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobCreate'
+            example:
+              profile_id: auto-v1
+              page_ids: []
+              strict: false
+    get:
+      operationId: getdocuments_document_id_jobs
+      summary: Lịch sử xử lý
+      description: 'limit/cursor; owner; scopes: U'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobList'
+              example:
+                items:
+                - *id007
+                next_cursor: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /jobs/{job_id}:
+    get:
+      operationId: getjobs_job_id
+      summary: Job status/progress
+      description: 'Owner or researcher/admin scope for own authorized jobs; scopes:
+        U/R/A'
+      security:
+      - sessionCookie: []
+      - deviceBearer: []
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example: *id007
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /jobs/{job_id}/events:
+    get:
+      operationId: getjobs_job_id_events
+      summary: SSE progress stream
+      description: 'Same owner; Last-Event-ID, heartbeat, fallback GET; scopes: U/R/A'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: Last-Event-ID
+        in: header
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            text/event-stream:
+              schema: *id004
+              example: 'id: 42
+
+                event: stage_progress
+
+                data: {"progress":65}
+
+
+                '
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /jobs/{job_id}/cancel:
+    post:
+      operationId: postjobs_job_id_cancel
+      summary: Yêu cầu hủy job
+      description: 'Nonterminal; repeated cancel idempotent; scopes: U/R/A'
+      security:
+      - sessionCookie: []
+        csrf: []
+      - deviceBearer: []
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '202':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example: *id007
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /jobs/{job_id}/retry:
+    post:
+      operationId: postjobs_job_id_retry
+      summary: Retry lỗi (job mới)
+      description: 'Failed/partial; same pinned version; idem key; scopes: U/R/A'
+      security:
+      - sessionCookie: []
+        csrf: []
+      - deviceBearer: []
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+      responses:
+        '202':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example: *id007
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Retry'
+            example:
+              failed_pages_only: true
+  /documents/{document_id}/revisions:
+    get:
+      operationId: getdocuments_document_id_revisions
+      summary: List immutable revisions
+      description: 'Owner; cursor/limit; scopes: U'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevisionList'
+              example:
+                items:
+                - &id008
+                  id: 00000000-0000-4000-8000-000000000004
+                  document_id: 00000000-0000-4000-8000-000000000001
+                  revision_no: 1
+                  etag: '"fixture-sha"'
+                  ir_url: /api/v1/documents/00000000-0000-4000-8000-000000000001/revisions/00000000-0000-4000-8000-000000000004
+                  review_state: UNREVIEWED
+                next_cursor: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /documents/{document_id}/revisions/{revision_id}:
+    get:
+      operationId: getdocuments_document_id_revisions_revision_id
+      summary: IR snapshot
+      description: 'Owner, correct document; ETag; scopes: U'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: revision_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IR'
+              example:
+                schema_version: 1.0.0
+                document_id: 00000000-0000-4000-8000-000000000001
+                revision_id: 00000000-0000-4000-8000-000000000004
+                parent_revision_id: null
+                metadata:
+                  title: Fixture minh họa
+                  locale: vi-VN
+                  created_at: '2026-11-26T02:00:00Z'
+                job_id: 00000000-0000-4000-8000-000000000003
+                model_refs:
+                - fixture-only
+                profile_sha: '0000000000000000000000000000000000000000000000000000000000000000'
+                page_order:
+                - p1
+                pages:
+                - page_id: p1
+                  page_index: 0
+                  status: ready
+                  width_px: 1600
+                  height_px: 2263
+                  source_width_px: 1600
+                  source_height_px: 2263
+                  coordinate_system: canonical_px_top_left
+                  original:
+                    artifact_id: raw-demo
+                    sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+                    mime: image/png
+                    role: original
+                  selected:
+                    artifact_id: selected-demo
+                    sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+                    mime: image/png
+                    role: selected
+                  transform:
+                    source_to_canonical:
+                    - 1
+                    - 0
+                    - 0
+                    - 0
+                    - 1
+                    - 0
+                    - 0
+                    - 0
+                    - 1
+                    canonical_to_source:
+                    - 1
+                    - 0
+                    - 0
+                    - 0
+                    - 1
+                    - 0
+                    - 0
+                    - 0
+                    - 1
+                    exif_orientation: 1
+                  physical_size_mm:
+                  - 210
+                  - 297
+                  orientation: portrait
+                  elements:
+                  - element_id: e1
+                    kind: heading
+                    bbox:
+                    - 120
+                    - 90
+                    - 1300
+                    - 160
+                    text_raw: THÔNG BAO
+                    text_corrected: THÔNG BÁO
+                    confidence: 0.94
+                    review_status: reviewed
+                    style:
+                      heading_level: 1
+                      alignment: center
+                      estimated: true
+                  - element_id: e2
+                    kind: table
+                    bbox:
+                    - 100
+                    - 300
+                    - 1500
+                    - 660
+                    text_raw: ''
+                    text_corrected: null
+                    confidence: 0.87
+                    review_status: needs_review
+                    table:
+                      rows: 2
+                      cols: 3
+                      status: valid
+                      cells:
+                      - cell_id: c1
+                        row: 0
+                        col: 0
+                        rowspan: 1
+                        colspan: 2
+                        bbox:
+                        - 100
+                        - 300
+                        - 1000
+                        - 480
+                        text_raw: Môn học
+                        text_corrected: null
+                        header: true
+                      - cell_id: c2
+                        row: 0
+                        col: 2
+                        rowspan: 1
+                        colspan: 1
+                        bbox:
+                        - 1000
+                        - 300
+                        - 1500
+                        - 480
+                        text_raw: Điểm
+                        text_corrected: null
+                        header: true
+                      - cell_id: c3
+                        row: 1
+                        col: 0
+                        rowspan: 1
+                        colspan: 1
+                        bbox:
+                        - 100
+                        - 480
+                        - 550
+                        - 660
+                        text_raw: Toán
+                        text_corrected: null
+                        header: false
+                      - cell_id: c4
+                        row: 1
+                        col: 1
+                        rowspan: 1
+                        colspan: 1
+                        bbox:
+                        - 550
+                        - 480
+                        - 1000
+                        - 660
+                        text_raw: Học kỳ 1
+                        text_corrected: null
+                        header: false
+                      - cell_id: c5
+                        row: 1
+                        col: 2
+                        rowspan: 1
+                        colspan: 1
+                        bbox:
+                        - 1000
+                        - 480
+                        - 1500
+                        - 660
+                        text_raw: '9'
+                        text_corrected: null
+                        header: false
+                  reading_order:
+                  - e1
+                  - e2
+                  warnings: []
+                warnings:
+                - SYNTHETIC_FIXTURE_NOT_MODEL_OUTPUT
+                corrections:
+                - event_id: ev1
+                  actor_id: demo-owner
+                  page_id: p1
+                  element_id: e1
+                  op: replace_text
+                  old_hash: '0000000000000000000000000000000000000000000000000000000000000000'
+                  new_hash: '1111111111111111111111111111111111111111111111111111111111111111'
+                  at: '2026-11-26T02:00:00Z'
+          headers:
+            ETag:
+              schema: *id004
+              description: Hash of immutable revision
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /documents/{document_id}/revision:
+    patch:
+      operationId: patchdocuments_document_id_revision
+      summary: Chỉnh text/layout/order/table/bbox/review
+      description: 'If-Match/base required; validated ops; 412 conflict; scopes: U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id004
+      responses:
+        '201':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+              example: *id008
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '412':
+          description: REVISION_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:revision_conflict
+                title: REVISION_CONFLICT
+                status: 412
+                code: REVISION_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionPatch'
+            example:
+              base_revision_id: 00000000-0000-4000-8000-000000000004
+              ops:
+              - op: replace_text
+                page_id: p1
+                element_id: e1
+                text: THÔNG BÁO
+  /documents/{document_id}/exports:
+    post:
+      operationId: postdocuments_document_id_exports
+      summary: Xuất Word/PDF hoặc preview
+      description: 'Immutable revision, warnings confirmed, format/mode, idem key;
+        scopes: U'
+      security:
+      - sessionCookie: []
+        csrf: []
+      - deviceBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+      responses:
+        '202':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example: *id007
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportCreate'
+            example:
+              revision_id: 00000000-0000-4000-8000-000000000004
+              format: docx
+              mode: editable
+              pdf_kind: null
+              allow_partial: false
+              include_unreviewed: false
+              preview: false
+    get:
+      operationId: getdocuments_document_id_exports
+      summary: Danh sách exports
+      description: 'Owner; limit/cursor; scopes: U'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportList'
+              example:
+                items:
+                - &id009
+                  id: 00000000-0000-4000-8000-000000000008
+                  document_id: 00000000-0000-4000-8000-000000000001
+                  revision_id: 00000000-0000-4000-8000-000000000004
+                  format: docx
+                  mode: editable
+                  pdf_kind: null
+                  sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+                  warnings:
+                  - FIXTURE
+                  diagnostics: {}
+                next_cursor: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /exports/{export_id}:
+    get:
+      operationId: getexports_export_id
+      summary: Export metadata & diagnostics
+      description: 'Owner, revision pinned; scopes: U'
+      security:
+      - sessionCookie: []
+      - deviceBearer: []
+      parameters:
+      - name: export_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Export'
+              example: *id009
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /exports/{export_id}/download:
+    get:
+      operationId: getexports_export_id_download
+      summary: Download file
+      description: 'Owner, no tombstone, sanitized attachment; scopes: U'
+      security:
+      - sessionCookie: []
+      - deviceBearer: []
+      parameters:
+      - name: export_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /artifacts/{artifact_id}/download:
+    get:
+      operationId: getartifacts_artifact_id_download
+      summary: Source/selected/crop authorized download
+      description: 'Scope ownership or approved research, no arbitrary key; scopes:
+        U/R/A'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: artifact_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /profiles:
+    get:
+      operationId: getprofiles
+      summary: Processing profiles read
+      description: 'Only active allowed for U; scopes: U/R/A'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileList'
+              example:
+                items:
+                - &id010
+                  id: auto-v1
+                  config_sha: '0000000000000000000000000000000000000000000000000000000000000000'
+                  mode: auto
+                  active: true
+                next_cursor: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /admin/profiles:
+    post:
+      operationId: postadmin_profiles
+      summary: Register immutable profile version
+      description: 'Config validation, active model refs/license; scopes: A'
+      security:
+      - sessionCookie: []
+        csrf: []
+      parameters: []
+      responses:
+        '201':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+              example: *id010
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileCreate'
+            example:
+              id: auto-v1
+              config:
+                mode: auto
+              config_sha: '0000000000000000000000000000000000000000000000000000000000000000'
+  /admin/models:
+    get:
+      operationId: getadmin_models
+      summary: Model registry list
+      description: 'Admin only; no local checkpoint path exposed; scopes: A'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelList'
+              example:
+                items:
+                - id: 00000000-0000-4000-8000-000000000010
+                  family: VietOCR
+                  task: recognition
+                next_cursor: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /admin/models/{model_id}/versions:
+    post:
+      operationId: postadmin_models_model_id_versions
+      summary: Register audited model version metadata
+      description: 'Trusted local manifest/checksum, no remote code upload; scopes:
+        A'
+      security:
+      - sessionCookie: []
+        csrf: []
+      parameters:
+      - name: model_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '201':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelVersion'
+              example: &id011
+                id: 00000000-0000-4000-8000-000000000011
+                model_id: 00000000-0000-4000-8000-000000000010
+                version: audit-pending
+                status: STAGED
+                checkpoint_sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelVersionCreate'
+            example:
+              version: audit-pending
+              manifest_ref: demo-manifest
+              checkpoint_sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+              license_reviewed: false
+  /admin/model-versions/{version_id}/activate:
+    post:
+      operationId: postadmin_model_versions_version_id_activate
+      summary: Promote validated version
+      description: 'License, validation, smoke gate, ADR; scopes: A'
+      security:
+      - sessionCookie: []
+        csrf: []
+      parameters:
+      - name: version_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelVersion'
+              example: *id011
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /research/datasets:
+    get:
+      operationId: getresearch_datasets
+      summary: Approved dataset versions
+      description: 'No raw PII, no arbitrary file URI; scopes: R/A'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetList'
+              example:
+                items:
+                - id: vn-real-test-planned
+                  manifest_sha: '0000000000000000000000000000000000000000000000000000000000000000'
+                  split_sha: '0000000000000000000000000000000000000000000000000000000000000000'
+                  license_state: blocked
+                  locked_test: false
+                next_cursor: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /research/evaluations:
+    post:
+      operationId: postresearch_evaluations
+      summary: Run baseline/ablation/evaluation job
+      description: 'Approved frozen dataset, protocol, strict, idem key; scopes: R/A'
+      security:
+      - sessionCookie: []
+        csrf: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+      responses:
+        '202':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example: *id007
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '409':
+          description: STATE_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:state_conflict
+                title: STATE_CONFLICT
+                status: 409
+                code: STATE_CONFLICT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvalCreate'
+            example:
+              dataset_version_id: vn-real-test-planned
+              profile_ids:
+              - auto-v1
+              protocol: P3
+              split: validation
+              run_label: fixture
+              strict: true
+  /research/evaluations/{run_id}:
+    get:
+      operationId: getresearch_evaluations_run_id
+      summary: Run status and manifest
+      description: 'Research scope; no actual metric before result; scopes: R/A'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvalRun'
+              example:
+                id: 00000000-0000-4000-8000-000000000012
+                dataset_version_id: vn-real-test-planned
+                status: QUEUED
+                config_sha: '0000000000000000000000000000000000000000000000000000000000000000'
+                model_refs: []
+                created_at: '2026-11-26T02:00:00Z'
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /research/evaluations/{run_id}/metrics:
+    get:
+      operationId: getresearch_evaluations_run_id_metrics
+      summary: Metric table including strata/CI
+      description: 'Missing values null with reason; no synthetic performance; scopes:
+        R/A'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: cursor
+        in: query
+        schema: *id004
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricList'
+              example:
+                items:
+                - metric_name: micro_cer
+                  stratum: all
+                  value: null
+                  n_docs: 0
+                  n_pages: 0
+                  n_chars: 0
+                  ci_low: null
+                  ci_high: null
+                  reason: NOT_EVALUATED
+                next_cursor: null
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+  /research/evaluations/{run_id}/report:
+    get:
+      operationId: getresearch_evaluations_run_id_report
+      summary: Download JSON/CSV result artifact
+      description: 'Authorized completed run; if absent 404; scopes: R/A'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema: *id003
+        example: 00000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Thành công (theo thiết kế)
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: AUTH_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:auth_required
+                title: AUTH_REQUIRED
+                status: 401
+                code: AUTH_REQUIRED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:forbidden
+                title: FORBIDDEN
+                status: 403
+                code: FORBIDDEN
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:not_found
+                title: NOT_FOUND
+                status: 404
+                code: NOT_FOUND
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '422':
+          description: INVALID_INPUT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:invalid_input
+                title: INVALID_INPUT
+                status: 422
+                code: INVALID_INPUT
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '429':
+          description: QUOTA_EXCEEDED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:quota_exceeded
+                title: QUOTA_EXCEEDED
+                status: 429
+                code: QUOTA_EXCEEDED
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:digitization:error:service_unavailable
+                title: SERVICE_UNAVAILABLE
+                status: 503
+                code: SERVICE_UNAVAILABLE
+                detail: Fixture example; no document content.
+                request_id: req-demo
+                errors: []
+components:
+  securitySchemes:
+    deviceBearer:
+      type: http
+      scheme: bearer
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type: *id004
+        title: *id004
+        status:
+          type: integer
+        code: *id004
+        detail: *id004
+        request_id: *id004
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              path: *id004
+              message: *id004
+            required:
+            - path
+            - message
+            additionalProperties: false
+      required:
+      - type
+      - title
+      - status
+      - code
+      - detail
+      - request_id
+      - errors
+      additionalProperties: false
+    DeviceRegister:
+      type: object
+      properties:
+        device_label:
+          type: string
+          minLength: 1
+          maxLength: 64
+      required: []
+      additionalProperties: false
+    DeviceSession:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 43
+          maxLength: 128
+          writeOnly: false
+        expires_at:
+          type: string
+          format: date-time
+        user_id:
+          type: string
+          format: uuid
+      required:
+      - token
+      - expires_at
+      - user_id
+      additionalProperties: false
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          writeOnly: true
+      required:
+      - email
+      - password
+      additionalProperties: false
+    Session:
+      type: object
+      properties:
+        user_id: *id003
+        role:
+          type: string
+          enum:
+          - owner
+          - researcher
+          - admin
+        expires_at: &id012
+          type: string
+          format: date-time
+        csrf_token: *id004
+      required:
+      - user_id
+      - role
+      - expires_at
+      - csrf_token
+      additionalProperties: false
+    DocumentCreate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        locale:
+          const: vi-VN
+      required:
+      - title
+      - locale
+      additionalProperties: false
+    DocumentPatch:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        lifecycle:
+          type: string
+          enum:
+          - ACTIVE
+          - ARCHIVED
+      required: []
+      additionalProperties: false
+    Document:
+      type: object
+      properties:
+        id: *id003
+        title: *id004
+        locale: *id004
+        lifecycle:
+          type: string
+          enum:
+          - ACTIVE
+          - ARCHIVED
+          - DELETING
+          - DELETED
+        state:
+          type: string
+          enum:
+          - DRAFT
+          - PROCESSING
+          - REVIEW_READY
+          - REVIEWED
+          - ARCHIVED
+          - DELETING
+          - DELETED
+        current_revision_id: &id017
+          anyOf:
+          - *id003
+          - type: 'null'
+        created_at: *id012
+        updated_at: *id012
+      required:
+      - id
+      - title
+      - locale
+      - lifecycle
+      - state
+      - current_revision_id
+      - created_at
+      - updated_at
+      additionalProperties: false
+    Page:
+      type: object
+      properties:
+        id: *id003
+        page_index: &id022
+          type: integer
+          minimum: 0
+        width_px: &id013
+          type: integer
+          minimum: 1
+        height_px: *id013
+        original_artifact_id: *id003
+        prepare:
+          type: object
+          properties:
+            rotation:
+              type: integer
+              enum:
+              - 0
+              - 90
+              - 180
+              - 270
+            corners:
+              anyOf:
+              - type: array
+                items: &id014
+                  type: array
+                  items: &id015
+                    type: number
+                  minItems: 2
+                  maxItems: 2
+                minItems: 4
+                maxItems: 4
+              - type: 'null'
+          required: []
+          additionalProperties: false
+      required:
+      - id
+      - page_index
+      - width_px
+      - height_px
+      - original_artifact_id
+      - prepare
+      additionalProperties: false
+    PageOrder:
+      type: object
+      properties:
+        page_ids:
+          type: array
+          items: *id003
+          uniqueItems: true
+          minItems: 1
+          maxItems: 40
+      required:
+      - page_ids
+      additionalProperties: false
+    Prepare:
+      type: object
+      properties:
+        rotation:
+          type: integer
+          enum:
+          - 0
+          - 90
+          - 180
+          - 270
+        corners:
+          anyOf:
+          - type: array
+            items: *id014
+            minItems: 4
+            maxItems: 4
+          - type: 'null'
+      required:
+      - rotation
+      - corners
+      additionalProperties: false
+    Upload:
+      type: object
+      properties:
+        files:
+          type: array
+          items:
+            type: string
+            format: binary
+          minItems: 1
+          maxItems: 40
+      required:
+      - files
+      additionalProperties: false
+    UploadResult:
+      type: object
+      properties:
+        source_ids: &id016
+          type: array
+          items: *id003
+          uniqueItems: true
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Page'
+        warnings:
+          type: array
+          items: *id004
+      required:
+      - source_ids
+      - pages
+      - warnings
+      additionalProperties: false
+    Quality:
+      type: object
+      properties:
+        page_id: *id003
+        status:
+          type: string
+          enum:
+          - pending
+          - ready
+          - failed
+        features:
+          type: object
+          additionalProperties:
+            anyOf:
+            - *id015
+            - type: 'null'
+        flags:
+          type: array
+          items: *id004
+        severity:
+          type: string
+          enum:
+          - unknown
+          - clean
+          - mild
+          - moderate
+          - severe
+      required:
+      - page_id
+      - status
+      - features
+      - flags
+      - severity
+      additionalProperties: false
+    JobCreate:
+      type: object
+      properties:
+        profile_id: &id019
+          type: string
+          minLength: 1
+          maxLength: 128
+        page_ids: *id016
+        strict: &id018
+          type: boolean
+      required:
+      - profile_id
+      additionalProperties: false
+    Job:
+      type: object
+      properties:
+        id: *id003
+        kind:
+          type: string
+          enum:
+          - process
+          - quality
+          - export
+          - preview
+          - purge
+          - evaluate
+        status: &id021
+          type: string
+          enum:
+          - QUEUED
+          - RUNNING
+          - CANCEL_REQUESTED
+          - SUCCEEDED
+          - PARTIAL
+          - FAILED
+          - CANCELLED
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        document_id: *id017
+        warnings:
+          type: array
+          items: *id004
+        revision_id: *id017
+        output_id: *id017
+        error_code:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - id
+      - kind
+      - status
+      - progress
+      - document_id
+      - warnings
+      - revision_id
+      additionalProperties: false
+    Retry:
+      type: object
+      properties:
+        failed_pages_only: *id018
+      required: []
+      additionalProperties: false
+    Revision:
+      type: object
+      properties:
+        id: *id003
+        document_id: *id003
+        revision_no: *id013
+        etag: *id004
+        ir_url: *id004
+        review_state:
+          type: string
+          enum:
+          - UNREVIEWED
+          - REVIEWED
+          - PARTIAL
+      required:
+      - id
+      - document_id
+      - revision_no
+      - etag
+      - ir_url
+      - review_state
+      additionalProperties: false
+    ExportCreate:
+      type: object
+      allOf:
+      - if:
+          properties:
+            format:
+              const: docx
+          required:
+          - format
+        then:
+          properties:
+            pdf_kind:
+              type: 'null'
+        else:
+          properties:
+            pdf_kind:
+              type: string
+              enum:
+              - searchable
+              - image
+      properties:
+        revision_id: *id003
+        format:
+          type: string
+          enum:
+          - docx
+          - pdf
+        mode:
+          type: string
+          enum:
+          - editable
+          - high_fidelity
+        pdf_kind:
+          anyOf:
+          - type: string
+            enum:
+            - searchable
+            - image
+          - type: 'null'
+        allow_partial: *id018
+        include_unreviewed: *id018
+        preview: *id018
+      required:
+      - revision_id
+      - format
+      - mode
+      - pdf_kind
+      - allow_partial
+      - include_unreviewed
+      additionalProperties: false
+    Export:
+      type: object
+      properties:
+        id: *id003
+        document_id: *id003
+        revision_id: *id003
+        format:
+          type: string
+          enum:
+          - docx
+          - pdf
+        mode:
+          type: string
+          enum:
+          - editable
+          - high_fidelity
+        pdf_kind:
+          anyOf:
+          - type: string
+            enum:
+            - searchable
+            - image
+          - type: 'null'
+        sha256: &id020
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        warnings:
+          type: array
+          items: *id004
+        diagnostics:
+          type: object
+      required:
+      - id
+      - document_id
+      - revision_id
+      - format
+      - mode
+      - pdf_kind
+      - sha256
+      - warnings
+      - diagnostics
+      additionalProperties: false
+    ProfileCreate:
+      type: object
+      properties:
+        id: *id019
+        config:
+          type: object
+        config_sha: *id020
+      required:
+      - id
+      - config
+      - config_sha
+      additionalProperties: false
+    Profile:
+      type: object
+      properties:
+        id: *id019
+        config_sha: *id020
+        mode:
+          type: string
+          enum:
+          - auto
+          - raw
+          - traditional
+          - m4
+        active: *id018
+      required:
+      - id
+      - config_sha
+      - mode
+      - active
+      additionalProperties: false
+    Model:
+      type: object
+      properties:
+        id: *id003
+        family: *id004
+        task: *id004
+      required:
+      - id
+      - family
+      - task
+      additionalProperties: false
+    ModelVersionCreate:
+      type: object
+      properties:
+        version: *id019
+        manifest_ref: *id019
+        checkpoint_sha256: *id020
+        license_reviewed: *id018
+      required:
+      - version
+      - manifest_ref
+      - checkpoint_sha256
+      - license_reviewed
+      additionalProperties: false
+    ModelVersion:
+      type: object
+      properties:
+        id: *id003
+        model_id: *id003
+        version: *id019
+        status:
+          type: string
+          enum:
+          - STAGED
+          - VALIDATED
+          - ACTIVE
+          - RETIRED
+        checkpoint_sha256: *id020
+      required:
+      - id
+      - model_id
+      - version
+      - status
+      - checkpoint_sha256
+      additionalProperties: false
+    Dataset:
+      type: object
+      properties:
+        id: *id019
+        manifest_sha: *id020
+        split_sha: *id020
+        license_state:
+          type: string
+          enum:
+          - approved
+          - research_only
+          - blocked
+        locked_test: *id018
+      required:
+      - id
+      - manifest_sha
+      - split_sha
+      - license_state
+      - locked_test
+      additionalProperties: false
+    EvalCreate:
+      type: object
+      properties:
+        dataset_version_id: *id019
+        profile_ids:
+          type: array
+          items: *id019
+          minItems: 1
+        protocol:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+        split:
+          type: string
+          enum:
+          - validation
+          - independent_test
+          - synthetic_test
+        run_label: *id019
+        strict:
+          const: true
+      required:
+      - dataset_version_id
+      - profile_ids
+      - protocol
+      - split
+      - run_label
+      - strict
+      additionalProperties: false
+    EvalRun:
+      type: object
+      properties:
+        id: *id003
+        dataset_version_id: *id019
+        status: *id021
+        config_sha: *id020
+        model_refs:
+          type: array
+          items: *id019
+        created_at: *id012
+      required:
+      - id
+      - dataset_version_id
+      - status
+      - config_sha
+      - model_refs
+      - created_at
+      additionalProperties: false
+    Metric:
+      type: object
+      description: CI bounds may independently be null; when both are numeric, ci_low must not exceed ci_high (semantic validation).
+      allOf:
+      - if:
+          properties:
+            value:
+              type: 'null'
+          required:
+          - value
+        then:
+          properties:
+            reason:
+              type: string
+              minLength: 1
+          required:
+          - reason
+      properties:
+        metric_name: *id004
+        stratum: *id004
+        value:
+          anyOf:
+          - *id015
+          - type: 'null'
+        n_docs: *id022
+        n_pages: *id022
+        n_chars: *id022
+        ci_low:
+          anyOf:
+          - *id015
+          - type: 'null'
+        ci_high:
+          anyOf:
+          - *id015
+          - type: 'null'
+        reason:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - metric_name
+      - stratum
+      - value
+      - n_docs
+      - n_pages
+      - n_chars
+      - ci_low
+      - ci_high
+      - reason
+      additionalProperties: false
+    IR:
+      $ref: ./document_ir.schema.json
+    RevisionPatch:
+      type: object
+      properties:
+        base_revision_id: *id003
+        ops:
+          type: array
+          items:
+            oneOf:
+            - type: object
+              properties:
+                op:
+                  const: replace_text
+                page_id: *id019
+                element_id: *id019
+                text:
+                  type: string
+                  maxLength: 20000
+              required:
+              - op
+              - page_id
+              - element_id
+              - text
+              additionalProperties: false
+            - type: object
+              properties:
+                op:
+                  const: set_kind
+                page_id: *id019
+                element_id: *id019
+                kind:
+                  type: string
+                  enum:
+                  - title
+                  - heading
+                  - paragraph
+                  - list
+                  - table
+                  - figure
+                  - caption
+                  - header
+                  - footer
+                  - page_number
+                  - formula
+                  - unknown
+              required:
+              - op
+              - page_id
+              - element_id
+              - kind
+              additionalProperties: false
+            - type: object
+              properties:
+                op:
+                  const: set_style
+                page_id: *id019
+                element_id: *id019
+                style:
+                  $ref: ./document_ir.schema.json#/$defs/style
+              required:
+              - op
+              - page_id
+              - element_id
+              - style
+              additionalProperties: false
+            - type: object
+              properties:
+                op:
+                  const: reorder
+                page_id: *id019
+                reading_order:
+                  type: array
+                  items: *id019
+                  uniqueItems: true
+              required:
+              - op
+              - page_id
+              - reading_order
+              additionalProperties: false
+            - type: object
+              properties:
+                op:
+                  const: set_review
+                page_id: *id019
+                element_id: *id019
+                review_status:
+                  type: string
+                  enum:
+                  - unreviewed
+                  - needs_review
+                  - reviewed
+              required:
+              - op
+              - page_id
+              - element_id
+              - review_status
+              additionalProperties: false
+            - type: object
+              properties:
+                op:
+                  const: replace_table
+                page_id: *id019
+                element_id: *id019
+                table:
+                  $ref: ./document_ir.schema.json#/$defs/table
+              required:
+              - op
+              - page_id
+              - element_id
+              - table
+              additionalProperties: false
+            - type: object
+              properties:
+                op:
+                  const: set_bbox
+                page_id: *id019
+                element_id: *id019
+                bbox:
+                  type: array
+                  items: *id015
+                  minItems: 4
+                  maxItems: 4
+              required:
+              - op
+              - page_id
+              - element_id
+              - bbox
+              additionalProperties: false
+          minItems: 1
+          maxItems: 100
+      required:
+      - base_revision_id
+      - ops
+      additionalProperties: false
+    DocumentList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+        next_cursor:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    PageList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Page'
+        next_cursor:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    JobList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Job'
+        next_cursor:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    RevisionList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Revision'
+        next_cursor:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    ExportList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Export'
+        next_cursor:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    ProfileList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Profile'
+        next_cursor:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    ModelList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Model'
+        next_cursor:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    DatasetList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dataset'
+        next_cursor:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    MetricList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Metric'
+        next_cursor:
+          anyOf:
+          - *id004
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false

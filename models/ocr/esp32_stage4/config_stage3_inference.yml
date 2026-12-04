@@ -1,0 +1,69 @@
+aug:
+  image_aug: false
+  masked_language_model: false
+backbone: vgg19_bn
+cnn:
+  hidden: 256
+  ks:
+  - - 2
+    - 2
+  - - 2
+    - 2
+  - - 2
+    - 1
+  - - 2
+    - 1
+  - - 1
+    - 1
+  pretrained: false
+  ss:
+  - - 2
+    - 2
+  - - 2
+    - 2
+  - - 2
+    - 1
+  - - 2
+    - 1
+  - - 1
+    - 1
+dataloader:
+  num_workers: 2
+  pin_memory: true
+dataset:
+  data_root: /content/esp32_n2_stage3/data
+  image_height: 32
+  image_max_width: 768
+  image_min_width: 32
+  name: esp32_e912c87f2394
+  train_annotation: train_vietocr.txt
+  valid_annotation: val_vietocr.txt
+device: cuda:0
+optimizer:
+  max_lr: 1.0e-06
+  pct_start: 0.1
+predictor:
+  beamsearch: false
+pretrain: https://vocr.vn/data/vietocr/vgg_transformer.pth
+quiet: false
+seq_modeling: transformer
+trainer:
+  batch_size: 8
+  checkpoint: /content/drive/MyDrive/PBL6/vietocr_scan/datasets/trained_vietocr/esp32_stage3/esp32_n2_from_v17_v1/checkpoints/latest_training_state.pth
+  export: /content/drive/MyDrive/PBL6/vietocr_scan/datasets/trained_vietocr/esp32_stage3/esp32_n2_from_v17_v1/best_vietocr.pth
+  iters: 3112
+  log: /content/drive/MyDrive/PBL6/vietocr_scan/datasets/trained_vietocr/esp32_stage3/esp32_n2_from_v17_v1/logs/train.log
+  metrics: 631
+  print_every: 100
+  valid_every: 389
+transformer:
+  d_model: 256
+  dim_feedforward: 2048
+  max_seq_length: 1024
+  nhead: 8
+  num_decoder_layers: 6
+  num_encoder_layers: 6
+  pos_dropout: 0.1
+  trans_dropout: 0.1
+vocab: 'aAàÀảẢãÃáÁạẠăĂằẰẳẲẵẴắẮặẶâÂầẦẩẨẫẪấẤậẬbBcCdDđĐeEèÈẻẺẽẼéÉẹẸêÊềỀểỂễỄếẾệỆfFgGhHiIìÌỉỈĩĨíÍịỊjJkKlLmMnNoOòÒỏỎõÕóÓọỌôÔồỒổỔỗỖốỐộỘơƠờỜởỞỡỠớỚợỢpPqQrRsStTuUùÙủỦũŨúÚụỤưƯừỪửỬữỮứỨựỰvVwWxXyYỳỲỷỶỹỸýÝỵỴzZ0123456789!"#$%&''()*+,-./:;<=>?@[\]^_`{|}~ '
+weights: /content/drive/MyDrive/PBL6/vietocr_scan/datasets/trained_vietocr/esp32_stage3/esp32_n2_from_v17_v1/best_vietocr.pth

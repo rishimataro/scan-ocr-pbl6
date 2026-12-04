@@ -1,0 +1,44 @@
+[
+  {
+    "model_id": "M1",
+    "model_name": "PP-OCRv4 (Clean Scratch)",
+    "metrics": {
+      "Scan Benchmark (155 ảnh)": {
+        "acc": 16.77,
+        "1_ned": 50.32
+      },
+      "ESP32-CAM Benchmark (44 ảnh)": {
+        "acc": 0.0,
+        "1_ned": 4.38
+      }
+    }
+  },
+  {
+    "model_id": "M2",
+    "model_name": "PP-OCRv4 (Multi-tier Scratch)",
+    "metrics": {
+      "Scan Benchmark (155 ảnh)": {
+        "acc": 26.45,
+        "1_ned": 55.47
+      },
+      "ESP32-CAM Benchmark (44 ảnh)": {
+        "acc": 18.18,
+        "1_ned": 56.83
+      }
+    }
+  },
+  {
+    "model_id": "M3",
+    "model_name": "PP-OCRv4 (Multi-tier Pretrained)",
+    "metrics": {
+      "Scan Benchmark (155 ảnh)": {
+        "acc": 25.16,
+        "1_ned": 44.33
+      },
+      "ESP32-CAM Benchmark (44 ảnh)": {
+        "acc": 15.91,
+        "1_ned": 52.13
+      }
+    }
+  }
+]

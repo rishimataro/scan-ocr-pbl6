@@ -1,0 +1,28 @@
+﻿id,description,priority,dependencies,deliverable,acceptance,effort_days,notes
+T001,P0 Audit tài sản,P0,None,Inventory hashes + audit report; strict load current checkpoint,"G0, TC-AI02; no overwrite",3–5,Request source/config/weights and licenses
+T002,P0 Environment compatibility,P0,T001,CPU/GPU dependency locks; smoke env,Import/load passes or blocker documented,2–3,Separate Paddle/PyTorch if needed
+T003,P1 Dataset manifest/split,P0,T001,"Versioned data manifest, group graph, duplicate report","TC-D01, no test group overlap",4–6,Rights and source audit
+T004,P1 Independent GT & annotation,P0,T003,"Protocol, real test lock, paired synth, adjudication","G1, counts and hash locked",8–15,Do not tune test
+T005,P1 Metric runner,P0,"T003,T004","CER/WER, F1/AP, order/table report, CI scripts",TC-AI01 fixture + failure counted,4–6,"Normalize NFC, cluster bootstrap"
+T006,P2 NAFNet adapter,P0,"T001,T002","M4 load, raw/traditional/tiled inference","TC-AI02/03, strict no fake",3–5,Determine M4 shape/scale
+T007,P2 VietOCR adapter,P0,"T001,T002","Checkpoint/vocab strict load, batch crops/score","TC-AI02, real smoke",3–5,No silent vocab migration
+T008,P2 Detection adapter,P0,"T002,T003","DB line polygons, crop and inverse transform",TC-G01/AI04,3–5,Benchmark on val
+T009,P2 Layout and table adapters,P1,"T002,T003",PP-DocLayout + grid/TATR fallback,"TC-T01, AP/GriTS val",5–8,"License pin, class mapping"
+T010,P2 Fine-tune experiments,P1,T004–T009,"Val baseline/ablation, model cards, no test tune","G2, reproducible runs",5–12,Only train based on error decomposition
+T011,P3 Geometry/quality/policy,P0,"T006,T007,T008",ST02–05 implementation and probe selection,TC-G01/AI03,4–6,Calibrate on val
+T012,P4 IR schema and semantic validation,P0,T001,"Pydantic model + schema/validator, fixtures",TC-IR01/T01,3–5,Contract first
+T013,P4 Fusion/reading order,P0,"T008,T009,T012","Assign line/regions, graph order, tables and warnings","TC-IR01, E06",4–7,No dropped orphans
+T014,P3 Orchestrator CLI,P0,T006–T013,"Page→IR CLI, strict/fallback, provenance","G3, multi-page/partial",4–6,Run real checkpoint
+T015,P5 DOCX renderer,P0,"T012,T013",Native text/table/figure/sections,TC-X01,4–6,No page screenshot
+T016,P5 PDF/preview,P1,T015,"Sandbox converter, searchable/image distinct",TC-X02,3–4,Pin fonts and timeout
+T017,P6 DB/storage/auth,P0,T012,"Alembic schema, storage abstraction, session/owner checks",TC-S01/S02/C01,5–8,Scope each resource
+T018,P6 Upload/preparation API,P0,"T017,T011","Create, upload, capture, order/corners/quality",TC-U01/G01,4–6,Bounds + parser safety
+T019,P6 Jobs/outbox/SSE,P0,"T014,T017",Queue worker state/retry/cancel/events,TC-J01/J02,5–7,Idempotent stages
+T020,P6 Revision and export API,P0,"T015,T016,T017,T019","Patch immutable revision, ETag, export jobs",TC-E01/X01/X02,4–6,No overwrite corrections
+T021,P7 Frontend upload/capture,P0,"T018,API contract","React routes, file/camera/prepare",TC-U01/UI02,4–6,Fixture labels until API ready
+T022,P7 Workspace/editor/table,P0,"T012,T020","Canvas overlay, revision, low-confidence, table editor",TC-UI01/E01/T01,6–10,"IME, conflict recovery"
+T023,P7 History/export/research UI,P1,"T019,T020,T005","History, preview, job progress, eval view","TC-UI01, no fake charts",4–6,Scoped research route
+T024,P8 E2E integration,P0,T014–T023,"Actual model demo upload→export, partial/retry","G8, Playwright real smoke",4–6,Separate CI fixtures from real run
+T025,P9 Frozen independent eval,P0,"T004,T005,T010,T024","B0–B6, E01–E09 applicable, report and CI","G9, actual CER and caveats",5–9,Do not retune test
+T026,P10 Security/performance/ops,P0,T024,"Threat tests, latency, quotas, backup restore",TC-S01–S03/P01/P02/O01,4–7,Fix blockers prior release
+T027,P10 Deployment/docs/release,P0,"T025,T026","Compose CPU/GPU, pinned images, report and known limits","G10, all DoD, no claims without evidence",3–5,License gate before distribution

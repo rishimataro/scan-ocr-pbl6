@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant U as Browser
+    participant A as FastAPI
+    participant DB as PostgreSQL
+    participant Q as Outbox / Redis
+    participant W as Worker
+    participant S as Object store
+    U->>A: POST job + Idempotency-Key
+    A->>DB: validate + insert Job & Outbox (transaction)
+    DB-->>A: committed job_id
+    A-->>U: 202 QUEUED
+    DB->>Q: dispatcher reads outbox
+    Q->>W: job_id (at least once)
+    W->>DB: acquire lease / check state
+    W->>S: persist artifacts atomically
+    W->>DB: persist stage key + progress
+    W->>DB: finalize IR revision (transaction)
+    U->>A: SSE or poll
+    A->>DB: read state / revision
+    A-->>U: REVIEW_READY / PARTIAL

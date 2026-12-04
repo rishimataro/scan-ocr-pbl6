@@ -1,0 +1,12 @@
+﻿goal,requirements,module,tests,metric,tasks
+RQ01,"FR06,FR08,FR09",ST02–05/M4,TC-AI03/AI01,E01 ΔCER/PSNR/SSIM,"T006,T011,T025"
+RQ02,"FR07,FR08",Policy & orchestrator,TC-AI03/J02/P01,"E02/E05 CER, p95, regret","T011,T014,T025"
+RQ03,"FR10,FR11",Detector/VietOCR,TC-AI01/AI02/AI04,"E03 CER/WER, dấu","T007,T008,T010,T025"
+RQ04,"FR08,FR10,FR12",Enhancement/layout/detector,TC-AI04/AI03,"E04 F1,mAP,correlation","T006,T008,T009,T025"
+RQ05,FR12–FR16,IR/order/table/export,TC-IR01/T01/X01/E01,E06 order/GriTS/editability/CER,"T012,T013,T015,T022"
+RQ06,"FR07,FR08,FR11",Worker/batch/cache,TC-P01/P02/J02,E07 p95/VRAM/parity,"T014,T019,T026"
+Product capture,FR02–FR05,"Web, API, storage, geometry",TC-U01/G01/UI02/S01,Successful ingest; no invalid artifacts,"T017,T018,T021"
+Product review,"FR09,FR14,FR15",Workspace/revisions,TC-UI01/E01/IR01,"User flow, immutable raw","T020,T022"
+Export/history,"FR16,FR17",Export/storage/lifecycle,TC-X01/X02/S03,"Native fidelity, purge","T015,T016,T020,T023"
+Security/NFR,"FR01,FR17","Auth, storage, retention",TC-S01/S02/S03/O01,"No high severity, RPO/RTO","T017,T026,T027"
+Research reproducibility,FR18,Registry/data/evaluation,TC-D01/AI02/C01,"Manifest lock, CI/metrics","T001,T003,T005,T025"

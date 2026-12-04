@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nâng ảnh và đọc chữ tài liệu</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e2e0da;
+    --accent: #1f6f5c; --accent-ink: #ffffff; --warn: #a3402a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --panel: #201f1e; --ink: #ecebe7; --muted: #a09e98; --line: #34332f;
+            --accent: #5fb89f; --accent-ink: #0e1a16; --warn: #e48a72; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 20px 24px 8px; max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
+  header p { margin: 0; color: var(--muted); }
+  main { max-width: 1280px; margin: 0 auto; padding: 12px 24px 40px;
+         display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 12px 16px 32px; } header { padding: 16px 16px 4px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .controls { display: flex; flex-direction: column; gap: 16px; align-self: start; }
+  label.title { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; color: var(--muted);
+                text-transform: uppercase; letter-spacing: .04em; }
+  #drop { border: 2px dashed var(--line); border-radius: 8px; padding: 18px 12px; text-align: center;
+          cursor: pointer; color: var(--muted); transition: border-color .15s, background .15s; }
+  #drop.over, #drop:hover { border-color: var(--accent); color: var(--ink); }
+  #drop strong { color: var(--ink); }
+  select, button { font: inherit; width: 100%; padding: 8px 10px; border-radius: 6px;
+                   border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+                   font-weight: 600; cursor: pointer; }
+  button.primary:disabled { opacity: .5; cursor: default; }
+  .samples { display: flex; flex-direction: column; gap: 6px; }
+  .samples button { text-align: left; cursor: pointer; font-size: 14px; }
+  .samples button:hover { border-color: var(--accent); }
+  .stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .tabs button { width: auto; border: 0; border-radius: 0; padding: 6px 12px; cursor: pointer; }
+  .tabs button.on { background: var(--accent); color: var(--accent-ink); }
+  #info { color: var(--muted); font-size: 14px; }
+  #info b { color: var(--ink); font-weight: 600; }
+  .view { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+          min-height: 360px; display: flex; align-items: center; justify-content: center; }
+  .empty { color: var(--muted); text-align: center; padding: 40px 12px; }
+  /* chế độ kéo so sánh */
+  .cmp { position: relative; display: inline-block; max-width: 100%; user-select: none; touch-action: none; cursor: ew-resize; }
+  .cmp img { display: block; max-width: 100%; max-height: 78vh; height: auto; }
+  .cmp .after { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }
+  .cmp .after img { width: 100%; height: 100%; max-height: none; }
+  .cmp .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--accent);
+                 transform: translateX(-1px); pointer-events: none; }
+  .cmp .handle::after { content: "⟷"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                        background: var(--accent); color: var(--accent-ink); border-radius: 50%;
+                        width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px; }
+  .tag { position: absolute; top: 8px; padding: 2px 8px; border-radius: 4px; font-size: 12px;
+         background: rgba(0,0,0,.6); color: #fff; pointer-events: none; }
+  .tag.l { left: 8px; } .tag.r { right: 8px; }
+  /* chế độ cạnh nhau */
+  .side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  @media (max-width: 600px) { .side { grid-template-columns: 1fr; } }
+  .side figure { margin: 0; min-width: 0; }
+  .side img { width: 100%; height: auto; display: block; border-radius: 4px; }
+  .side figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .err { color: var(--warn); }
+  .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent);
+             border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  a.dl { color: var(--accent); font-weight: 600; text-decoration: none; }
+  label.chk { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; color: var(--ink); }
+  label.chk input { width: auto; }
+  .ocr { display: flex; flex-direction: column; gap: 12px; }
+  .ocr .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ocr .cols.one { grid-template-columns: 1fr; }
+  @media (max-width: 760px) { .ocr .cols { grid-template-columns: 1fr; } }
+  .ocr .col { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+  .ocr h3 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .ocr h3 small { color: var(--muted); font-weight: 400; }
+  .ocr ol { margin: 0; padding: 0; list-style: none; font-size: 14px; max-height: 420px; overflow: auto; }
+  .ocr li { padding: 2px 6px; border-radius: 4px; white-space: pre-wrap; word-break: break-word; cursor: default; }
+  .ocr li:hover, .ocr li.hl { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .ocr li.empty { color: var(--muted); font-style: italic; }
+  .ocr button.copy { width: auto; padding: 2px 10px; font-size: 13px; cursor: pointer; }
+  .boxes { position: relative; display: inline-block; max-width: 100%; }
+  .boxes img { display: block; max-width: 100%; max-height: 78vh; height: auto; }
+  .boxes svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .boxes rect { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .boxes rect.blk { stroke-width: 3; fill-opacity: .12; }
+  .boxes rect.t-heading { stroke: #e8830c; fill: #e8830c; } .boxes rect.t-paragraph { stroke: #2e9b4f; fill: #2e9b4f; }
+  .boxes rect.t-list { stroke: #2f6fe4; fill: #2f6fe4; } .boxes rect.t-table { stroke: #8a45d1; fill: #8a45d1; }
+  .boxes rect.t-figure { stroke: #d6417f; fill: #d6417f; }
+  .lay { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+  .lay .k i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; }
+  .boxes rect.hl { fill: color-mix(in srgb, var(--accent) 25%, transparent); stroke-width: 3; }
+  .note { font-size: 13px; color: var(--muted); margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nâng ảnh và đọc chữ tài liệu</h1>
+  <p>Tải ảnh chụp tài liệu lên: nâng chất lượng ảnh (khử bóng, chỉnh sáng, giảm nhiễu) rồi đọc chữ tiếng Việt. Ảnh chỉ được xử lý trên máy chạy demo.</p>
+</header>
+<main>
+  <section class="controls panel">
+    <div>
+      <label class="title">Ảnh vào</label>
+      <div id="drop" tabindex="0"><strong>Kéo thả ảnh</strong> vào đây<br>hoặc bấm để chọn tệp</div>
+      <input id="file" type="file" accept="image/*" hidden>
+    </div>
+    <div>
+      <label class="title" for="method">Phương pháp</label>
+      <select id="method"></select>
+    </div>
+    <div>
+      <label class="title" for="dewarp">Làm phẳng</label>
+      <select id="dewarp"></select>
+    </div>
+    <div>
+      <label class="title" for="size">Kích thước xử lý</label>
+      <select id="size">
+        <option value="1024" selected>Cạnh dài 1024 px (như lúc chấm)</option>
+        <option value="768">Cạnh dài 768 px (nhanh)</option>
+        <option value="1600">Cạnh dài 1600 px</option>
+        <option value="0">Giữ nguyên (tối đa 3000 px)</option>
+      </select>
+    </div>
+    <button id="run" class="primary" disabled>Xử lý ảnh</button>
+    <div>
+      <label class="title" for="engine">Đọc chữ</label>
+      <select id="engine"></select>
+      <label class="chk"><input type="checkbox" id="compare" checked> So sánh với ảnh chưa nâng</label>
+    </div>
+    <button id="read" class="primary" disabled>Đọc chữ</button>
+    <div>
+      <label class="title">Ảnh mẫu</label>
+      <div class="samples" id="samples"></div>
+    </div>
+    <p class="note" id="device"></p>
+  </section>
+
+  <section class="stage">
+    <div class="bar">
+      <div class="tabs" role="tablist">
+        <button data-mode="slide" class="on">Kéo so sánh</button>
+        <button data-mode="side">Cạnh nhau</button>
+      </div>
+      <div id="info"></div>
+    </div>
+    <div class="view" id="view"><div class="empty">Chọn một ảnh mẫu hoặc tải ảnh của bạn lên.</div></div>
+    <div id="ocrout"></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let blob = null, result = null, ocrRes = null, mode = "slide";
+try { mode = localStorage.getItem("pbl6-mode") || "slide"; } catch (e) {}
+
+fetch("/api/options").then(r => r.json()).then(o => {
+  $("#method").innerHTML = o.methods.map(m =>
+    `<option value="${m.key}" ${m.ready ? "" : "disabled"}>${m.label}${m.ready ? "" : " — thiếu checkpoint"}</option>`).join("");
+  $("#dewarp").innerHTML = o.dewarp.map(d => `<option value="${d.key}">${d.label}</option>`).join("");
+  $("#engine").innerHTML = o.engines.map(m => `<option value="${m.key}" ${m.ready ? "" : "disabled"}>${m.label}${m.ready ? "" : " — chưa cài"}</option>`).join("");
+  $("#samples").innerHTML = o.samples.map(s => `<button data-k="${s.key}">${s.label}</button>`).join("");
+  $("#device").textContent = "Đang chạy trên " + (o.device === "cuda" ? "GPU" : "CPU") + ".";
+  $("#samples").onclick = async e => {
+    const k = e.target.closest("button")?.dataset.k; if (!k) return;
+    setBlob(await (await fetch("/api/sample/" + k)).blob(), e.target.textContent);
+    run();
+  };
+});
+
+function setBlob(b, name) {
+  blob = b; result = null; ocrRes = null; $("#ocrout").innerHTML = ""; $("#run").disabled = false; $("#read").disabled = false;
+  $("#info").textContent = name ? "Ảnh: " + name : "";
+  const url = URL.createObjectURL(b);
+  $("#view").innerHTML = `<div class="side" style="grid-template-columns:1fr"><figure><img src="${url}" alt="ảnh vào"><figcaption>Ảnh vào — bấm “Xử lý ảnh”.</figcaption></figure></div>`;
+}
+
+const drop = $("#drop"), file = $("#file");
+drop.onclick = () => file.click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") file.click(); };
+file.onchange = () => file.files[0] && setBlob(file.files[0], file.files[0].name);
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) setBlob(f, f.name); });
+document.addEventListener("paste", e => {
+  const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith("image/")); if (f) setBlob(f, "ảnh dán");
+});
+
+$("#run").onclick = run;
+$("#read").onclick = readText;
+$("#method").onchange = () => blob && run();
+$("#size").onchange = () => blob && run();
+$("#dewarp").onchange = () => blob && run();
+
+async function run() {
+  if (!blob) return;
+  $("#run").disabled = true; $("#ocrout").innerHTML = "";
+  $("#view").innerHTML = `<div class="empty"><div class="spinner"></div>Đang xử lý… (CPU mất khoảng 1–5 giây)</div>`;
+  if (matchMedia("(max-width: 860px)").matches) $(".stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const q = new URLSearchParams({ method: $("#method").value, long_side: $("#size").value, dewarp: $("#dewarp").value });
+    const r = await fetch("/api/enhance?" + q, { method: "POST", body: blob });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || r.statusText);
+    result = j; render();
+  } catch (err) {
+    $("#view").innerHTML = `<div class="empty err">Lỗi: ${err.message}</div>`;
+  } finally { $("#run").disabled = false; }
+}
+
+const esc = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+async function readText() {
+  if (!blob) return;
+  $("#read").disabled = true; $("#run").disabled = true; $("#ocrout").innerHTML = "";
+  $("#view").innerHTML = `<div class="empty"><div class="spinner"></div>Đang nâng ảnh và đọc chữ… (CPU: VietOCR khoảng 1–3 phút cho một trang 40–70 dòng, OCR-M3 lâu hơn khoảng 3 lần; bỏ tick “So sánh” để nhanh gấp đôi)</div>`;
+  if (matchMedia("(max-width: 860px)").matches) $(".stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const q = new URLSearchParams({ method: $("#method").value, long_side: $("#size").value, dewarp: $("#dewarp").value,
+                                    engine: $("#engine").value, compare: $("#compare").checked ? 1 : 0 });
+    const r = await fetch("/api/ocr?" + q, { method: "POST", body: blob });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || r.statusText);
+    ocrRes = j; renderOcr(j);
+  } catch (err) {
+    $("#view").innerHTML = `<div class="empty err">Lỗi: ${err.message}</div>`;
+  } finally { $("#read").disabled = false; $("#run").disabled = false; }
+}
+
+function renderOcr(j) {
+  const col = (title, d, sub) => `<div class="col"><h3><span>${title} <small>${sub}</small></span>
+      <button class="copy" data-t="${encodeURIComponent(d.text)}">Sao chép</button></h3>
+      <ol>${d.lines.length ? d.lines.map((l, i) => `<li data-i="${i}" data-s="${title}">${esc(l.text) || "&nbsp;"}</li>`).join("")
+                           : `<li class="empty">Không tìm thấy dòng chữ nào.</li>`}</ol></div>`;
+  const nOut = j.lines.length, nRaw = j.raw ? j.raw.lines.length : 0;
+  $("#info").innerHTML = `<b>${j.method}</b> · ${j.engine} · ${j.size} px · nâng ảnh ${j.seconds_enhance} s · đọc ${j.seconds_ocr} s · <a class="dl" href="${j.output}" download="anh_da_nang.png">Tải ảnh ra</a>`;
+  const rects = j.lines.map((l, i) => `<rect data-i="${i}" x="${l.box[0]}" y="${l.box[1]}" width="${l.box[2] - l.box[0]}" height="${l.box[3] - l.box[1]}"/>`).join("");
+  $("#view").innerHTML = `<div class="boxes"><img src="${j.output}" alt="ảnh đã nâng, có khung dòng"><svg viewBox="0 0 ${j.w} ${j.h}" preserveAspectRatio="none">${rects}</svg></div>`;
+  const L = `<div class="lay"><button id="layBtn">Nhận bố cục và tạo .docx</button>
+    <select id="font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option></select>
+    <label><input type="checkbox" id="layModel" ${j.layout_model ? "checked" : "disabled"}> dùng model PP-DocLayout</label>
+    <span id="layInfo"></span></div>`;
+  $("#ocrout").innerHTML = L + `<div class="ocr"><div class="cols ${j.raw ? "" : "one"}">` +
+    (j.raw ? col("Đọc từ ảnh chưa nâng", j.raw, nRaw + " dòng") : "") +
+    col("Đọc từ ảnh đã nâng", j, nOut + " dòng") + `</div></div>`;
+  $("#layBtn").onclick = async () => {
+    const b = $("#layBtn"), m = $("#layModel").checked ? 1 : 0; b.disabled = true; $("#layInfo").textContent = "Đang nhận bố cục…";
+    try {
+      const r = await fetch(`/api/layout?job=${j.job}&model=${m}`, { method: "POST" });
+      const d = await r.json(); if (!r.ok) throw new Error(d.detail || r.statusText);
+      const names = { heading: "tiêu đề", paragraph: "đoạn", list: "mục danh sách", table: "bảng", figure: "hình" };
+      const cnt = {}; d.blocks.forEach(x => cnt[x.type] = (cnt[x.type] || 0) + 1);
+      document.querySelectorAll(".boxes rect").forEach(x => x.remove());
+      $(".boxes svg").insertAdjacentHTML("beforeend", d.blocks.map(x => `<rect class="blk t-${x.type}" x="${x.box[0]}" y="${x.box[1]}" width="${x.box[2] - x.box[0]}" height="${x.box[3] - x.box[1]}"><title>${names[x.type]}: ${esc(x.text)}</title></rect>`).join(""));
+      const f = encodeURIComponent($("#font").value);
+      $("#layInfo").innerHTML = Object.entries(cnt).map(([k, v]) => `${v} ${names[k]}`).join(", ") + (d.columns > 1 ? `, ${d.columns} cột` : "") +
+        ` (${d.seconds} s${d.model_used ? ", có model" : ", hình học"}) · <a class="dl" href="/api/docx?job=${j.job}&model=${m}&font=${f}">Tải .docx</a>`;
+    } catch (e) { $("#layInfo").innerHTML = `<span class="err">Lỗi: ${e.message}</span>`; }
+    b.disabled = false;
+  };
+  $("#font").onchange = () => { const a = document.querySelector("#layInfo a.dl"); if (a) a.href = a.href.replace(/font=[^&]*/, "font=" + encodeURIComponent($("#font").value)); };
+  const hl = (i, on) => { const r = document.querySelector(`.boxes rect[data-i="${i}"]`); r && r.classList.toggle("hl", on); };
+  document.querySelectorAll('#ocrout li[data-s="Đọc từ ảnh đã nâng"]').forEach(li => {
+    li.onmouseenter = () => hl(li.dataset.i, true); li.onmouseleave = () => hl(li.dataset.i, false);
+  });
+  document.querySelectorAll("#ocrout button.copy").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(decodeURIComponent(b.dataset.t)); b.textContent = "Đã chép"; setTimeout(() => b.textContent = "Sao chép", 1500); } catch (e) { b.textContent = "Không chép được"; }
+  });
+}
+
+document.querySelectorAll(".tabs button").forEach(b => {
+  b.classList.toggle("on", b.dataset.mode === mode);
+  b.onclick = () => {
+    mode = b.dataset.mode; try { localStorage.setItem("pbl6-mode", mode); } catch (e) {}
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+    if (result) render();
+  };
+});
+
+function render() {
+  const j = result;
+  const dw = j.page_found === false ? " · <span class=\"err\">không tìm thấy mép trang</span>" : "";
+  $("#info").innerHTML = `<b>${j.method}</b>${j.seconds_dewarp > 0.005 ? " + làm phẳng " + j.seconds_dewarp + " s" : ""}${dw} · ${j.size} px${j.size !== j.orig_size ? " (gốc " + j.orig_size + ")" : ""} · <b>${j.seconds} s</b> · <a class="dl" href="${j.output}" download="anh_da_xu_ly.png">Tải ảnh ra</a>`;
+  if (mode === "side" || j.geometry_changed) {
+    $("#view").innerHTML = `<div class="side"><figure><img src="${j.input}" alt="trước"><figcaption>Trước</figcaption></figure>
+      <figure><img src="${j.output}" alt="sau"><figcaption>Sau${j.geometry_changed ? " (đã làm phẳng: " + j.dewarp + ")" : ""}</figcaption></figure></div>`;
+    return;
+  }
+  $("#view").innerHTML = `<div class="cmp" id="cmp"><img src="${j.input}" alt="trước">
+    <div class="after"><img src="${j.output}" alt="sau"></div><div class="handle"></div>
+    <span class="tag l">Trước</span><span class="tag r">Sau</span></div>`;
+  const c = $("#cmp"), after = c.querySelector(".after"), h = c.querySelector(".handle");
+  const set = x => { const r = c.getBoundingClientRect(); const p = Math.min(100, Math.max(0, (x - r.left) / r.width * 100));
+    after.style.clipPath = `inset(0 0 0 ${p}%)`; h.style.left = p + "%"; };
+  let down = false;
+  c.onpointerdown = e => { down = true; c.setPointerCapture(e.pointerId); set(e.clientX); };
+  c.onpointermove = e => down && set(e.clientX);
+  c.onpointerup = () => down = false;
+}
+</script>
+</body>
+</html>

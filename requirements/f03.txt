@@ -1,0 +1,5 @@
+# F03 server overlay (approved 2026-12-04). Do not upgrade torch/numpy/OpenCV here.
+python-docx==1.2.0
+reportlab==4.4.4
+python-multipart==0.0.20
+httpx==0.28.1

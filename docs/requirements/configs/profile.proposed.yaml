@@ -1,0 +1,31 @@
+# Proposed only; resolve audited model refs before activation.
+id: auto-v1
+mode: auto
+strict: false
+model_refs:
+  enhancement: NAFNet_M4@AUDIT_REQUIRED
+  recognition: VietOCR@AUDIT_REQUIRED
+  detection: DB@PIN_REQUIRED
+  layout: PP-DocLayout@PIN_REQUIRED
+  table: TATR@PIN_REQUIRED
+limits:
+  max_file_mib: 25
+  max_pages: 40
+  max_pixels_per_page: 25000000
+  gpu_concurrency: 1
+  page_timeout_s: 300
+  retry_transient: 2
+adaptive:
+  max_probe_rois: 12
+  weights: {confidence: 0.50, coverage: 0.25, disagreement: 0.10, artifacts: 0.10, latency: 0.05}
+  min_gain: 0.03
+  quality_thresholds: CALIBRATE_VALIDATION
+  confidence_threshold: CALIBRATE_VALIDATION
+  fallback: raw
+inference:
+  device: auto
+  precision: fp32
+  tile_size: 512
+  tile_overlap: 48
+  batch_ocr: 16
+  keep_all_candidates: false

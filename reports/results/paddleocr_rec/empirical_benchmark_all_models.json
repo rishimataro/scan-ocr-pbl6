@@ -1,0 +1,106 @@
+[
+  {
+    "id": "M1",
+    "name": "M1 (Clean Scratch)",
+    "metrics": {
+      "Scan (Tất cả 155 ảnh)": {
+        "acc": 1.94,
+        "1_ned": 34.34,
+        "latency_ms": 17.83
+      },
+      "Scan (Dòng ngắn <= 64 ký tự, 89 ảnh)": {
+        "acc": 3.37,
+        "1_ned": 31.55,
+        "latency_ms": 8.96
+      },
+      "ESP32-CAM (Tất cả 44 ảnh)": {
+        "acc": 0.0,
+        "1_ned": 2.5,
+        "latency_ms": 11.73
+      },
+      "ESP32-CAM (Dòng ngắn <= 64 ký tự, 39 ảnh)": {
+        "acc": 0.0,
+        "1_ned": 2.53,
+        "latency_ms": 8.09
+      }
+    }
+  },
+  {
+    "id": "M2",
+    "name": "M2 (Multi-tier Scratch)",
+    "metrics": {
+      "Scan (Tất cả 155 ảnh)": {
+        "acc": 22.58,
+        "1_ned": 83.06,
+        "latency_ms": 10.26
+      },
+      "Scan (Dòng ngắn <= 64 ký tự, 89 ảnh)": {
+        "acc": 26.97,
+        "1_ned": 79.0,
+        "latency_ms": 8.75
+      },
+      "ESP32-CAM (Tất cả 44 ảnh)": {
+        "acc": 18.18,
+        "1_ned": 68.44,
+        "latency_ms": 8.67
+      },
+      "ESP32-CAM (Dòng ngắn <= 64 ký tự, 39 ảnh)": {
+        "acc": 20.51,
+        "1_ned": 66.35,
+        "latency_ms": 8.11
+      }
+    }
+  },
+  {
+    "id": "M3",
+    "name": "M3 (Multi-tier Pretrained)",
+    "metrics": {
+      "Scan (Tất cả 155 ảnh)": {
+        "acc": 23.23,
+        "1_ned": 82.66,
+        "latency_ms": 9.94
+      },
+      "Scan (Dòng ngắn <= 64 ký tự, 89 ảnh)": {
+        "acc": 24.72,
+        "1_ned": 78.87,
+        "latency_ms": 9.15
+      },
+      "ESP32-CAM (Tất cả 44 ảnh)": {
+        "acc": 18.18,
+        "1_ned": 68.57,
+        "latency_ms": 8.74
+      },
+      "ESP32-CAM (Dòng ngắn <= 64 ký tự, 39 ảnh)": {
+        "acc": 20.51,
+        "1_ned": 66.64,
+        "latency_ms": 8.29
+      }
+    }
+  },
+  {
+    "id": "M4",
+    "name": "M4 (Pretrained Baseline)",
+    "metrics": {
+      "Scan (Tất cả 155 ảnh)": {
+        "acc": 0.65,
+        "1_ned": 67.68,
+        "latency_ms": 13.45
+      },
+      "Scan (Dòng ngắn <= 64 ký tự, 89 ảnh)": {
+        "acc": 1.12,
+        "1_ned": 66.09,
+        "latency_ms": 8.72
+      },
+      "ESP32-CAM (Tất cả 44 ảnh)": {
+        "acc": 0.0,
+        "1_ned": 51.24,
+        "latency_ms": 10.43
+      },
+      "ESP32-CAM (Dòng ngắn <= 64 ký tự, 39 ảnh)": {
+        "acc": 0.0,
+        "1_ned": 49.32,
+        "latency_ms": 8.07
+      }
+    }
+  }
+]

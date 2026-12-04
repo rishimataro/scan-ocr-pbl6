@@ -1,0 +1,528 @@
+{
+  "LoginRequest": {
+    "email": "demo@example.invalid",
+    "password": "example-only"
+  },
+  "Session": {
+    "user_id": "00000000-0000-4000-8000-000000000009",
+    "role": "owner",
+    "expires_at": "2026-11-26T02:00:00Z",
+    "csrf_token": "fixture-token"
+  },
+  "DocumentCreate": {
+    "title": "Tài liệu mẫu",
+    "locale": "vi-VN"
+  },
+  "DocumentPatch": {
+    "title": "Tên mới"
+  },
+  "Document": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "title": "Tài liệu mẫu",
+    "locale": "vi-VN",
+    "lifecycle": "ACTIVE",
+    "state": "DRAFT",
+    "current_revision_id": null,
+    "created_at": "2026-11-26T02:00:00Z",
+    "updated_at": "2026-11-26T02:00:00Z"
+  },
+  "Page": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "page_index": 0,
+    "width_px": 1600,
+    "height_px": 2263,
+    "original_artifact_id": "00000000-0000-4000-8000-000000000005",
+    "prepare": {
+      "rotation": 0,
+      "corners": null
+    }
+  },
+  "PageOrder": {
+    "page_ids": [
+      "00000000-0000-4000-8000-000000000002"
+    ]
+  },
+  "Prepare": {
+    "rotation": 0,
+    "corners": null
+  },
+  "UploadResult": {
+    "source_ids": [
+      "00000000-0000-4000-8000-000000000006"
+    ],
+    "pages": [],
+    "warnings": []
+  },
+  "Quality": {
+    "page_id": "00000000-0000-4000-8000-000000000002",
+    "status": "pending",
+    "features": {},
+    "flags": [],
+    "severity": "unknown"
+  },
+  "JobCreate": {
+    "profile_id": "auto-v1",
+    "page_ids": [],
+    "strict": false
+  },
+  "Job": {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "kind": "process",
+    "status": "QUEUED",
+    "progress": 0,
+    "document_id": "00000000-0000-4000-8000-000000000001",
+    "warnings": [],
+    "revision_id": null
+  },
+  "Retry": {
+    "failed_pages_only": true
+  },
+  "Revision": {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "document_id": "00000000-0000-4000-8000-000000000001",
+    "revision_no": 1,
+    "etag": "\"fixture-sha\"",
+    "ir_url": "/api/v1/documents/00000000-0000-4000-8000-000000000001/revisions/00000000-0000-4000-8000-000000000004",
+    "review_state": "UNREVIEWED"
+  },
+  "RevisionPatch": {
+    "base_revision_id": "00000000-0000-4000-8000-000000000004",
+    "ops": [
+      {
+        "op": "replace_text",
+        "page_id": "p1",
+        "element_id": "e1",
+        "text": "THÔNG BÁO"
+      }
+    ]
+  },
+  "ExportCreate": {
+    "revision_id": "00000000-0000-4000-8000-000000000004",
+    "format": "docx",
+    "mode": "editable",
+    "pdf_kind": null,
+    "allow_partial": false,
+    "include_unreviewed": false,
+    "preview": false
+  },
+  "Export": {
+    "id": "00000000-0000-4000-8000-000000000008",
+    "document_id": "00000000-0000-4000-8000-000000000001",
+    "revision_id": "00000000-0000-4000-8000-000000000004",
+    "format": "docx",
+    "mode": "editable",
+    "pdf_kind": null,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "warnings": [
+      "FIXTURE"
+    ],
+    "diagnostics": {}
+  },
+  "ProfileCreate": {
+    "id": "auto-v1",
+    "config": {
+      "mode": "auto"
+    },
+    "config_sha": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "Profile": {
+    "id": "auto-v1",
+    "config_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+    "mode": "auto",
+    "active": true
+  },
+  "Model": {
+    "id": "00000000-0000-4000-8000-000000000010",
+    "family": "VietOCR",
+    "task": "recognition"
+  },
+  "ModelVersionCreate": {
+    "version": "audit-pending",
+    "manifest_ref": "demo-manifest",
+    "checkpoint_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "license_reviewed": false
+  },
+  "ModelVersion": {
+    "id": "00000000-0000-4000-8000-000000000011",
+    "model_id": "00000000-0000-4000-8000-000000000010",
+    "version": "audit-pending",
+    "status": "STAGED",
+    "checkpoint_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "Dataset": {
+    "id": "vn-real-test-planned",
+    "manifest_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+    "split_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+    "license_state": "blocked",
+    "locked_test": false
+  },
+  "EvalCreate": {
+    "dataset_version_id": "vn-real-test-planned",
+    "profile_ids": [
+      "auto-v1"
+    ],
+    "protocol": "P3",
+    "split": "validation",
+    "run_label": "fixture",
+    "strict": true
+  },
+  "EvalRun": {
+    "id": "00000000-0000-4000-8000-000000000012",
+    "dataset_version_id": "vn-real-test-planned",
+    "status": "QUEUED",
+    "config_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+    "model_refs": [],
+    "created_at": "2026-11-26T02:00:00Z"
+  },
+  "Metric": {
+    "metric_name": "micro_cer",
+    "stratum": "all",
+    "value": null,
+    "n_docs": 0,
+    "n_pages": 0,
+    "n_chars": 0,
+    "ci_low": null,
+    "ci_high": null,
+    "reason": "NOT_EVALUATED"
+  },
+  "IR": {
+    "schema_version": "1.0.0",
+    "document_id": "00000000-0000-4000-8000-000000000001",
+    "revision_id": "00000000-0000-4000-8000-000000000004",
+    "parent_revision_id": null,
+    "metadata": {
+      "title": "Fixture minh họa",
+      "locale": "vi-VN",
+      "created_at": "2026-11-26T02:00:00Z"
+    },
+    "job_id": "00000000-0000-4000-8000-000000000003",
+    "model_refs": [
+      "fixture-only"
+    ],
+    "profile_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+    "page_order": [
+      "p1"
+    ],
+    "pages": [
+      {
+        "page_id": "p1",
+        "page_index": 0,
+        "status": "ready",
+        "width_px": 1600,
+        "height_px": 2263,
+        "source_width_px": 1600,
+        "source_height_px": 2263,
+        "coordinate_system": "canonical_px_top_left",
+        "original": {
+          "artifact_id": "raw-demo",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mime": "image/png",
+          "role": "original"
+        },
+        "selected": {
+          "artifact_id": "selected-demo",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mime": "image/png",
+          "role": "selected"
+        },
+        "transform": {
+          "source_to_canonical": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "canonical_to_source": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "exif_orientation": 1
+        },
+        "physical_size_mm": [
+          210,
+          297
+        ],
+        "orientation": "portrait",
+        "elements": [
+          {
+            "element_id": "e1",
+            "kind": "heading",
+            "bbox": [
+              120,
+              90,
+              1300,
+              160
+            ],
+            "text_raw": "THÔNG BAO",
+            "text_corrected": "THÔNG BÁO",
+            "confidence": 0.94,
+            "review_status": "reviewed",
+            "style": {
+              "heading_level": 1,
+              "alignment": "center",
+              "estimated": true
+            }
+          },
+          {
+            "element_id": "e2",
+            "kind": "table",
+            "bbox": [
+              100,
+              300,
+              1500,
+              660
+            ],
+            "text_raw": "",
+            "text_corrected": null,
+            "confidence": 0.87,
+            "review_status": "needs_review",
+            "table": {
+              "rows": 2,
+              "cols": 3,
+              "status": "valid",
+              "cells": [
+                {
+                  "cell_id": "c1",
+                  "row": 0,
+                  "col": 0,
+                  "rowspan": 1,
+                  "colspan": 2,
+                  "bbox": [
+                    100,
+                    300,
+                    1000,
+                    480
+                  ],
+                  "text_raw": "Môn học",
+                  "text_corrected": null,
+                  "header": true
+                },
+                {
+                  "cell_id": "c2",
+                  "row": 0,
+                  "col": 2,
+                  "rowspan": 1,
+                  "colspan": 1,
+                  "bbox": [
+                    1000,
+                    300,
+                    1500,
+                    480
+                  ],
+                  "text_raw": "Điểm",
+                  "text_corrected": null,
+                  "header": true
+                },
+                {
+                  "cell_id": "c3",
+                  "row": 1,
+                  "col": 0,
+                  "rowspan": 1,
+                  "colspan": 1,
+                  "bbox": [
+                    100,
+                    480,
+                    550,
+                    660
+                  ],
+                  "text_raw": "Toán",
+                  "text_corrected": null,
+                  "header": false
+                },
+                {
+                  "cell_id": "c4",
+                  "row": 1,
+                  "col": 1,
+                  "rowspan": 1,
+                  "colspan": 1,
+                  "bbox": [
+                    550,
+                    480,
+                    1000,
+                    660
+                  ],
+                  "text_raw": "Học kỳ 1",
+                  "text_corrected": null,
+                  "header": false
+                },
+                {
+                  "cell_id": "c5",
+                  "row": 1,
+                  "col": 2,
+                  "rowspan": 1,
+                  "colspan": 1,
+                  "bbox": [
+                    1000,
+                    480,
+                    1500,
+                    660
+                  ],
+                  "text_raw": "9",
+                  "text_corrected": null,
+                  "header": false
+                }
+              ]
+            }
+          }
+        ],
+        "reading_order": [
+          "e1",
+          "e2"
+        ],
+        "warnings": []
+      }
+    ],
+    "warnings": [
+      "SYNTHETIC_FIXTURE_NOT_MODEL_OUTPUT"
+    ],
+    "corrections": [
+      {
+        "event_id": "ev1",
+        "actor_id": "demo-owner",
+        "page_id": "p1",
+        "element_id": "e1",
+        "op": "replace_text",
+        "old_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "new_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+        "at": "2026-11-26T02:00:00Z"
+      }
+    ]
+  },
+  "DocumentList": {
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "title": "Tài liệu mẫu",
+        "locale": "vi-VN",
+        "lifecycle": "ACTIVE",
+        "state": "DRAFT",
+        "current_revision_id": null,
+        "created_at": "2026-11-26T02:00:00Z",
+        "updated_at": "2026-11-26T02:00:00Z"
+      }
+    ],
+    "next_cursor": null
+  },
+  "PageList": {
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "page_index": 0,
+        "width_px": 1600,
+        "height_px": 2263,
+        "original_artifact_id": "00000000-0000-4000-8000-000000000005",
+        "prepare": {
+          "rotation": 0,
+          "corners": null
+        }
+      }
+    ],
+    "next_cursor": null
+  },
+  "JobList": {
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "kind": "process",
+        "status": "QUEUED",
+        "progress": 0,
+        "document_id": "00000000-0000-4000-8000-000000000001",
+        "warnings": [],
+        "revision_id": null
+      }
+    ],
+    "next_cursor": null
+  },
+  "RevisionList": {
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "document_id": "00000000-0000-4000-8000-000000000001",
+        "revision_no": 1,
+        "etag": "\"fixture-sha\"",
+        "ir_url": "/api/v1/documents/00000000-0000-4000-8000-000000000001/revisions/00000000-0000-4000-8000-000000000004",
+        "review_state": "UNREVIEWED"
+      }
+    ],
+    "next_cursor": null
+  },
+  "ExportList": {
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "document_id": "00000000-0000-4000-8000-000000000001",
+        "revision_id": "00000000-0000-4000-8000-000000000004",
+        "format": "docx",
+        "mode": "editable",
+        "pdf_kind": null,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "warnings": [
+          "FIXTURE"
+        ],
+        "diagnostics": {}
+      }
+    ],
+    "next_cursor": null
+  },
+  "ProfileList": {
+    "items": [
+      {
+        "id": "auto-v1",
+        "config_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+        "mode": "auto",
+        "active": true
+      }
+    ],
+    "next_cursor": null
+  },
+  "ModelList": {
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "family": "VietOCR",
+        "task": "recognition"
+      }
+    ],
+    "next_cursor": null
+  },
+  "DatasetList": {
+    "items": [
+      {
+        "id": "vn-real-test-planned",
+        "manifest_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+        "split_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+        "license_state": "blocked",
+        "locked_test": false
+      }
+    ],
+    "next_cursor": null
+  },
+  "MetricList": {
+    "items": [
+      {
+        "metric_name": "micro_cer",
+        "stratum": "all",
+        "value": null,
+        "n_docs": 0,
+        "n_pages": 0,
+        "n_chars": 0,
+        "ci_low": null,
+        "ci_high": null,
+        "reason": "NOT_EVALUATED"
+      }
+    ],
+    "next_cursor": null
+  }
+}

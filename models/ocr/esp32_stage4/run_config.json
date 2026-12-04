@@ -1,0 +1,31 @@
+{
+  "run_id": "esp32_n2_long_from_stage3_v1",
+  "stage": 4,
+  "dataset_version": "esp32_n2_ocr_lines_v1",
+  "dataset_zip_sha256": "e912c87f23947f0a8b40ccfb9af23d870f7e7bf27c9157b6073535deb865fde0",
+  "source_run_id": "esp32_n2_from_v17_v1",
+  "source_checkpoint_sha256": "69f688e2194996fc0408ebc57d9d3510ffd1ab17035909602f25824c805c736b",
+  "source_config_sha256": "49baa06c762b7b5d3784e6b626fa2c3c9dea44234c4adca6b35035f890f09400",
+  "annotations_sha256": "b3d21414e3ce16ecf779ba7a1935d7b2152d27de3d99a152468be7b08e698e81",
+  "train_rows": 2958,
+  "validation_rows": 555,
+  "long_threshold": 100,
+  "max_chars": 160,
+  "max_decode_length": 160,
+  "variants": [
+    "esp_1a",
+    "esp_raw",
+    "scan"
+  ],
+  "epochs": 6,
+  "batch_size": 4,
+  "max_lr": 5e-07,
+  "patience": 2,
+  "selection_rule": "mean(aggregate_validation_CER, validation_CER_length_ge_100)",
+  "seed": 42,
+  "image_height": 32,
+  "image_min_width": 32,
+  "image_max_width": 1408,
+  "transformer_max_seq_length": 1024,
+  "signature": "807ae00197837ba57356eb43ba67dace4c12b0616481739383abf8717a7f4d4f"
+}

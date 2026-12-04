@@ -1,0 +1,556 @@
+﻿line_id,variant,image,reference,prediction
+000045_017,esp_1a,crops/esp_1a/000045_017.png,tiêu,TICU
+000045_017,esp_raw,crops/esp_raw/000045_017.png,tiêu,10
+000045_017,scan,crops/scan/000045_017.png,tiêu,iêu
+000021_334,esp_1a,crops/esp_1a/000021_334.png,Others,-
+000045_001,esp_1a,crops/esp_1a/000045_001.png,Mức,Mức
+000045_002,esp_1a,crops/esp_1a/000045_002.png,Tăng,Ting
+000045_012,esp_1a,crops/esp_1a/000045_012.png,mục,muc
+000045_015,esp_1a,crops/esp_1a/000045_015.png,Nam,Ham
+000045_016,esp_1a,crops/esp_1a/000045_016.png,Nam,Iism
+000045_019,esp_1a,crops/esp_1a/000045_019.png,(%/%),C.9
+000045_020,esp_1a,crops/esp_1a/000045_020.png,lường,KIBAQ
+000045_029,esp_1a,crops/esp_1a/000045_029.png,KOR,- C04
+000045_073,esp_1a,crops/esp_1a/000045_073.png,108,1.00
+000021_334,esp_raw,crops/esp_raw/000021_334.png,Others,
+000045_001,esp_raw,crops/esp_raw/000045_001.png,Mức,Slits
+000045_002,esp_raw,crops/esp_raw/000045_002.png,Tăng,10
+000045_012,esp_raw,crops/esp_raw/000045_012.png,mục,2010
+000045_015,esp_raw,crops/esp_raw/000045_015.png,Nam,(ES
+000045_016,esp_raw,crops/esp_raw/000045_016.png,Nam,Esm
+000045_019,esp_raw,crops/esp_raw/000045_019.png,(%/%),9
+000045_020,esp_raw,crops/esp_raw/000045_020.png,lường,11e:20
+000045_029,esp_raw,crops/esp_raw/000045_029.png,KOR,1
+000045_073,esp_raw,crops/esp_raw/000045_073.png,108,1.08
+000021_334,scan,crops/scan/000021_334.png,Others,1
+000045_001,scan,crops/scan/000045_001.png,Mức,Mức
+000045_002,scan,crops/scan/000045_002.png,Tăng,Tang
+000045_012,scan,crops/scan/000045_012.png,mục,muc
+000045_015,scan,crops/scan/000045_015.png,Nam,Nam
+000045_016,scan,crops/scan/000045_016.png,Nam,Nam
+000045_019,scan,crops/scan/000045_019.png,(%/%),%/%
+000045_020,scan,crops/scan/000045_020.png,lường,lường
+000045_029,scan,crops/scan/000045_029.png,KOR,KOR
+000045_073,scan,crops/scan/000045_073.png,108,108
+000045_003,esp_1a,crops/esp_1a/000045_003.png,Độ co,boca
+000045_018,esp_1a,crops/esp_1a/000045_018.png,trưởng,truseup
+000045_027,esp_1a,crops/esp_1a/000045_027.png,10.25,INS
+000045_028,esp_1a,crops/esp_1a/000045_028.png,2019,219
+000045_030,esp_1a,crops/esp_1a/000045_030.png,2015,Lolly
+000045_031,esp_1a,crops/esp_1a/000045_031.png,28.68,11.58
+000045_032,esp_1a,crops/esp_1a/000045_032.png,18.43,v.02
+000045_003,esp_raw,crops/esp_raw/000045_003.png,Độ co,OOS
+000045_018,esp_raw,crops/esp_raw/000045_018.png,trưởng,OICAD
+000045_027,esp_raw,crops/esp_raw/000045_027.png,10.25,"10,"
+000045_028,esp_raw,crops/esp_raw/000045_028.png,2019,"10, U"
+000045_030,esp_raw,crops/esp_raw/000045_030.png,2015,OIC
+000045_031,esp_raw,crops/esp_raw/000045_031.png,28.68,10
+000045_032,esp_raw,crops/esp_raw/000045_032.png,18.43,
+000045_003,scan,crops/scan/000045_003.png,Độ co,Độ co
+000045_018,scan,crops/scan/000045_018.png,trưởng,trưởng
+000045_027,scan,crops/scan/000045_027.png,10.25,10.25
+000045_028,scan,crops/scan/000045_028.png,2019,2019
+000045_030,scan,crops/scan/000045_030.png,2015,2015
+000045_031,scan,crops/scan/000045_031.png,28.68,28.68
+000045_032,scan,crops/scan/000045_032.png,18.43,18.43
+000021_291,esp_1a,crops/esp_1a/000021_291.png,Engineeri,10%
+000045_004,esp_1a,crops/esp_1a/000045_004.png,Độ đàn,Oodin
+000045_008,esp_1a,crops/esp_1a/000045_008.png,Chỉ số,Chires
+000045_010,esp_1a,crops/esp_1a/000045_010.png,trị Việt,DI V.05
+000045_021,esp_1a,crops/esp_1a/000045_021.png,kết quả,KETIALS
+000021_291,esp_raw,crops/esp_raw/000021_291.png,Engineeri,10%
+000045_004,esp_raw,crops/esp_raw/000045_004.png,Độ đàn,Border
+000045_008,esp_raw,crops/esp_raw/000045_008.png,Chỉ số,orts
+000045_010,esp_raw,crops/esp_raw/000045_010.png,trị Việt,(Use)
+000045_021,esp_raw,crops/esp_raw/000045_021.png,kết quả,22010
+000021_291,scan,crops/scan/000021_291.png,Engineeri,10%
+000045_004,scan,crops/scan/000045_004.png,Độ đàn,Đo dàn
+000045_008,scan,crops/scan/000045_008.png,Chỉ số,Chiso
+000045_010,scan,crops/scan/000045_010.png,trị Việt,trị Việt
+000045_021,scan,crops/scan/000045_021.png,kết quả,ketqua
+000045_014,esp_1a,crops/esp_1a/000045_014.png,hồi l / Y,1981 83
+000045_037,esp_1a,crops/esp_1a/000045_037.png,bản vững,hìn Áng
+000045_014,esp_raw,crops/esp_raw/000045_014.png,hồi l / Y,-
+000045_037,esp_raw,crops/esp_raw/000045_037.png,bản vững,10/4
+000045_014,scan,crops/scan/000045_014.png,hồi l / Y,hoil/y
+000045_037,scan,crops/scan/000045_037.png,bản vững,bản vững
+000045_013,esp_1a,crops/esp_1a/000045_013.png,giãn tăng,giam Lino
+000045_022,esp_1a,crops/esp_1a/000045_022.png,TFP (%/%),trên giá
+000045_043,esp_1a,crops/esp_1a/000045_043.png,động cao,Đây cao
+000045_050,esp_1a,crops/esp_1a/000045_050.png,chất lượng,4 mặt lượng
+000045_013,esp_raw,crops/esp_raw/000045_013.png,giãn tăng,restrues
+000045_022,esp_raw,crops/esp_raw/000045_022.png,TFP (%/%),10%
+000045_043,esp_raw,crops/esp_raw/000045_043.png,động cao,"10, C"
+000045_050,esp_raw,crops/esp_raw/000045_050.png,chất lượng,Lật lượ
+000045_013,scan,crops/scan/000045_013.png,giãn tăng,gian tăng
+000045_022,scan,crops/scan/000045_022.png,TFP (%/%),TFP (%I2)
+000045_043,scan,crops/scan/000045_043.png,động cao,động cao.
+000045_050,scan,crops/scan/000045_050.png,chất lượng,chất lượng
+000045_005,esp_1a,crops/esp_1a/000045_005.png,Quá trình,Olabism
+000045_023,esp_1a,crops/esp_1a/000045_023.png,5. Từ nền,3 U2
+000045_026,esp_1a,crops/esp_1a/000045_026.png,số (%) (tích,031Ng (BcD
+000045_039,esp_1a,crops/esp_1a/000045_039.png,chắc đến,Mức đến
+000045_005,esp_raw,crops/esp_raw/000045_005.png,Quá trình,SATH
+000045_023,esp_raw,crops/esp_raw/000045_023.png,5. Từ nền,Le
+000045_026,esp_raw,crops/esp_raw/000045_026.png,số (%) (tích,"0810,"
+000045_039,esp_raw,crops/esp_raw/000045_039.png,chắc đến,10 - 1
+000045_005,scan,crops/scan/000045_005.png,Quá trình,Quatrinh
+000045_023,scan,crops/scan/000045_023.png,5. Từ nền,5. Từ nền
+000045_026,scan,crops/scan/000045_026.png,số (%) (tích,số (%) (tích
+000045_039,scan,crops/scan/000045_039.png,chắc đến,chắc đến
+000045_034,esp_1a,crops/esp_1a/000045_034.png,giáo dục cơ,% dực cơ
+000045_041,esp_1a,crops/esp_1a/000045_041.png,kỹ năng lao,bị xông leo
+000045_034,esp_raw,crops/esp_raw/000045_034.png,giáo dục cơ,va duced
+000045_041,esp_raw,crops/esp_raw/000045_041.png,kỹ năng lao,giáng có
+000045_034,scan,crops/scan/000045_034.png,giáo dục cơ,giáo dục cơ.
+000045_041,scan,crops/scan/000045_041.png,kỹ năng lao,kỹ năng lao.
+000006_000,esp_1a,crops/esp_1a/000006_000.png,LỜI CÁM ƠN,Lỡi CÁM ơn
+000006_000,esp_raw,crops/esp_raw/000006_000.png,LỜI CÁM ƠN,LỚI CÁM ON
+000006_000,scan,crops/scan/000006_000.png,LỜI CÁM ƠN,ỚI CÁM ỚN
+000021_289,esp_1a,crops/esp_1a/000021_289.png,16 2017 2018018 18,5
+000021_289,esp_raw,crops/esp_raw/000021_289.png,16 2017 2018018 18,5
+000021_289,scan,crops/scan/000021_289.png,16 2017 2018018 18,9
+000045_007,esp_1a,crops/esp_1a/000045_007.png,Mô tả đo lường,Housdourong
+000045_007,esp_raw,crops/esp_raw/000045_007.png,Mô tả đo lường,Rottlest
+000045_007,scan,crops/scan/000045_007.png,Mô tả đo lường,Motảdolường
+000045_055,esp_1a,crops/esp_1a/000045_055.png,Tham khảo:,Tham khảo:
+000045_055,esp_raw,crops/esp_raw/000045_055.png,Tham khảo:,Tham khảo:
+000045_055,scan,crops/scan/000045_055.png,Tham khảo:,Tham khảo:
+000006_022,esp_1a,crops/esp_1a/000006_022.png,bộ đối ngoại cao cấp),bộ đối ngoại cao cấp)
+000017_108,esp_1a,crops/esp_1a/000017_108.png,Dữ liệu: OECD TiE,DUSÁI OECD TIE
+000006_022,esp_raw,crops/esp_raw/000006_022.png,bộ đối ngoại cao cấp),bộ đố: ngoài cao cấp)
+000017_108,esp_raw,crops/esp_raw/000017_108.png,Dữ liệu: OECD TiE,DO ÁM OECD TIE
+000006_022,scan,crops/scan/000006_022.png,bộ đối ngoại cao cấp),bộ đối ngoại cao cấp)
+000017_108,scan,crops/scan/000017_108.png,Dữ liệu: OECD TiE,Dữ liệu: OECD TIE
+000029_008,esp_1a,crops/esp_1a/000029_008.png,sang Hoa Kỳ (triệu US$),san) Hoa Kỳ (triệu USS)
+000029_008,esp_raw,crops/esp_raw/000029_008.png,sang Hoa Kỳ (triệu US$),san) Hoa Kỳ (triệu USS)
+000029_008,scan,crops/scan/000029_008.png,sang Hoa Kỳ (triệu US$),ang Hoa Kỳ (triệu USS)
+000021_001,esp_1a,crops/esp_1a/000021_001.png,và các quốc gia so sánh,và các quốc gia so sánh
+000045_000,esp_1a,crops/esp_1a/000045_000.png,Giá trị Năm giá Tiêu,Contranslusties
+000021_001,esp_raw,crops/esp_raw/000021_001.png,và các quốc gia so sánh,và các quốc gia so sánh
+000045_000,esp_raw,crops/esp_raw/000045_000.png,Giá trị Năm giá Tiêu,0010000000
+000021_001,scan,crops/scan/000021_001.png,và các quốc gia so sánh,và các quốc gia so sánh
+000045_000,scan,crops/scan/000045_000.png,Giá trị Năm giá Tiêu,Giá trệ Nam gia Tieu
+000006_035,esp_1a,crops/esp_1a/000006_035.png,học California San Diego).,troc Califomua San Diego)
+000029_004,esp_1a,crops/esp_1a/000029_004.png,lớn thứ ba sang Hoa Kỳ,lớn thứ ba sung Hoa Kỳ
+000006_035,esp_raw,crops/esp_raw/000006_035.png,học California San Diego).,troc California San Diego).
+000029_004,esp_raw,crops/esp_raw/000029_004.png,lớn thứ ba sang Hoa Kỳ,lớn thứ ba sang Hoa Kỳ
+000006_035,scan,crops/scan/000006_035.png,học California San Diego).,học California San Diego).
+000029_004,scan,crops/scan/000029_004.png,lớn thứ ba sang Hoa Kỳ,lớn thứ ba sang Hoa Kỳ
+000045_048,esp_1a,crops/esp_1a/000045_048.png,đang tạo ra rào cản để theo,đang tài ra tho cân 4i Tew
+000045_049,esp_1a,crops/esp_1a/000045_049.png,đuổi các chương trình STEM,005 cac dưng vại S1EU
+000045_048,esp_raw,crops/esp_raw/000045_048.png,đang tạo ra rào cản để theo,10
+000045_049,esp_raw,crops/esp_raw/000045_049.png,đuổi các chương trình STEM,ođcác cho trị
+000045_048,scan,crops/scan/000045_048.png,đang tạo ra rào cản để theo,đang tạo ra rào cản để theo
+000045_049,scan,crops/scan/000045_049.png,đuổi các chương trình STEM,đuổi các chương trình STEM
+000045_025,esp_1a,crops/esp_1a/000045_025.png,tài chính mà sinh viên phải,vi ượn trị wib. vận sau
+000045_035,esp_1a,crops/esp_1a/000045_035.png,đối mặt giáo dục lên trình độ,đó mất giáo các lai tính 80
+000045_040,esp_1a,crops/esp_1a/000045_040.png,thuật mới sẽ cần được lấp đầy,"toát mà séch, 6090 tíc đây"
+000045_042,esp_1a,crops/esp_1a/000045_042.png,"vào năm 2030, điều này sẽ đòi","- Giải- 201 đẩy 18, 4 0:"
+000045_047,esp_1a,crops/esp_1a/000045_047.png,phí cao và rào cản tài chính,phi cao rà 2 để k den
+000045_025,esp_raw,crops/esp_raw/000045_025.png,tài chính mà sinh viên phải,in chiến ma sao vong cao
+000045_035,esp_raw,crops/esp_raw/000045_035.png,đối mặt giáo dục lên trình độ,con mất cao cách tích sự
+000045_040,esp_raw,crops/esp_raw/000045_040.png,thuật mới sẽ cần được lấp đầy,watmaseckndocked
+000045_042,esp_raw,crops/esp_raw/000045_042.png,"vào năm 2030, điều này sẽ đòi",00110000000066
+000045_047,esp_raw,crops/esp_raw/000045_047.png,phí cao và rào cản tài chính,10
+000045_025,scan,crops/scan/000045_025.png,tài chính mà sinh viên phải,tài chính mà sính viên phải
+000045_035,scan,crops/scan/000045_035.png,đối mặt giáo dục lên trình độ,đối mặt giáo dục lên trình độ
+000045_040,scan,crops/scan/000045_040.png,thuật mới sẽ cần được lấp đầy,thuật mới sẽ cần được lấp đầy.
+000045_042,scan,crops/scan/000045_042.png,"vào năm 2030, điều này sẽ đòi","vào năm 2030, điều này sẽ đòi"
+000045_047,scan,crops/scan/000045_047.png,phí cao và rào cản tài chính,phí cao và rào cản tài chính
+000045_038,esp_1a,crops/esp_1a/000045_038.png,cao hơn 900.000 việc làm kỹ,cá hơn: Gdũ.000 việc nam 19
+000045_046,esp_1a,crops/esp_1a/000045_046.png,nghiệp hàng năm. Chi phí học,"nguồg 1 Làng Năm, 11, m. Gi:"
+000045_038,esp_raw,crops/esp_raw/000045_038.png,cao hơn 900.000 việc làm kỹ,oa hoa 200.000 - (ICTS
+000045_046,esp_raw,crops/esp_raw/000045_046.png,nghiệp hàng năm. Chi phí học,0
+000045_038,scan,crops/scan/000045_038.png,cao hơn 900.000 việc làm kỹ,cao hơn 900.000 việc làm kỹ.
+000045_046,scan,crops/scan/000045_046.png,nghiệp hàng năm. Chi phí học,nghiệp hàng năm. Chi phí học
+000021_338,esp_1a,crops/esp_1a/000021_338.png,"Lan (THA), và Thổ Nhĩ Kỳ (TUR).",Lan (THA) và Thổ Nội Kỳ (TUS)
+000029_003,esp_1a,crops/esp_1a/000029_003.png,dẫn thứ 10 trên toàn cầu,đản thứ 10 trên toàn câu
+000029_007,esp_1a,crops/esp_1a/000029_007.png,tích hợp toàn cầu năm 2021 (%),tích hạp toán cầu năm 2021 (B)
+000021_338,esp_raw,crops/esp_raw/000021_338.png,"Lan (THA), và Thổ Nhĩ Kỳ (TUR).",Lan (IHA) và Thủ Nội Kỳ (TUS)
+000029_003,esp_raw,crops/esp_raw/000029_003.png,dẫn thứ 10 trên toàn cầu,dẫn thứ 10 trùn toàn cầu
+000029_007,esp_raw,crops/esp_raw/000029_007.png,tích hợp toàn cầu năm 2021 (%),tích hẹp toán cầu năm 2021 (%)
+000021_338,scan,crops/scan/000021_338.png,"Lan (THA), và Thổ Nhĩ Kỳ (TUR).","Lan (THA), và Thổ Nhĩ Kỳ (TUR)."
+000029_003,scan,crops/scan/000029_003.png,dẫn thứ 10 trên toàn cầu,dẫn thứ 10 trên toàn cầu
+000029_007,scan,crops/scan/000029_007.png,tích hợp toàn cầu năm 2021 (%),tích hợp toàn cầu năm 2021 (%)
+000006_024,esp_1a,crops/esp_1a/000006_024.png,quá trình soạn thảo báo cáo này.,qua trình soan thảo báo cao này
+000017_114,esp_1a,crops/esp_1a/000017_114.png,nghiệp và khác biệt ngành nghề,nghiệp và tran bìn ngànê ngad
+000006_024,esp_raw,crops/esp_raw/000006_024.png,quá trình soạn thảo báo cáo này.,quá trình soạn thảo bảo cao này.
+000017_114,esp_raw,crops/esp_raw/000017_114.png,nghiệp và khác biệt ngành nghề,nghĩa nguồn bình nghị nghị ngoài
+000006_024,scan,crops/scan/000006_024.png,quá trình soạn thảo báo cáo này.,quá trình soạn thảo báo cáo này.
+000017_114,scan,crops/scan/000017_114.png,nghiệp và khác biệt ngành nghề,nghiệp và khác biệt ngành nghề
+000017_129,esp_1a,crops/esp_1a/000017_129.png,gia các chuỗi giá trị toàn cầu (GVC).,gia các chuỗi giá trị toàn cầu (GYC)
+000029_049,esp_1a,crops/esp_1a/000029_049.png,Nguồn: Cục Điều tra Dân số Hoa Kỳ,Nguồn: Ca Giáo ca Ch v Tran H
+000017_129,esp_raw,crops/esp_raw/000017_129.png,gia các chuỗi giá trị toàn cầu (GVC).,gia các chuỗi giá trị toàn cầu (GYC)
+000029_049,esp_raw,crops/esp_raw/000029_049.png,Nguồn: Cục Điều tra Dân số Hoa Kỳ,10 Cơ theo các ư hơn h.
+000017_129,scan,crops/scan/000017_129.png,gia các chuỗi giá trị toàn cầu (GVC).,gia các chuỗi giá trị toàn cầu (GVC).
+000029_049,scan,crops/scan/000029_049.png,Nguồn: Cục Điều tra Dân số Hoa Kỳ,Nguồn: Cục Điều tra Dân số Hoa Kỳ
+000029_048,esp_1a,crops/esp_1a/000029_048.png,Nguồn: Quan trắc độ phức tạp kinh tế,Nguồn: Quan các độ phục tạp tran tư
+000045_044,esp_1a,crops/esp_1a/000045_044.png,hỏi thêm 430.000 sinh viên tốt,206-40r92s-41rer eo
+000029_048,esp_raw,crops/esp_raw/000029_048.png,Nguồn: Quan trắc độ phức tạp kinh tế,Nguồn: Giang triệc độ phục tạp tanh.
+000045_044,esp_raw,crops/esp_raw/000045_044.png,hỏi thêm 430.000 sinh viên tốt,10
+000029_048,scan,crops/scan/000029_048.png,Nguồn: Quan trắc độ phức tạp kinh tế,Nguồn: Quan trắc độ phức tạp kinh tế
+000045_044,scan,crops/scan/000045_044.png,hỏi thêm 430.000 sinh viên tốt,hỏi thêm 430.000 sinh viên tốt
+000045_061,esp_1a,crops/esp_1a/000045_061.png,Phương pháp trọng lực thương mại,Phương pháp trọng lực thương mại
+000045_061,esp_raw,crops/esp_raw/000045_061.png,Phương pháp trọng lực thương mại,Phương pháp trọng lực thương mại
+000045_061,scan,crops/scan/000045_061.png,Phương pháp trọng lực thương mại,Chương pháp trọng lực thương mại
+000029_005,esp_1a,crops/esp_1a/000029_005.png,Tỷ trọng xuất khẩu vi mạch bán dẫn và mạch,13 trong xuất khẩu vi mạch bán cản và sạch
+000029_005,esp_raw,crops/esp_raw/000029_005.png,Tỷ trọng xuất khẩu vi mạch bán dẫn và mạch,Tỷ trong kuất khẩu vi mạch bán cản và mạch
+000029_005,scan,crops/scan/000029_005.png,Tỷ trọng xuất khẩu vi mạch bán dẫn và mạch,Tỷ trọng xuất khẩu vi mạch bán dẫn và mạch
+000017_004,esp_1a,crops/esp_1a/000017_004.png,nghiệp tham gia các chuỗi giá trị toàn cầu (GVC),nghiệp tham gia sác chuỗi già Tr toàn cầu (GVC)
+000017_110,esp_1a,crops/esp_1a/000017_110.png,"Nam, báo cáo gửi Ngân hàng Thế giới (2020a)","Tanh, hàn câu gó Ngân họng IM giữ 45CLa)"
+000029_001,esp_1a,crops/esp_1a/000029_001.png,Việt Nam là quốc gia xuất khẩu vi mạch bán,Việt Nam là quốc gia xuất khẩu ví mạch bản
+000017_004,esp_raw,crops/esp_raw/000017_004.png,nghiệp tham gia các chuỗi giá trị toàn cầu (GVC),nghèo mam gia các chuỗi giá Trị toàn cầu (GVC)
+000017_110,esp_raw,crops/esp_raw/000017_110.png,"Nam, báo cáo gửi Ngân hàng Thế giới (2020a)",Ven bad ưới gó Ngân học INTer-ILLGGI
+000029_001,esp_raw,crops/esp_raw/000029_001.png,Việt Nam là quốc gia xuất khẩu vi mạch bán,Việt Nam là quốc gia xuất khẩu vi mạch bản
+000017_004,scan,crops/scan/000017_004.png,nghiệp tham gia các chuỗi giá trị toàn cầu (GVC),nghiệp tham gia các chuỗi giá trị toàn cầu (GVC)
+000017_110,scan,crops/scan/000017_110.png,"Nam, báo cáo gửi Ngân hàng Thế giới (2020a)","Nam, báo cáo gửi Ngân hàng Thế giới (2020a)"
+000029_001,scan,crops/scan/000029_001.png,Việt Nam là quốc gia xuất khẩu vi mạch bán,Việt Nam là quốc gia xuất khẩu vi mạch bán
+000017_002,esp_1a,crops/esp_1a/000017_002.png,A. Tỷ lệ việc làm dựa vào xuất khẩu trên tổng (%),- Tỷ lệ việc lâm dựa vào xuất khẩu trên tổng (%)
+000017_002,esp_raw,crops/esp_raw/000017_002.png,A. Tỷ lệ việc làm dựa vào xuất khẩu trên tổng (%),- Tỷ lệ việc làm dựa vào xuất khẩu trên tổng (%)
+000017_002,scan,crops/scan/000017_002.png,A. Tỷ lệ việc làm dựa vào xuất khẩu trên tổng (%),A. Tỷ lệ việc làm dựa vào xuất khẩu trên tổng (%)
+000029_006,esp_1a,crops/esp_1a/000029_006.png,10 quốc gia xuất khẩu vi mạch bán dẫn hàng đầu,10 giáo giá xuất triểu vi mạch bán dẫtr hàng cầu
+000045_060,esp_1a,crops/esp_1a/000045_060.png,hiệp định thương mại ưu đãi (PTA) của Việt Nam,hiệp định thương mại ưu đãi (PTA) của Việt Nam
+000029_006,esp_raw,crops/esp_raw/000029_006.png,10 quốc gia xuất khẩu vi mạch bán dẫn hàng đầu,10 dước giá xuất khẩu vi mạch bán dẫn hàng cầu
+000045_060,esp_raw,crops/esp_raw/000045_060.png,hiệp định thương mại ưu đãi (PTA) của Việt Nam,hiệp định thương mại ưu đãi (PTA) của Việt Nam
+000029_006,scan,crops/scan/000029_006.png,10 quốc gia xuất khẩu vi mạch bán dẫn hàng đầu,10 quốc gia xuất khẩu vi mạch bán dẫn hàng đầu
+000045_060,scan,crops/scan/000045_060.png,hiệp định thương mại ưu đãi (PTA) của Việt Nam,hiệp định thương mại ưu đãi (PTA) của Việt Nam
+000017_003,esp_1a,crops/esp_1a/000017_003.png,B. Năng suất và mức lương cao hơn của các doanh,B. Năng suất và mức Nướng cao hơn của các doanh
+000029_002,esp_1a,crops/esp_1a/000029_002.png,Việt Nam là quốc gia xuất khẩu vi mạch bán dẫn,Việt Nam là quốc gia xoất khẩu vì mạch bản dân
+000017_003,esp_raw,crops/esp_raw/000017_003.png,B. Năng suất và mức lương cao hơn của các doanh,B. Năng sau t và mức lượng cao hơn của các doanh
+000029_002,esp_raw,crops/esp_raw/000029_002.png,Việt Nam là quốc gia xuất khẩu vi mạch bán dẫn,Việt Nam là quốc gia xoất khẩu và mạch bản dân
+000017_003,scan,crops/scan/000017_003.png,B. Năng suất và mức lương cao hơn của các doanh,B. Năng suất và mức lương cao hơn của các doanh
+000029_002,scan,crops/scan/000029_002.png,Việt Nam là quốc gia xuất khẩu vi mạch bán dẫn,Việt Nam là quốc gia xuất khẩu vi mạch bán dẫn
+000006_004,esp_1a,crops/esp_1a/000006_004.png,trưởng) và Deborah Winkler (Chuyên gia kinh tế cao cấp).,trưởng) và Deborah Winkler (Chuyên gia kinh tế cao cấp)
+000029_060,esp_1a,crops/esp_1a/000029_060.png,tập trung vào các mạch tích hợp kết nối (USAID 2024).,tỏp trưng vào các mạch tíco hợp kết nố (USAID 2024)
+000006_004,esp_raw,crops/esp_raw/000006_004.png,trưởng) và Deborah Winkler (Chuyên gia kinh tế cao cấp).,trưởng) và Deborah Winkler (Chuyên gia kinh tế cao cấp).
+000029_060,esp_raw,crops/esp_raw/000029_060.png,tập trung vào các mạch tích hợp kết nối (USAID 2024).,tỏo trung vào các mạch tíco hợp kết nối (USAID 2024).
+000006_004,scan,crops/scan/000006_004.png,trưởng) và Deborah Winkler (Chuyên gia kinh tế cao cấp).,trưởng) và Deborah Winkler (Chuyên gia kinh tế cao cấp).
+000029_060,scan,crops/scan/000029_060.png,tập trung vào các mạch tích hợp kết nối (USAID 2024).,tập trung vào các mạch tích hợp kết nối (USAID 2024).
+000017_001,esp_1a,crops/esp_1a/000017_001.png,"nhiều hơn, có năng suất cao hơn và trả lương cao hơn","nhiều hơn, có năng suất cao hơn và trà lương cao hơn"
+000029_000,esp_1a,crops/esp_1a/000029_000.png,Hình B1.2: Ngành vi mạch bán dẫn đang lớn mạnh ở Việt Nam,Hình B1.2: Ngành vĩ mạch bán dẫn đang lớn mạnh ở Việt Nam
+000045_057,esp_1a,crops/esp_1a/000045_057.png,"Extensions, và Applications. Nhóm Ngân hàng Thế giới.","Exterisions, và Applications. Nhóm Ngân hàng Thế giới."
+000017_001,esp_raw,crops/esp_raw/000017_001.png,"nhiều hơn, có năng suất cao hơn và trả lương cao hơn","nhiều hơn, có năng suất cao hơn và trà lương cao hơn"
+000029_000,esp_raw,crops/esp_raw/000029_000.png,Hình B1.2: Ngành vi mạch bán dẫn đang lớn mạnh ở Việt Nam,Hình B1.2: Ngành vĩ mạch bán dẫn đang lớn mạnh ở Việt Nam
+000045_057,esp_raw,crops/esp_raw/000045_057.png,"Extensions, và Applications. Nhóm Ngân hàng Thế giới.","Exterisions, và Applications. Nhóm Ngân hàng Thế giới."
+000017_001,scan,crops/scan/000017_001.png,"nhiều hơn, có năng suất cao hơn và trả lương cao hơn","nhiều hơn, có năng suất cao hơn và trả lương cao hơn"
+000029_000,scan,crops/scan/000029_000.png,Hình B1.2: Ngành vi mạch bán dẫn đang lớn mạnh ở Việt Nam,Hình B1.2: Ngành vi mạch bán dẫn đang lớn mạnh ở Việt Nam
+000045_057,scan,crops/scan/000045_057.png,"Extensions, và Applications. Nhóm Ngân hàng Thế giới.","Extensions, và Applications. Nhóm Ngân hàng Thế giới."
+000017_109,esp_1a,crops/esp_1a/000017_109.png,Nguồn: Khảo sát doanh nghiệp của Tổng cục Thống kê Việt,Nguồn: Báo sĩ 600 nghệo a 16%g cao trông sẽ và
+000017_113,esp_1a,crops/esp_1a/000017_113.png,"khẩu hoặc nhập khẩu), sau khi kiểm soát về quy mô doanh",khẩu huấn ở ân điểm sau khi năm ưu: ô ê cao mô đoanh)
+000017_109,esp_raw,crops/esp_raw/000017_109.png,Nguồn: Khảo sát doanh nghiệp của Tổng cục Thống kê Việt,Nguồn: Nhảo int đường nghềo ra Tổng ma Thếy nê và
+000017_113,esp_raw,crops/esp_raw/000017_113.png,"khẩu hoặc nhập khẩu), sau khi kiểm soát về quy mô doanh",Nhân hoặc về ảo thất trang khi luận tước và cao thổ dựanh
+000017_109,scan,crops/scan/000017_109.png,Nguồn: Khảo sát doanh nghiệp của Tổng cục Thống kê Việt,Nguồn: Khảo sát doanh nghiệp của Tổng cục Thống kê Việt
+000017_113,scan,crops/scan/000017_113.png,"khẩu hoặc nhập khẩu), sau khi kiểm soát về quy mô doanh",khẩu hoặc nhập khẩu). sau khi kiểm soát về quy mô doanh
+000017_107,esp_1a,crops/esp_1a/000017_107.png,"Nguồn: Winkler, Aguilar-Luna, Kruse và Maliszewska (2023)","Nguồn: Wenklet, Aguilar Luna. Ktuao và Mah saw sea (2023)"
+000017_107,esp_raw,crops/esp_raw/000017_107.png,"Nguồn: Winkler, Aguilar-Luna, Kruse và Maliszewska (2023)","Nguồn, Winklder, Aguilan-Luna, Kruso và Malasawsica (2023)"
+000017_107,scan,crops/scan/000017_107.png,"Nguồn: Winkler, Aguilar-Luna, Kruse và Maliszewska (2023)","Nguồn: Winkler, Aguilar-Luna, Kruse và Maliszewska (2023)"
+000017_111,esp_1a,crops/esp_1a/000017_111.png,Ghi chú: Năng suất và mức lương cao hơn được đo so với,c- sử này cuất á ma lượng sa hơn được đi cơ cơ
+000017_111,esp_raw,crops/esp_raw/000017_111.png,Ghi chú: Năng suất và mức lương cao hơn được đo so với,9. hà hàng tính là mác lương họ hàn đoạn di m có
+000017_111,scan,crops/scan/000017_111.png,Ghi chú: Năng suất và mức lương cao hơn được đo so với,Ghi chú: Năng suất và mức lương cao hơn được đo so với
+000017_112,esp_1a,crops/esp_1a/000017_112.png,doanh nghiệp tại thị trường trong nước (không tham gia xuất,được nghập và thị tướng hưng mãn thoảng tiên giá xuất
+000017_112,esp_raw,crops/esp_raw/000017_112.png,doanh nghiệp tại thị trường trong nước (không tham gia xuất,doanh nghip ta 19 Theo tang phat (lining danh gail sail
+000017_112,scan,crops/scan/000017_112.png,doanh nghiệp tại thị trường trong nước (không tham gia xuất,doanh nghiệp tại thị trường trong nước (không tham gia xuất
+000021_000,esp_1a,crops/esp_1a/000021_000.png,"Hình 0.7: Các ngành nghề việc làm trong xuất khẩu, Việt Nam","Hình 0.7: Các ngành nghề việc làm trong xuất khẩu, Việt Nam"
+000045_059,esp_1a,crops/esp_1a/000045_059.png,pháp phi thuế quan có thể có nguyên nhân liên quan đến các,pháp phi thuế quan có thể có nguyên nhằn liền quan đến các
+000021_000,esp_raw,crops/esp_raw/000021_000.png,"Hình 0.7: Các ngành nghề việc làm trong xuất khẩu, Việt Nam","Hình 0.7: Các ngành nghề việc làm trong xuất khẩu, Việt Nam"
+000045_059,esp_raw,crops/esp_raw/000045_059.png,pháp phi thuế quan có thể có nguyên nhân liên quan đến các,pháp phi thuế quan có thể có nguyên nhân liền quan đến các
+000021_000,scan,crops/scan/000021_000.png,"Hình 0.7: Các ngành nghề việc làm trong xuất khẩu, Việt Nam","Hình 0.7: Các ngành nghề việc làm trong xuất khẩu, Việt Nam"
+000045_059,scan,crops/scan/000045_059.png,pháp phi thuế quan có thể có nguyên nhân liên quan đến các,pháp phi thuế quan có thể có nguyên nhân liên quan đến các
+000045_058,esp_1a,crops/esp_1a/000045_058.png,Phụ lục 3: Ước tính mức độ giảm chi phí liên quan đến các biện,Phụ lục 3: Ước tính mức độ giảm chí phí liên quan đến các biện
+000045_058,esp_raw,crops/esp_raw/000045_058.png,Phụ lục 3: Ước tính mức độ giảm chi phí liên quan đến các biện,Phụ lục 3: Ước tính mức độ giảm chị phí liên quan đến các hiện
+000045_058,scan,crops/scan/000045_058.png,Phụ lục 3: Ước tính mức độ giảm chi phí liên quan đến các biện,Phụ lục 3: Ước tính mức độ giảm chi phí liên quan đến các biện
+000006_036,esp_1a,crops/esp_1a/000006_036.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 11 I,Con đường dẫn đến tương tơn thu mập cao của Việt Nam I I I II
+000017_133,esp_1a,crops/esp_1a/000017_133.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 27 I,Con Đabng đến tiên tương la tru nhập các của Vật Nam I 31 31 31 31
+000021_346,esp_1a,crops/esp_1a/000021_346.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 31 I,Con đường dẫn đến. Dượng tài thai nhập cao gia Việt In3m. I 31 31 I
+000029_071,esp_1a,crops/esp_1a/000029_071.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 39 I,Con định dẫn quang kại thự nhập cao của Viện Nam 1 39 I
+000006_036,esp_raw,crops/esp_raw/000006_036.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 11 I,Con đường dẫn đến tướng lan thu nhập cao của Việt Nam I 11 I I
+000017_133,esp_raw,crops/esp_raw/000017_133.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 27 I,Con đường dẫn đến tướng lại chu nhập các của 1 37 I 37 I
+000021_346,esp_raw,crops/esp_raw/000021_346.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 31 I,Con đường dẫn đến phụ lài trìn thấp cao của Việt Nam 1.37 37 I.37 I
+000029_071,esp_raw,crops/esp_raw/000029_071.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 39 I,Con định dẫn đến tương lại thự nhập cao của Việt Nam 29.1 39.1
+000006_036,scan,crops/scan/000006_036.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 11 I,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 11 I Nam I 11
+000017_133,scan,crops/scan/000017_133.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 27 I,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 27 I 27 I
+000021_346,scan,crops/scan/000021_346.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 31 I,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 31 31 31
+000029_071,scan,crops/scan/000029_071.png,Con đường dẫn đến tương lai thu nhập cao của Việt Nam I 39 I,Con đường dẫn đến tương lai thu nhập cao của Việt Nam 1 39 I 39 I
+000017_000,esp_1a,crops/esp_1a/000017_000.png,Hình 4: Các doanh nghiệp trong chuỗi giá trị toàn cầu (GVC) tạo việc làm,Hình 4: Các doanh nghiệp trong chuỗi giá trị toàn cầu (GVC) tạo việc làm
+000017_000,esp_raw,crops/esp_raw/000017_000.png,Hình 4: Các doanh nghiệp trong chuỗi giá trị toàn cầu (GVC) tạo việc làm,Hình 4: Các doanh nghiệp trong chuồi giá trị toàn cầu (GVC) tạo việc làm
+000017_000,scan,crops/scan/000017_000.png,Hình 4: Các doanh nghiệp trong chuỗi giá trị toàn cầu (GVC) tạo việc làm,Hình 4: Các doanh nghiệp trong chuỗi giá trị toàn cầu (GVC) tạo việc làm
+000029_070,esp_1a,crops/esp_1a/000029_070.png,"gói cao cấp như Đài Loan, Hàn Quốc, hoặc thậm chí Ma-lay-xia và Phi-líp-pin.","gôi cao nấp mư Đài Loạn riên Quốc, hoặc thâm Oi Ma lay-xia và Phi-lay-lay-la phi-lip-lip-phip"
+000045_074,esp_1a,crops/esp_1a/000045_074.png,I Việt Nam 2045 - Nâng cao vị thế thương mại trong một thế giới đang thay đổi,I Mất Nam 2045 - trắng cao vị thế thương mại trọng một thế giay đổi
+000029_070,esp_raw,crops/esp_raw/000029_070.png,"gói cao cấp như Đài Loan, Hàn Quốc, hoặc thậm chí Ma-lay-xia và Phi-líp-pin.","gũi cao tấp như Đài Loạn, riên quốc, hoặc thâm phi Mạ lay xia và Phi-lay-lip-phip-lip-phip-phip-pio"
+000045_074,esp_raw,crops/esp_raw/000045_074.png,I Việt Nam 2045 - Nâng cao vị thế thương mại trong một thế giới đang thay đổi,1 Vất Nam 2045 - trắng cao vị thế thương mại trong một thế giới đổi đổi.
+000029_070,scan,crops/scan/000029_070.png,"gói cao cấp như Đài Loan, Hàn Quốc, hoặc thậm chí Ma-lay-xia và Phi-líp-pin.","gói cao cấp như Đài Loan, Hàn Quốc, hoặc thậm chí Ma-lay-xia và Phi-líp-líp."
+000045_074,scan,crops/scan/000045_074.png,I Việt Nam 2045 - Nâng cao vị thế thương mại trong một thế giới đang thay đổi,I Việt Nam 2045 - Nâng cao vị thế thương mại trong một thế giới đang thay đổi
+000006_028,esp_1a,crops/esp_1a/000006_028.png,"Dương), và Manuela V. Ferro (Phó Chủ tịch Phụ trách Khu vực, Đông Á và Thái Bình Dương).","Dương), và Manuela V. Ferro (Phó Chủ tích Phụ trách Khu vực, Đông Á và Thái Bình Dương)"
+000006_028,esp_raw,crops/esp_raw/000006_028.png,"Dương), và Manuela V. Ferro (Phó Chủ tịch Phụ trách Khu vực, Đông Á và Thái Bình Dương).","Dương), và Manuela V. Ferro (Phó Chủ tích Phụ trách Khu vực, Đông Á Thái Bình Dương)."
+000006_028,scan,crops/scan/000006_028.png,"Dương), và Manuela V. Ferro (Phó Chủ tịch Phụ trách Khu vực, Đông Á và Thái Bình Dương).","Dương), và Manuela V. Ferro (Phó Chủ tịch Phụ trách Khu vực, Đông Á Và Thái Bình Dương)."
+000006_029,esp_1a,crops/esp_1a/000006_029.png,Chúng tôi cám ơn ghi nhận hỗ trợ tài chính của Cơ quan Viện trợ Ốt-xtrây-lia. Báo cáo này nhận,Chúng tếi cảm ơn ghi nhận hà trợ tài chính của Cơ quan Viện trợ Ổi-xtrây-lia cáo cáo Bảo Bảo cáo Bảo Bảo chún
+000045_054,esp_1a,crops/esp_1a/000045_054.png,ích tăng đầu tư của Gói chính sách 3 và 4 được ngoại suy dựa trên Gói chính sách 2.,chỉ tăng đầu tư của Sát chính sách 3 và 4 được ngoài xuy dịa tính số sách số sách 2.
+000006_029,esp_raw,crops/esp_raw/000006_029.png,Chúng tôi cám ơn ghi nhận hỗ trợ tài chính của Cơ quan Viện trợ Ốt-xtrây-lia. Báo cáo này nhận,Chúng tôi căm ơn ghi nhận hồ trợ tại chính của Cơ quan Viện trợ Ổi-xtrây-lía cáo cáo cáo Bảo cáo cáo
+000045_054,esp_raw,crops/esp_raw/000045_054.png,ích tăng đầu tư của Gói chính sách 3 và 4 được ngoại suy dựa trên Gói chính sách 2.,ch: tăng đầu tư của Sái chính sách 3 và 4 được ngoài suy dựa trình số dựa tính số dựa sở dịch sơn 20
+000006_029,scan,crops/scan/000006_029.png,Chúng tôi cám ơn ghi nhận hỗ trợ tài chính của Cơ quan Viện trợ Ốt-xtrây-lia. Báo cáo này nhận,Chúng tôi cám ơn ghi nhận hỗ trợ tài chính của Cơ quan Viện trợ St-xtrậy-lia. Báo này Báo cáo này
+000045_054,scan,crops/scan/000045_054.png,ích tăng đầu tư của Gói chính sách 3 và 4 được ngoại suy dựa trên Gói chính sách 2.,ích tăng đầu tư của Gói chính sách 3 và 4 được ngoại suy dựa trên sách sách 2.
+000006_020,esp_1a,crops/esp_1a/000006_020.png,"Ánh Nguyệt (Chuyên gia về giáo dục), Judy Yang (Chuyên gia về tình trạng nghèo). Chúng tôi cám","Ánh Nguyễt (Chuyễn gia về giáo dục), Judy Yang (Chuyên gia về trình trạng nghèo), Chúng tối càng nghèo). Chưng nghèo)"
+000006_027,esp_1a,crops/esp_1a/000006_027.png,"quốc gia, Việt Nam, Campuchia và Lào), Lalita M. Moorty (Giám đốc khu vực, Đông Á và Thái Bình","quốc gia. Việt Nam, Campuchia và Lao), Lalita Mi Moony (Giam đốc khu và Bình độc, Động Á Vục, Động Á Bình"
+000006_032,esp_1a,crops/esp_1a/000006_032.png,"Felipe Lopez Calva (Giám đốc toàn cầu, EPVDR), Alberto Rodriguez (Giám đốc khu vực Đông Á","Felipe I.opez Calva (Giảm đốc toàn cầu, EPVDR), Alterto Rodriguez (Quác Á Động Á"
+000006_020,esp_raw,crops/esp_raw/000006_020.png,"Ánh Nguyệt (Chuyên gia về giáo dục), Judy Yang (Chuyên gia về tình trạng nghèo). Chúng tôi cám","Ánh Nguyệt (Chuyễn gia về giáo dục), Judy Yang (Chuyên gia về trang tối càng nghèo). Chúng tối cảng tối cảng cảng nghèo"
+000006_027,esp_raw,crops/esp_raw/000006_027.png,"quốc gia, Việt Nam, Campuchia và Lào), Lalita M. Moorty (Giám đốc khu vực, Đông Á và Thái Bình","quốc gia. Việt Nam, Campuchia và Lào), Lalita M. Moony (Giam đốc khu và Bình"
+000006_032,esp_raw,crops/esp_raw/000006_032.png,"Felipe Lopez Calva (Giám đốc toàn cầu, EPVDR), Alberto Rodriguez (Giám đốc khu vực Đông Á","Felipe ILopez Calva (Giảm đốc toàn cầu, EPVDR), Aiterto Rodrigue2 (Giám độc Á."
+000006_020,scan,crops/scan/000006_020.png,"Ánh Nguyệt (Chuyên gia về giáo dục), Judy Yang (Chuyên gia về tình trạng nghèo). Chúng tôi cám","Ánh Nguyệt (Chuyên gia về giáo dục), Judy Yang (Chuyên gia về tình trạng nghèo tôi cám"
+000006_027,scan,crops/scan/000006_027.png,"quốc gia, Việt Nam, Campuchia và Lào), Lalita M. Moorty (Giám đốc khu vực, Đông Á và Thái Bình","quốc gia, Việt Nam, Campuchia và Lào), Lalita M. Moorty (Giám đốc khu và Vình"
+000006_032,scan,crops/scan/000006_032.png,"Felipe Lopez Calva (Giám đốc toàn cầu, EPVDR), Alberto Rodriguez (Giám đốc khu vực Đông Á","Felipe Lopez Calva (Giám đốc toàn cầu, EPVDR), Alberto Rodriguez (Giám đốc khu vực Á"
+000006_025,esp_1a,crops/esp_1a/000006_025.png,"Nhóm xin được cám ơn sự chỉ đạo chung của Sebastian Eckardt (Quản lý khối, Khối Chính sách Kinh",Nhóm xun được cảm on sự chỉ đạo chung của Sehastan Eckardi (Quản khối Chính sách khối Chính
+000006_026,esp_1a,crops/esp_1a/000006_026.png,"tế), Rinku Murgai (Quản lý khối, Khối Tình trạng Nghèo và Công bằng), Mariam J. Sherman (Giám đốc","(Iế), Rinku Murgai (Quán lý khối, Khối Tình trạng Nghèo và Công bằng) Mang) Mam đốc"
+000006_031,esp_1a,crops/esp_1a/000006_031.png,"Mattoo (Chuyên gia trưởng về kinh tế, EAPCE), Mona Haddad (Giám đốc toàn cầu, ETIDR), Luis","Mottoo (Chuyên gia trưởng về kinh tế, EAPCE), Mona HadGad (Giam đốc toàn đốc toàn đốc tuies),"
+000006_025,esp_raw,crops/esp_raw/000006_025.png,"Nhóm xin được cám ơn sự chỉ đạo chung của Sebastian Eckardt (Quản lý khối, Khối Chính sách Kinh",Nhóm xin được cảm on sự chỉ đạo chung của Sebastan Eckardt (Quản khối Khối Khối Khối Khối
+000006_026,esp_raw,crops/esp_raw/000006_026.png,"tế), Rinku Murgai (Quản lý khối, Khối Tình trạng Nghèo và Công bằng), Mariam J. Sherman (Giám đốc","(Iế), Rinku Murgai (Quân lý khối, Khối Tình trạng Nghèo và Công bảng) Mang) Mang) Mam (Giám (Giám (Giám (Giám (Giám (Giám (Giám ("
+000006_031,esp_raw,crops/esp_raw/000006_031.png,"Mattoo (Chuyên gia trưởng về kinh tế, EAPCE), Mona Haddad (Giám đốc toàn cầu, ETIDR), Luis","Mottoo (Chuyên gia trưởng về kinh tế, EAPCE), Mona Haddad (Giam cầu, đốc tuir), Loàn đốc tuiet cầuir),"
+000006_025,scan,crops/scan/000006_025.png,"Nhóm xin được cám ơn sự chỉ đạo chung của Sebastian Eckardt (Quản lý khối, Khối Chính sách Kinh","Nhóm xin được cám ơn sự chỉ đạo chung của Sebastian Eckardt (Quản lý Khối, Khối, Khối, Khối, Khối, Khối, Khối, Khối, khối,"
+000006_026,scan,crops/scan/000006_026.png,"tế), Rinku Murgai (Quản lý khối, Khối Tình trạng Nghèo và Công bằng), Mariam J. Sherman (Giám đốc","tế), Rinku Murgai (Quản lý khối, Khối Tình trạng Nghèo và Công bằng), Marmam đốc"
+000006_031,scan,crops/scan/000006_031.png,"Mattoo (Chuyên gia trưởng về kinh tế, EAPCE), Mona Haddad (Giám đốc toàn cầu, ETIDR), Luis","Mattoo (Chuyên gia trưởng về kinh tế, EAPCE), Mona Haddad, (Giám cầu, Luis toàn đốc tiDR), Lui),"
+000006_002,esp_1a,crops/esp_1a/000006_002.png,Coppola (Chuyên gia kinh tế trưởng). Các thành viên chủ chốt của nhóm gồm Andrea Coppola,Coppola (Chuyển gia kinh tế trưởng) Các thành viên chủ chốt của nhóm Andrea Coppola Coppola
+000006_003,esp_1a,crops/esp_1a/000006_003.png,"(Chuyên gia kinh tế trưởng), Sacha Dray (Chuyên gia kinh tế), Matt Wai-Poi (Chuyên gia kinh tế","(Chuyên gia kinh tế trưởng), Sacha Dray (Chuyễn gia kinh tế), Matt Ma- tế), Matt (Chuyên tế"
+000006_005,esp_1a,crops/esp_1a/000006_005.png,"Nhóm nhận được sự đóng góp của Anwar Aridi (Chuyên gia kinh tế cao cấp), Alessandro Barattieri",Nhóm nhận được sự đóng góp của Anwar Andi (Chuyền Andi (Chuyền gra krandro cáp). Bandrand tổ cao Bandip).
+000006_008,esp_1a,crops/esp_1a/000006_008.png,"Dairabayeva (Tư vấn), Đoàn Hồng Quang (Chuyên gia kinh tế cao cấp), Đỗ Việt Dũng (Cán bộ","Dairabayeva (Tư văn), Đoàn Hồng Quang (Chuyên gia linh lê cao bộ cấp), Đô Việt Đô Việt Đô Việt Độ Cáng),"
+000006_012,esp_1a,crops/esp_1a/000006_012.png,"khu vực tư nhân), Christophe Lemiere (Chuyên gia trưởng về kinh tế y tế), Luis Aguilar Luna (Tư vấn),","khu vực tư nhân). Chriatophe Lemiere (Chuyên gia trưởng về xem 16, Lung tế), Lung vẫn), Lễ An),"
+000006_014,esp_1a,crops/esp_1a/000006_014.png,"vực tư nhân), Silvia Muzi (Chuyên gia kinh tế cao cấp), Nguyễn Thị Nga (Chuyên gia về bảo trợ xã","vực tư nhân), Silvia Muzi (Chuyên gia kinh tế cao cấp), Nguyễn về Nga thị Nga bảo giáo giáo bảo bảo bảo bảo"
+000006_015,esp_1a,crops/esp_1a/000006_015.png,"hội), Israel Osorio-Rodarte (Chuyên gia kinh tế), Robert Palacios (Chuyên gia kinh tế trưởng), Marcin","hỗi), Israel Osono-Rodarte (Chuyên gia kinh tế), Rober1 Palaoos (Chuyên tế trưởng). Marcin tế truởng). Marcin"
+000006_016,esp_1a,crops/esp_1a/000006_016.png,"Piatkowski (Chuyên gia trưởng về khu vực tư nhân), Carmen Pineyrua (Tư vấn), Alberto Portugal","Piatkowsid (Chuyển gia trưởng về khu vực tư nhân), Carmen Parto Partugal vân), Parto Partugal"
+000006_018,esp_1a,crops/esp_1a/000006_018.png,"về năng lượng), Zayra Romo (Chuyên gia trưởng về năng lượng), Abla Safir (Chuyên gia kinh tế cao",về năng lượng). Zayra Romo (Chuyên gia trưởng về năng lượng). Asia Canh tế cao lơn (Cao lơn (Cao lơn (Cariartia (Cartia
+000006_019,esp_1a,crops/esp_1a/000006_019.png,"cấp), Nah Yoon Shin (Tư vấn), Achim Vogt (Tư vấn), Daria Taglioni (Quản lý nghiên cứu), Trần Thị","cấp), Nah Yoon Shin (Fư vấn), Achin Vogt (Tư vấn), Dana Tagtion (Quân thi nghiên lý nghiên lý nghiên lý nghiên lý nghiên thiên"
+000006_021,esp_1a,crops/esp_1a/000006_021.png,ơn sự hỗ trợ về truyền thông của Lê Thị Quỳnh Anh (Cán bộ đối ngoại) và Nguyễn Hồng Ngân (Cán,ơn sự hỗ tro về truyền thông của Lê Thị Quynh Anh (Cân bộ đối ngoài) và Ngoài) vẫn Hông Nguyễn (Căn
+000006_023,esp_1a,crops/esp_1a/000006_023.png,Lê Thị Khánh Linh (Trợ lý chương trình) và Nguyễn Thị Thanh Hòa (Trợ lý chương trình) đã hỗ trợ,Lê Thị Khánh Linh (Trợ lý chương trình) và Nguyễn Thị thanh hóa (Trọ hó trợ trợ trợ trợ trợ trợ
+000006_033,esp_1a,crops/esp_1a/000006_033.png,"- Thái Bình Dương về Phát triển con người, HEADR), Richard Record (Chuyên gia kinh tế trưởng,","- Thái Bình Dương về Phát triển con người, HEADR), Rechard (Chuyển tế trưởng, kinh tế trưởng,"
+000006_034,esp_1a,crops/esp_1a/000006_034.png,"EECDR), and Caroline Freund (Hiệu trưởng, Trường Chính sách và Chiến lược Toàn cầu thuộc Đại","EECDR), anó Caroline Freund (Hiệu trưởng, Trường Chính sách và Chiến lược Đại Toàn thuộc Đại"
+000006_002,esp_raw,crops/esp_raw/000006_002.png,Coppola (Chuyên gia kinh tế trưởng). Các thành viên chủ chốt của nhóm gồm Andrea Coppola,Coppola (Chuyên gia kinh tế trưởng) Các thành viên chủ chốt của nhóm Andrea Com Andrea
+000006_003,esp_raw,crops/esp_raw/000006_003.png,"(Chuyên gia kinh tế trưởng), Sacha Dray (Chuyên gia kinh tế), Matt Wai-Poi (Chuyên gia kinh tế","(Chuyên gia kinh tế trưởng), Sacha Dray (Chuyễn gia kinh tế), Matt. tế), Matt. (Chuyên tế"
+000006_005,esp_raw,crops/esp_raw/000006_005.png,"Nhóm nhận được sự đóng góp của Anwar Aridi (Chuyên gia kinh tế cao cấp), Alessandro Barattieri","Nhóm nhận được sự đóng góp của Anwar Andi (Chuyên gia kinh tế cao Bandrand, Aliert, Cao Bandranh tế Aliessan"
+000006_008,esp_raw,crops/esp_raw/000006_008.png,"Dairabayeva (Tư vấn), Đoàn Hồng Quang (Chuyên gia kinh tế cao cấp), Đỗ Việt Dũng (Cán bộ","Dairabayeva (Tư văn), Đoàn Hồng Quang (Chuyên gia kinh tế cao Cấp), Độ Việt Độ Việt Cán bộ Việt Cáp)."
+000006_012,esp_raw,crops/esp_raw/000006_012.png,"khu vực tư nhân), Christophe Lemiere (Chuyên gia trưởng về kinh tế y tế), Luis Aguilar Luna (Tư vấn),","khu vực tư nhân), Chriatophe Lemiere (Chuyển gia trưởng về xanh tế y tế Anh tế y 1816 Agula (Tun),"
+000006_014,esp_raw,crops/esp_raw/000006_014.png,"vực tư nhân), Silvia Muzi (Chuyên gia kinh tế cao cấp), Nguyễn Thị Nga (Chuyên gia về bảo trợ xã","vực tư nhân), Silvia Muzi (Chuyên gia kinh tế cao clíp), Nguyễn thị Ngà trên gia trên giáo bảo thị ngào bản"
+000006_015,esp_raw,crops/esp_raw/000006_015.png,"hội), Israel Osorio-Rodarte (Chuyên gia kinh tế), Robert Palacios (Chuyên gia kinh tế trưởng), Marcin","hội), Israel Osono-Rodarte (Chuyên gia lanh tế), Robert Palacios (Chuyên tế truởng), Marcinh tế truyền"
+000006_016,esp_raw,crops/esp_raw/000006_016.png,"Piatkowski (Chuyên gia trưởng về khu vực tư nhân), Carmen Pineyrua (Tư vấn), Alberto Portugal","Piatkowski (Chuyển gia trưởng về khu vực tư nhân), Cartmen Preyrua (Isertua Portugal"
+000006_018,esp_raw,crops/esp_raw/000006_018.png,"về năng lượng), Zayra Romo (Chuyên gia trưởng về năng lượng), Abla Safir (Chuyên gia kinh tế cao",về năng lượng). Zayta Romo (Chuyên gia trưởng về năng lượng). Abia Sabr (Druyên (Dir (Dir tế cao).
+000006_019,esp_raw,crops/esp_raw/000006_019.png,"cấp), Nah Yoon Shin (Tư vấn), Achim Vogt (Tư vấn), Daria Taglioni (Quản lý nghiên cứu), Trần Thị","cấp), Nah Yoon Shin (tư văn), Achim Vogt (Tư vấn), Dana Taghi (Quản lý nghị nghiện lý Trần lý Trần lý"
+000006_021,esp_raw,crops/esp_raw/000006_021.png,ơn sự hỗ trợ về truyền thông của Lê Thị Quỳnh Anh (Cán bộ đối ngoại) và Nguyễn Hồng Ngân (Cán,ơn sự hỗ tro về truyền thông của Lê Thị Quỳnh Anh (Cản bộ đối ngoài) và Ngoài) và Ngoài Ngoài Ngoài Ngoài vẫn
+000006_023,esp_raw,crops/esp_raw/000006_023.png,Lê Thị Khánh Linh (Trợ lý chương trình) và Nguyễn Thị Thanh Hòa (Trợ lý chương trình) đã hỗ trợ,Lẽ Thị Khánh Linh (Trợ lý chương trình) và Nguyễn Thị và Nguyễn Hóa (Trợ trợ trợ trợ trợ trợ trợ trợ
+000006_033,esp_raw,crops/esp_raw/000006_033.png,"- Thái Bình Dương về Phát triển con người, HEADR), Richard Record (Chuyên gia kinh tế trưởng,","- Thái Bình Dương về Phát triển con người, HEADR), Rechard (Chard (Chuyển tế trưởng"
+000006_034,esp_raw,crops/esp_raw/000006_034.png,"EECDR), and Caroline Freund (Hiệu trưởng, Trường Chính sách và Chiến lược Toàn cầu thuộc Đại","EECDR), anó Caroline Freund (Hiệu trưởng, Trường Chính sách và Chiến lược Đại Toàn Toàn lược Đại"
+000006_002,scan,crops/scan/000006_002.png,Coppola (Chuyên gia kinh tế trưởng). Các thành viên chủ chốt của nhóm gồm Andrea Coppola,Coppola (Chuyên gia kinh tế trưởng). Các thành viên chủ chốt của nhóm Coppola Coppola
+000006_003,scan,crops/scan/000006_003.png,"(Chuyên gia kinh tế trưởng), Sacha Dray (Chuyên gia kinh tế), Matt Wai-Poi (Chuyên gia kinh tế","(Chuyên gia kinh tế trưởng). Sacha Dray (Chuyên gia kinh tế), Matt Wai- kinh tế), Mai- (Chuyên (Chuyên (Cến (Chuyên tế"
+000006_005,scan,crops/scan/000006_005.png,"Nhóm nhận được sự đóng góp của Anwar Aridi (Chuyên gia kinh tế cao cấp), Alessandro Barattieri","Nhóm nhận được sự đóng góp của Anwar Aridi (Chuyên gia kinh tế cao Bandrandra Bassip), Alessa"
+000006_008,scan,crops/scan/000006_008.png,"Dairabayeva (Tư vấn), Đoàn Hồng Quang (Chuyên gia kinh tế cao cấp), Đỗ Việt Dũng (Cán bộ","Dairabayeva (Tư vấn), Đoàn Hồng Quang (Chuyên gia kinh tế cao Cấn tế Cấp Đỗ Việt Cấn bộ Việt Cán Đỗ Việt Cán Đỗ"
+000006_012,scan,crops/scan/000006_012.png,"khu vực tư nhân), Christophe Lemiere (Chuyên gia trưởng về kinh tế y tế), Luis Aguilar Luna (Tư vấn),","khu vực tư nhân), Christophe Lemiere (Chuyên gia trưởng về kinh tế y Tuilar tế). Aguilar tế). Aguilar tế)."
+000006_014,scan,crops/scan/000006_014.png,"vực tư nhân), Silvia Muzi (Chuyên gia kinh tế cao cấp), Nguyễn Thị Nga (Chuyên gia về bảo trợ xã","vực tư nhân), Silvia Muzi (Chuyên gia kinh tế cao cấp), Nguyễn Thị Nga trợ xã trợ xuyên gia"
+000006_015,scan,crops/scan/000006_015.png,"hội), Israel Osorio-Rodarte (Chuyên gia kinh tế), Robert Palacios (Chuyên gia kinh tế trưởng), Marcin","hội), Israel Osorio-Rodarte (Chuyên gia kinh tế), Robert Palacios (Chuyên tế trưởng), Marcin tế trưởng),"
+000006_016,scan,crops/scan/000006_016.png,"Piatkowski (Chuyên gia trưởng về khu vực tư nhân), Carmen Pineyrua (Tư vấn), Alberto Portugal","(Piatkowski (Chuyên gia trưởng về khu vực tư nhân), Carmen Pineyrua (Tugai), Pineyrua (Tugai), Pineyrto vấn),"
+000006_018,scan,crops/scan/000006_018.png,"về năng lượng), Zayra Romo (Chuyên gia trưởng về năng lượng), Abla Safir (Chuyên gia kinh tế cao","nề năng lượng). Zayra Romo (Chuyên gia trưởng về năng lượng), Abla Safinh tế cao kinh tế cao"
+000006_019,scan,crops/scan/000006_019.png,"cấp), Nah Yoon Shin (Tư vấn), Achim Vogt (Tư vấn), Daria Taglioni (Quản lý nghiên cứu), Trần Thị","cấp), Nah Yoon Shin (Tư vấn), Achim Vogt (Tư vấn), Daria Taglioni (Quản Thị nghiên lý Trần lý nghiên lý"
+000006_021,scan,crops/scan/000006_021.png,ơn sự hỗ trợ về truyền thông của Lê Thị Quỳnh Anh (Cán bộ đối ngoại) và Nguyễn Hồng Ngân (Cán,ơn sự hỗ trợ về truyền thông của Lê Thị Quỳnh Anh (Cán bộ đối ngoại) và Ngoạn Hồn (Cán Hồn
+000006_023,scan,crops/scan/000006_023.png,Lê Thị Khánh Linh (Trợ lý chương trình) và Nguyễn Thị Thanh Hòa (Trợ lý chương trình) đã hỗ trợ,Lê Thị Khánh Linh (Trợ lý chương trình) và Nguyễn Thị Thanh Họ trợ trương trợ lý đã hợ trương trương
+000006_033,scan,crops/scan/000006_033.png,"- Thái Bình Dương về Phát triển con người, HEADR), Richard Record (Chuyên gia kinh tế trưởng,","- Thái Bình Dương về Phát triển con người, HEADR), Richard Record (Chuyên tế trưởng,"
+000006_034,scan,crops/scan/000006_034.png,"EECDR), and Caroline Freund (Hiệu trưởng, Trường Chính sách và Chiến lược Toàn cầu thuộc Đại","EECDR), and Caroline Freund (Hiệu trưởng, Trường Chính sách và Chiến lược Toàn lược Toàn thuộc Toàn"
+000006_030,esp_1a,crops/esp_1a/000006_030.png,được những góp ý quý báu của các đồng sự thẩm định của Nhóm Ngân hàng Thế giới gồm Aaditya,được những góp ý quý báu của các đồng sự tnấm đồng sự nhằm Ngân Ngôm Ang Thê gồm Angôm Ang Thâm hàng Thê gồm
+000006_030,esp_raw,crops/esp_raw/000006_030.png,được những góp ý quý báu của các đồng sự thẩm định của Nhóm Ngân hàng Thế giới gồm Aaditya,được những góp ý quý báu của các động sự thấm định của Nhóm Ngôm Angân Aditya
+000006_030,scan,crops/scan/000006_030.png,được những góp ý quý báu của các đồng sự thẩm định của Nhóm Ngân hàng Thế giới gồm Aaditya,được những góp ý quý báu của các đồng sự thẩm định của Nhóm Ngồm Ngồm Ngồm Ngồn Hàng Thế gồn
+000006_001,esp_1a,crops/esp_1a/000006_001.png,"Báo cáo này được một nhóm chuyên gia Ngân hàng Thế giới soạn thảo, đứng đầu là Andrea","Báo cáo này được một nhóm chuyễn gia Ngăn hàng Thế giới soan đứng đầu là Ando, đầu thảo,"
+000006_006,esp_1a,crops/esp_1a/000006_006.png,"(Chuyên gia kinh tế cao cấp), Prakhar Bhardwaj (Tư vấn), Arlan Brucal (Chuyên gia kinh tế),","(Chuyên gia kinh tế cao cấp), Prakhar Bhardwa) (Tư vẫn), Arlan tế). Bruyền tế). Bruyền (Chuyên (Chuyên (Chuyên)."
+000006_007,esp_1a,crops/esp_1a/000006_007.png,"Lucio Castro (Chuyên gia kinh tế cao cấp), Ana Cusolito (Chuyên gia kinh tế cao cấp), Karlygash","Lucio Castro (Chuyển gia kinh tế cao cấp), Ana Cusclito (Chuyên tế cao kash tế cao kash tế cao kaoh"
+000006_009,esp_1a,crops/esp_1a/000006_009.png,"chương trình quốc gia cao cấp), Roberto Echandi (Chuyên gia cao cấp về thương mại), Carmen","chương trình quốc gia cao cấp), Roberto Echandi (Chuyển gia carmai), Carmai), Carmai), camai), mại), carmại), cai), mạng"
+000006_010,esp_1a,crops/esp_1a/000006_010.png,"Estrades (Tư vấn), Daisuke Fukuzawa (Chuyên gia kinh tế), Jun Ge (Chuyên viên phân tích nghiên","Estrades (Tư văn). Darsuke Fukuzawa (Chuyển ga lanh tế), jun giên viên tiên viên tiên viên tiên"
+000006_011,esp_1a,crops/esp_1a/000006_011.png,"cứu), Devaki Ghose (Chuyên gia kinh tế nghiên cứu), Euijin Jung (Tư vấn), Kibum Kim (Chuyên gia về","cứu), Devakí Shose (Chuyên gia kinh tế nghiên cứu) Euijin. Jung (Tu về (Tum Kum kuyên (Chuyên về"
+000006_013,esp_1a,crops/esp_1a/000006_013.png,"Maryla Maliszewska (Chuyên gia kinh tế cao cấp), Martin Molinuevo (Chuyên gia cao cấp về khu","Maryla Maliszewska (Chuyên gia kinh tế cao cấp), Martin Moinumo (Chuyên gia cấp gia muyên"
+000006_017,esp_1a,crops/esp_1a/000006_017.png,"(Chuyên gia kinh tế cao cấp), Tristan Reed (Chuyên gia kinh tế), Chiara Rogate (Chuyên gia cao cấp",(Chuyển gia kinh tế cao cấp). Tristan Reed (Chuyên gia kinh tế). Chuyên gia cao cao Chuyển (Chuyển (Chato (Cato (Chuyển (Cáto (
+000045_069,esp_1a,crops/esp_1a/000045_069.png,"các biện pháp phi thuế quan (NTM) sẵn có (Kee và đồng sự, 2009; Kee và Nicita, 2022), sự tương tác","Các biên pháp phi thuế quan (NTM) sản có (Kee và đồng sự, 2023), khong tào và Niong tương tương"
+000006_001,esp_raw,crops/esp_raw/000006_001.png,"Báo cáo này được một nhóm chuyên gia Ngân hàng Thế giới soạn thảo, đứng đầu là Andrea",Báo cáo này được một nhóm chuyễn gia Ngăn hàng Thế giới soan đứng đầu là Andrea
+000006_006,esp_raw,crops/esp_raw/000006_006.png,"(Chuyên gia kinh tế cao cấp), Prakhar Bhardwaj (Tư vấn), Arlan Brucal (Chuyên gia kinh tế),","(Chuyên gia kinh tế cao cấp), Prakhar Bhardwa) (Tư vận), Arlan (Chuyên Bruyên Bruyên Binh tế)."
+000006_007,esp_raw,crops/esp_raw/000006_007.png,"Lucio Castro (Chuyên gia kinh tế cao cấp), Ana Cusolito (Chuyên gia kinh tế cao cấp), Karlygash","Lucio Castro (Chuyển gia kinh tế cao cấp), Ana Cusclito (Chuyển tế cao kash tế cao kash tế cao kao"
+000006_009,esp_raw,crops/esp_raw/000006_009.png,"chương trình quốc gia cao cấp), Roberto Echandi (Chuyên gia cao cấp về thương mại), Carmen","chương trình quốc gia cao cấp), Roberto Echandi (Chuyển gia cao cao thương mại), Camại), Camại), camại), camại), cang"
+000006_010,esp_raw,crops/esp_raw/000006_010.png,"Estrades (Tư vấn), Daisuke Fukuzawa (Chuyên gia kinh tế), Jun Ge (Chuyên viên phân tích nghiên","Estrades (Tư vẫn), Daisuke Fukuzawa (Chuyển giá lanh tế). Juyển Giản Viên Nghiên Viên Nghiên Viên"
+000006_011,esp_raw,crops/esp_raw/000006_011.png,"cứu), Devaki Ghose (Chuyên gia kinh tế nghiên cứu), Euijin Jung (Tư vấn), Kibum Kim (Chuyên gia về","cứu), Devaki Ghose (Chuyên gia kinh tế nghiên qun) Euijin jung (Tư xâm king (Chuyên King (Chuyên Kia xing"
+000006_013,esp_raw,crops/esp_raw/000006_013.png,"Maryla Maliszewska (Chuyên gia kinh tế cao cấp), Martin Molinuevo (Chuyên gia cao cấp về khu","Maryla Maliszewska (Chuyên gia kinh tế cao cấp), Martin Mcảinu cấp và Mumum gia Muyên gia"
+000006_017,esp_raw,crops/esp_raw/000006_017.png,"(Chuyên gia kinh tế cao cấp), Tristan Reed (Chuyên gia kinh tế), Chiara Rogate (Chuyên gia cao cấp","(Chuyển gia kinh tế cao cấp), Tristan Reed (Chuyên gia kinh tế). Chuyển (Chiata (Cao cao cao cao cao (Chuyển (Cata"
+000045_069,esp_raw,crops/esp_raw/000045_069.png,"các biện pháp phi thuế quan (NTM) sẵn có (Kee và đồng sự, 2009; Kee và Nicita, 2022), sự tương tác","các biên pháp phí thuế quan (NTM) sản có (Kee và đồng sự, 2009, Xo09, tào và Nong tương tương tương"
+000006_001,scan,crops/scan/000006_001.png,"Báo cáo này được một nhóm chuyên gia Ngân hàng Thế giới soạn thảo, đứng đầu là Andrea","Báo cáo này được một nhóm chuyên gia Ngân hàng Thế giới soạn thảo, đầu là Andrea"
+000006_006,scan,crops/scan/000006_006.png,"(Chuyên gia kinh tế cao cấp), Prakhar Bhardwaj (Tư vấn), Arlan Brucal (Chuyên gia kinh tế),","(Chuyên gia kinh tế cao cấp), Prakhar Bhardwa) (Tư vấn), Arlan (Chuyên Bruyên (Chuyên (Chuyên (Chuyên (C"
+000006_007,scan,crops/scan/000006_007.png,"Lucio Castro (Chuyên gia kinh tế cao cấp), Ana Cusolito (Chuyên gia kinh tế cao cấp), Karlygash","Lucio Castro (Chuyên gia kinh tế cao cấp), Ana Cusolito (Chuyên tế cao kash kash tế cao kash"
+000006_009,scan,crops/scan/000006_009.png,"chương trình quốc gia cao cấp), Roberto Echandi (Chuyên gia cao cấp về thương mại), Carmen","chương trình quốc gia cao cấp), Roberto Echandi (Chuyên gia carmen cao thươn cao thươn"
+000006_010,scan,crops/scan/000006_010.png,"Estrades (Tư vấn), Daisuke Fukuzawa (Chuyên gia kinh tế), Jun Ge (Chuyên viên phân tích nghiên","(Estrades (Tư vấn), Daisuke Fukuzawa (Chuyên gia kinh tế), Phân Ge (Chiên tích tích tích tích tích tích (Chiên"
+000006_011,scan,crops/scan/000006_011.png,"cứu), Devaki Ghose (Chuyên gia kinh tế nghiên cứu), Euijin Jung (Tư vấn), Kibum Kim (Chuyên gia về","cứu), Devaki Ghose (Chuyên gia kinh tế nghiên cứu), Euijin Jung (Tư vấn Kibia kibia kibia kibia kibum kib"
+000006_013,scan,crops/scan/000006_013.png,"Maryla Maliszewska (Chuyên gia kinh tế cao cấp), Martin Molinuevo (Chuyên gia cao cấp về khu","Maryla Maliszewska (Chuyên gia kinh tế cao cấp), Martin Molinuen cao khuyên gia"
+000006_017,scan,crops/scan/000006_017.png,"(Chuyên gia kinh tế cao cấp), Tristan Reed (Chuyên gia kinh tế), Chiara Rogate (Chuyên gia cao cấp","Chuyên gia kinh tế cao cấp), Tristan Reed (Chuyên gia kinh tế), Chuyên gia Cao cao cao Rogao cao (Chia Roga ga"
+000045_069,scan,crops/scan/000045_069.png,"các biện pháp phi thuế quan (NTM) sẵn có (Kee và đồng sự, 2009; Kee và Nicita, 2022), sự tương tác","ác biện pháp phi thuế quan (NTM) sản có (Kee và đồng sự 2022), Kee9, Koo9, koo9, kong tácitác và và tácitácita"
+000029_069,esp_1a,crops/esp_1a/000029_069.png,"yếu tập trung vào lắp ráp, kiểm thử và đóng gói (ATP), so với các quốc gia tham gia thiết kế hoặc đóng","viêu lắp trung vào lắp ráp kiểm thù và đong gói (ATP), so với của thuật gia thuật kế truộc gia tham quốc gia tham"
+000029_069,esp_raw,crops/esp_raw/000029_069.png,"yếu tập trung vào lắp ráp, kiểm thử và đóng gói (ATP), so với các quốc gia tham gia thiết kế hoặc đóng","tiêu tiếp trung vào láp ráp kiểm thứ và đóng gói (ATP), so với của thám gia tham gia tham tham gia troàng), li loàng"
+000029_069,scan,crops/scan/000029_069.png,"yếu tập trung vào lắp ráp, kiểm thử và đóng gói (ATP), so với các quốc gia tham gia thiết kế hoặc đóng","yếu tập trung vào láp ráp, kiểm thử và đóng gói (ATP), so với các quốc gia tham gia thiết kế gia gia thoặc gia"
+000017_117,esp_1a,crops/esp_1a/000017_117.png,"năng lực cạnh tranh, doanh nghiệp trong các chuỗi giá trị toàn cầu (GVC) (tham gia cả nhập khẩu và xuất","nông lực cạnh tranh, doenh nghiệp trong các chuỗi già trị toàn cầu cầu và nhật"
+000017_118,esp_1a,crops/esp_1a/000017_118.png,khẩu) thể hiện năng suất cao hơn nhiều so với doanh nghiệp hoạt động ở thị trường trong nước. Điều này,khẩu) thể tiên năng suất cao hơn nhiều so với doanh nghiệp hoat động nước. Động nước. Đông nước.
+000017_123,esp_1a,crops/esp_1a/000017_123.png,"chuỗi giá trị toàn cầu (GVC) thể hiện năng suất cao vượt trội ở mức bình quân 70% (Hình 4, biểu đồ B).",chuỗi giá trị toàn cầu (GVC) thể hiện năng suất cao vượt trội ở mức hành đồ Bình đồ Bình đồ Bình đồ Bình đồng)
+000017_124,esp_1a,crops/esp_1a/000017_124.png,"Trong các lĩnh vực chế tạo chế biến, năng suất trội được thể hiện khá rộng, trong đó lĩnh vực đồ uống có",Trong cáo lĩnh vực chế tạo chế biến năng suất trỡi được thể hiện khả rộng đó liện độ róng độ rộng động độ rộng động
+000017_127,esp_1a,crops/esp_1a/000017_127.png,"thâm dụng lao động như đồ da, may mặc, hoặc sản phẩm gỗ. Doanh nghiệp chỉ xuất khẩu hoặc nhập","thăm dụng lao đồng như đồ da, may mặc, hoặc sản phẩm gỗ Doanh ngô Di xuất khẩu hoác chiếp"
+000017_128,esp_1a,crops/esp_1a/000017_128.png,"khẩu (không làm cả hai) cũng có năng suất trội cao, nhưng vẫn nhỏ hơn so với các doanh nghiệp tham","khẩu (không lam cả hai) cũng có năng suất trối cao, nhưng vẫn nhỏ các doanh so hoanh so với các với hoanh"
+000021_341,esp_1a,crops/esp_1a/000021_341.png,thấp tạo ra lợi thế cạnh tranh mạnh mẽ trong các phân khúc chuỗi giá trị gia tăng (GVC) thâm dụng lao,thấp tạo ra lợi thế cạnh tranh tranh mề trong các phân khức chuỗi quốc) thủng lam dụng lam dụng la tấm gin dụng táng
+000045_062,esp_1a,crops/esp_1a/000045_062.png,107. Phân tích này nhằm ước tính mức giảm chi phí liên quan đến các biện pháp phi thuế quan (NTM),107. Phần tích này nhằm ước tính mức giảm chi phí liên quan phí truận pháp quan thuận tháp quan liên tháp quan liên tháp
+000045_066,esp_1a,crops/esp_1a/000045_066.png,chi phí liên quan đến các biện pháp phi thuế quan (NTM) qua diễn biến quan sát các lưu lượng thương,chi phi liên quan đến các biến pháp phi thuế quan (NTM) qua diễn biên sắt lượng
+000045_067,esp_1a,crops/esp_1a/000045_067.png,"mại, điều chỉnh cho ảnh hưởng của thuế quan theo các hiệp định thương mại ưu đãi (PTA). Phương","mại, điều chính cho ảnh hướng của thuế quan theo các liệp định thương đãi ương đãi (PTA). (PTAIA)."
+000045_071,esp_1a,crops/esp_1a/000045_071.png,"Gourdon, 2016), hoặc các hệ số liên quan đến các điều khoản về các biện pháp phi thuế quan (NTM)","(Icundon, 2010), hoặc các hệ số liên quan đến các điều khoản về các thuến pháp pháp pháp pháp pháp p pháp tháp thuế"
+000017_117,esp_raw,crops/esp_raw/000017_117.png,"năng lực cạnh tranh, doanh nghiệp trong các chuỗi giá trị toàn cầu (GVC) (tham gia cả nhập khẩu và xuất","nâng lực cạnh tranh, doanh nghiệp trong các chuỗi giá trị toàn cả nhậu gia cầu giất."
+000017_118,esp_raw,crops/esp_raw/000017_118.png,khẩu) thể hiện năng suất cao hơn nhiều so với doanh nghiệp hoạt động ở thị trường trong nước. Điều này,khẩu) thế hiện năng suất cao hơn nhiều so với doanh nghiệp hoạt động này ở thị động này ở thị động này
+000017_123,esp_raw,crops/esp_raw/000017_123.png,"chuỗi giá trị toàn cầu (GVC) thể hiện năng suất cao vượt trội ở mức bình quân 70% (Hình 4, biểu đồ B).","chuỗi giá trị toàn cầu (GVC) thế hiện năng suất cao vượt trội ở mức hình 4, độ mức hình độ Bình 20% hình đội"
+000017_124,esp_raw,crops/esp_raw/000017_124.png,"Trong các lĩnh vực chế tạo chế biến, năng suất trội được thể hiện khá rộng, trong đó lĩnh vực đồ uống có","Trong các lĩnh vực chế tạo chế biến, năng suất trôi được thể hiện khả rong độ liện khả rọng độ trọng động có"
+000017_127,esp_raw,crops/esp_raw/000017_127.png,"thâm dụng lao động như đồ da, may mặc, hoặc sản phẩm gỗ. Doanh nghiệp chỉ xuất khẩu hoặc nhập","thăm dụng lao động như đồ da, may mặc, hoặc sản phẩm gỗ. Doanh ngỗ doanh khẩu hoặc chỉ xuất khẩp"
+000017_128,esp_raw,crops/esp_raw/000017_128.png,"khẩu (không làm cả hai) cũng có năng suất trội cao, nhưng vẫn nhỏ hơn so với các doanh nghiệp tham","khẩu (không lam cả hai) cũng có năng suất trối cao, nhưng vẫn nghiệp nghiệp với các nghiệp so hoạnh soanh soanh"
+000021_341,esp_raw,crops/esp_raw/000021_341.png,thấp tạo ra lợi thế cạnh tranh mạnh mẽ trong các phân khúc chuỗi giá trị gia tăng (GVC) thâm dụng lao,thấp tạo ra lợi thế cạnh tranh tranh mê trong các phân khủo chung lam dụng lao ín gia ín gia tấm dụng lao
+000045_062,esp_raw,crops/esp_raw/000045_062.png,107. Phân tích này nhằm ước tính mức giảm chi phí liên quan đến các biện pháp phi thuế quan (NTM),107. Phần tích này nhằm ước tính mức giảm chi phí liên quan đến pháp pháp phí (NTI (NTI (Nức tháp liên liên liên (Nay)
+000045_066,esp_raw,crops/esp_raw/000045_066.png,chi phí liên quan đến các biện pháp phi thuế quan (NTM) qua diễn biến quan sát các lưu lượng thương,chi phi liên quan đến các biện pháp phi thuế quan (NTM) qua diễn biên sắt lương lương lương
+000045_067,esp_raw,crops/esp_raw/000045_067.png,"mại, điều chỉnh cho ảnh hưởng của thuế quan theo các hiệp định thương mại ưu đãi (PTA). Phương","mại, điều chính cho ảnh hướng của thuế quan theo các hiệp định thương mai. (PTA). (PTA). (PTA)."
+000045_071,esp_raw,crops/esp_raw/000045_071.png,"Gourdon, 2016), hoặc các hệ số liên quan đến các điều khoản về các biện pháp phi thuế quan (NTM)","(Icundon, 2016), hoặc các hệ số liên quan đến các điều khoản về các thuế quan pháp pháp pháp pháp p pháp tra"
+000017_117,scan,crops/scan/000017_117.png,"năng lực cạnh tranh, doanh nghiệp trong các chuỗi giá trị toàn cầu (GVC) (tham gia cả nhập khẩu và xuất","năng lực cạnh tranh, doanh nghiệp trong các chuỗi giá trị toàn cả xuất gia và xuất) (gia xuất"
+000017_118,scan,crops/scan/000017_118.png,khẩu) thể hiện năng suất cao hơn nhiều so với doanh nghiệp hoạt động ở thị trường trong nước. Điều này,khẩu) thể hiện năng suất cao hơn nhiều so với doanh nghiệp hoạt điều ng này ở trường này
+000017_123,scan,crops/scan/000017_123.png,"chuỗi giá trị toàn cầu (GVC) thể hiện năng suất cao vượt trội ở mức bình quân 70% (Hình 4, biểu đồ B).",chuỗi giá trị toàn cầu (GVC) thể hiện năng suất cao vượt trội ở mức bình 70% B). bình đồ mức Bình 70% bình đồ mức bình đồ bình
+000017_124,scan,crops/scan/000017_124.png,"Trong các lĩnh vực chế tạo chế biến, năng suất trội được thể hiện khá rộng, trong đó lĩnh vực đồ uống có","Trong các lĩnh vực chế tạo chế biến, năng suất trội được thể hiện khá rộng có lĩnh vực đồ uộng có lĩnh vực đồ uộng đồ uộng"
+000017_127,scan,crops/scan/000017_127.png,"thâm dụng lao động như đồ da, may mặc, hoặc sản phẩm gỗ. Doanh nghiệp chỉ xuất khẩu hoặc nhập","thâm dụng lao động như đồ da, may mặc, hoặc sản phẩm gỗ. Doanh nghĩ xuất khẩu hoặc chỉ xuấp"
+000017_128,scan,crops/scan/000017_128.png,"khẩu (không làm cả hai) cũng có năng suất trội cao, nhưng vẫn nhỏ hơn so với các doanh nghiệp tham","khẩu (không làm cả hai) cũng có năng suất trội cao, nhưng vẫn nhỏ hơn so hơn so vẫn so hơi các với các vẫnh"
+000021_341,scan,crops/scan/000021_341.png,thấp tạo ra lợi thế cạnh tranh mạnh mẽ trong các phân khúc chuỗi giá trị gia tăng (GVC) thâm dụng lao,thấp tạo ra lợi thế cạnh tranh mạnh mẽ trong các phân khúc chung lao trị gia thâm dụng lao trị giá thâm giá thấm giá thấm thấm thấm
+000045_062,scan,crops/scan/000045_062.png,107. Phân tích này nhằm ước tính mức giảm chi phí liên quan đến các biện pháp phi thuế quan (NTM),07. Phân tích này nhằm ước tính mức giảm chi phí liên quan phi thuan pháp pháp pháp pháp pháp biện pháp biện pháp biện biện biện đến báp
+000045_066,scan,crops/scan/000045_066.png,chi phí liên quan đến các biện pháp phi thuế quan (NTM) qua diễn biến quan sát các lưu lượng thương,chi phí liên quan đến các biện pháp phi thuế quan (NTM) qua diễn biển sát các lượng lượng
+000045_067,scan,crops/scan/000045_067.png,"mại, điều chỉnh cho ảnh hưởng của thuế quan theo các hiệp định thương mại ưu đãi (PTA). Phương","mại, điều chỉnh cho ảnh hưởng của thuế quan theo các hiệp định thương mại ương mại (PTA). (PTA)."
+000045_071,scan,crops/scan/000045_071.png,"Gourdon, 2016), hoặc các hệ số liên quan đến các điều khoản về các biện pháp phi thuế quan (NTM)","(Gourdon, 2016), hoặc các hệ số liên quan đến các điều khoản về các phuan pháp pháp phiện pháp pháp pháp phua"
+000017_119,esp_1a,crops/esp_1a/000017_119.png,được khẳng định qua bằng chứng ở cấp độ doanh nghiệp cho thấy những doanh nghiệp tham gia các,được khẳng định qua bằng chúng ở cấp độ doanh nghiệp cho thanh nghiệp nghiệp các
+000017_120,esp_1a,crops/esp_1a/000017_120.png,chuỗi giá trị toàn cầu (GVC) có năng suất cao hơn. Sau khi kiểm soát khác biệt về quy mô doanh nghiệp,"chuỗi giá trị toàn cầu (GVC) co năng suất cao hơn, Sau lớu kiếm soanh về doanh soát khác biết khác mỏ doanh về doanh về"
+000017_131,esp_1a,crops/esp_1a/000017_131.png,tham gia các chuỗi giá trị toàn cầu (GVC). Lương ở các lĩnh vực liên quan đến xuất khẩu cũng đã và đang,tham gia các chuỗi giá trị toàn cầu (GVC). Lương ở các lĩnh vực liên và đến xuất khôn và đến quan và đến quan và đến đến quan và
+000017_132,esp_1a,crops/esp_1a/000017_132.png,"tăng từ đầu thập kỷ 2000, đòi hỏi mức lương cao hơn so với các lĩnh vực không xuất khẩu. Lương bình","tăng to đầu thập kỹ 2000, đòi hỏi mức lượng cao hơn so với các lĩnh vực khẩu. Lĩnh vực khẩu. khẩu. khẩu vực khẩu khẩu"
+000017_119,esp_raw,crops/esp_raw/000017_119.png,được khẳng định qua bằng chứng ở cấp độ doanh nghiệp cho thấy những doanh nghiệp tham gia các,được khẳng định qua bằng chúng ở cấp đô) doanh nghiệp cho thay nghiệp cho các
+000017_120,esp_raw,crops/esp_raw/000017_120.png,chuỗi giá trị toàn cầu (GVC) có năng suất cao hơn. Sau khi kiểm soát khác biệt về quy mô doanh nghiệp,"chuỗi giá trì toàn cầu (GVC) co năng suất cao hơn, Sau khi kếm soanh soát khác biết khó doanh soát khác mét khác mỏ mó doanhỏ doát diệt diệthiệt"
+000017_131,esp_raw,crops/esp_raw/000017_131.png,tham gia các chuỗi giá trị toàn cầu (GVC). Lương ở các lĩnh vực liên quan đến xuất khẩu cũng đã và đang,tham gia các chuỗi giá trị toàn cầu (GVC). Lương ở các lĩnh vực liên xuất khẩn xuất khẩn xuất khẩn xuất khẩn xuất khẩn xuất kháng
+000017_132,esp_raw,crops/esp_raw/000017_132.png,"tăng từ đầu thập kỷ 2000, đòi hỏi mức lương cao hơn so với các lĩnh vực không xuất khẩu. Lương bình","tăng to đầu thập kỹ 2000, đùi hỏi mức lượng cao hơn so với các lĩnh vựng lãnh vựng lãnh vựng luất xuất khẩu"
+000017_119,scan,crops/scan/000017_119.png,được khẳng định qua bằng chứng ở cấp độ doanh nghiệp cho thấy những doanh nghiệp tham gia các,được khẳng định qua bằng chứng ở cấp độ doanh nghiệp chữa các tham những những những doanhững
+000017_120,scan,crops/scan/000017_120.png,chuỗi giá trị toàn cầu (GVC) có năng suất cao hơn. Sau khi kiểm soát khác biệt về quy mô doanh nghiệp,chuỗi giá trị toàn cầu (GVC) có năng suất cao hơn. Sau khi khi khiểm soanh soát khiệp mô doanh mô doanh về doanh diệp
+000017_131,scan,crops/scan/000017_131.png,tham gia các chuỗi giá trị toàn cầu (GVC). Lương ở các lĩnh vực liên quan đến xuất khẩu cũng đã và đang,tham gia các chuỗi giá trị toàn cầu (GVC). Lương ở các lĩnh vực liên đến xuan đến xuất khẩu xuất khẩu
+000017_132,scan,crops/scan/000017_132.png,"tăng từ đầu thập kỷ 2000, đòi hỏi mức lương cao hơn so với các lĩnh vực không xuất khẩu. Lương bình","tăng từ đầu thập kỷ 2000, đòi hỏi mức lương cao hơn so với các khẩu. Lĩnh vực khẩu. vực khẩu. vựng khẩuẩu."
+000029_051,esp_1a,crops/esp_1a/000029_051.png,trong chuỗi giá trị toàn cầu (GVC) về vi mạch bán dẫn. Hiện chỉ có bốn công ty của Việt Nam tham gia thiết,trong chuỗi giá trị toàn cầu (GVC) về vi mạch bản dẫn. Hiện Điệt có bam tham có bóng lý của Việt Nam tham cô tham tham tham
+000029_053,esp_1a,crops/esp_1a/000029_053.png,"về bán dẫn là của các doanh nghiệp FDI (Hiệp hội Công nghiệp Bán dẫn Tp. HCM) tham gia lắp ráp, kiểm","về bản dẫn tải của các doanh người (p.FDI (Hẹa nà Càng nghiệp đản liệp Nam tiên liên liêu) của Nam Nam Nam Tạp,"
+000029_059,esp_1a,crops/esp_1a/000029_059.png,"gói (ATP) sang đóng góp cao cấp (còn gọi là ATP cao cấp) tại Việt Nam, với đòi hỏi cao hơn về công nghệ","gói (ATP) sang đóng góp cao nấp (còn gại là 477 cao cập) ta: Về Nam, và trong và trong về Nam loạn và"
+000029_066,esp_1a,crops/esp_1a/000029_066.png,và đang giảm mạnh từ mức bằng 0 năm 2002 (giá trị xuất khẩu và nhập khẩu vi mạch bù trừ cho nhau),và đang) giảm mạnh từ mức bằng U năm 2002 (giá trị xuất khẩu trụ chấu trà mậu nhập và nhập chấu trụ nhập và nhập châu tra
+000029_067,esp_1a,crops/esp_1a/000029_067.png,"xuống cán cân xuất khẩu bị âm 25 tỷ USD năm 2022. Ngoài ra, xuất khẩu ròng của Việt Nam đứng thứ hai",truỡng còn cản xuất khẩu bị âm 2019 USD năm 2022. Ngoời xuất Nam đầu xuất Nam đầu ra thứ hạm đầu ra
+000029_051,esp_raw,crops/esp_raw/000029_051.png,trong chuỗi giá trị toàn cầu (GVC) về vi mạch bán dẫn. Hiện chỉ có bốn công ty của Việt Nam tham gia thiết,"trong chuỗi giá trị toàn cầu (GVC) và vi mạch bản dẫn, Hết có biết triểm có biểm tham tham của Việt tram tham có tham tham củam tham"
+000029_053,esp_raw,crops/esp_raw/000029_053.png,"về bán dẫn là của các doanh nghiệp FDI (Hiệp hội Công nghiệp Bán dẫn Tp. HCM) tham gia lắp ráp, kiểm","yê bán dẫn (drcủa các dịcath nga tp FDI (Hèa hà Công nghiệp tham liệp hiệp liệp Nam đản liệp, Nam liệu) của liệu) cu) Na"
+000029_059,esp_raw,crops/esp_raw/000029_059.png,"gói (ATP) sang đóng góp cao cấp (còn gọi là ATP cao cấp) tại Việt Nam, với đòi hỏi cao hơn về công nghệ",sởi (ATP) sang đóng góp cao tấp (còn gọi là AT7 cao cáp) tại cao hệ trong và đói kể thơi kế thơi và đói kể
+000029_066,esp_raw,crops/esp_raw/000029_066.png,và đang giảm mạnh từ mức bằng 0 năm 2002 (giá trị xuất khẩu và nhập khẩu vi mạch bù trừ cho nhau),và đang giảm mạnh tự mức bằng 0 năm 2002 (grá trị xuất khẩu trụ chấu trụ chấp khẩu trụ chấp chấu trụ chấp chấp trụ
+000029_067,esp_raw,crops/esp_raw/000029_067.png,"xuống cán cân xuất khẩu bị âm 25 tỷ USD năm 2022. Ngoài ra, xuất khẩu ròng của Việt Nam đứng thứ hai",xuống cán cản Xuất khẩu bị âm 2519 USD năm 2022. Ngoời thứ trường thất thất thấp thất thấp thất thất trờng thất thấp
+000029_051,scan,crops/scan/000029_051.png,trong chuỗi giá trị toàn cầu (GVC) về vi mạch bán dẫn. Hiện chỉ có bốn công ty của Việt Nam tham gia thiết,trong chuỗi giá trị toàn cầu (GVC) về vi mạch bán dẫn. Hiện chỉ có biện tham có biệt Nam tham có biệt Nam tham
+000029_053,scan,crops/scan/000029_053.png,"về bán dẫn là của các doanh nghiệp FDI (Hiệp hội Công nghiệp Bán dẫn Tp. HCM) tham gia lắp ráp, kiểm",về bán dẫn là của các doanh nghiệp FDI (Hiệp hội Công nghiệp hội Côn Hiểm Tp. HCM) tham Hắp Tp. HCM
+000029_059,scan,crops/scan/000029_059.png,"gói (ATP) sang đóng góp cao cấp (còn gọi là ATP cao cấp) tại Việt Nam, với đòi hỏi cao hơn về công nghệ","gói (ATP) sang đóng góp cao cấp (còn gọi là ATP cao cấp) tại Việt Nam, với hơng nghệ nghèi hơi hơn hơi hơn"
+000029_066,scan,crops/scan/000029_066.png,và đang giảm mạnh từ mức bằng 0 năm 2002 (giá trị xuất khẩu và nhập khẩu vi mạch bù trừ cho nhau),và đang giảm mạnh từ mức bằng 0 năm 2002 (giá trị xuất khẩu vù nhạch bù trừ vù nhạch bù vù trừ vù nhạchẩu)
+000029_067,scan,crops/scan/000029_067.png,"xuống cán cân xuất khẩu bị âm 25 tỷ USD năm 2022. Ngoài ra, xuất khẩu ròng của Việt Nam đứng thứ hai","xuống cán cân xuất khẩu bị âm 25 tỷ USD năm 2022. Ngoài ra, Xuất khẩu ròng của Việt khẩu ròng của"
+000017_122,esp_1a,crops/esp_1a/000017_122.png,hơn và thường nằm ở những ngành nghề có năng suất cao hơn - các doanh nghiệp nước ngoài tham gia,hơn và thường rằm ở những ngành nghề có năng suất cao hơn - các ngoài tham - các nghiệc nghiệc nghiệp nghiệp
+000017_125,esp_1a,crops/esp_1a/000017_125.png,"năng suất trội cao nhất 115%, còn lĩnh vực đồ da có năng suất trội thấp nhất là 38,5%. Các lĩnh vực chế","năng suất trội cao nhất trữ cao nhất 115%, còn lĩnh vực độ da có năng soull trực nhất là 38,5% trực nhất là 3%."
+000017_126,esp_1a,crops/esp_1a/000017_126.png,"tạo chế biến tiên tiến, như hóa chất, thiết bị vận tải và điện, có năng suất trội cao hơn so với các lĩnh vực","tạo chế liên liên tiến, như hóa chất, thiết bị vẫn tải và điện, có họng so với cao lĩnh so với cao với so"
+000021_339,esp_1a,crops/esp_1a/000021_339.png,21. Thành công trước đây của Việt Nam làm phát sinh những hạn chế gây cản trở cho quá trình,21. Thành công trước đây của Việt Nam làm phát sinh nhữ chế giớ chế giản trở chế giớ trở giay trở chợng trở trở thợng
+000021_340,esp_1a,crops/esp_1a/000021_340.png,chuyển dịch hướng tới các mặt hàng xuất khẩu đem lại giá trị gia tăng cao hơn. Mức lương tương đối,chuyển dịch hưởng tới các mặt hàng xoạt khẩu đem lại giá trị gia tương cao hơng lượng lượng lượng lượng lượng lượng
+000045_063,esp_1a,crops/esp_1a/000045_063.png,"nhờ các hiệp định thương mại ưu đãi hiện nay và sắp tới của Việt Nam, sử dụng phương pháp luận",nhờ các hiệp định thương mại ưu đãi hiện mạy và sắp tới của Việt sử dụng pháp pháp pháp sử dụng
+000045_064,esp_1a,crops/esp_1a/000045_064.png,"đánh giá từ trên xuống dựa vào trọng lực (Egger và đồng sự, 2015). Phương pháp này tránh dữ liệu","đánh giá từ trên xuống dựa vào trong lực (Egger và đồng sự, trạy trực trạng dữ, phục). Phục)."
+000045_065,esp_1a,crops/esp_1a/000045_065.png,"NTM chi tiết thường dùng cho đánh giá từ dưới lên. Thay vào đó, phương pháp này suy luận về giảm",NTM chỉ liết thường dùng cho đánh giá từ dưới lên. Thay vào này hương pháp pháp pháp pháp pháp pháp
+000045_068,esp_1a,crops/esp_1a/000045_068.png,pháp này khác biệt với các chiến lược thay thế tính thay đổi về chi phí thương mại qua ước tính theo,pháp này khác biết với các chiến lược thay thế tính theo đổi về trượng đổi phí qua tỉnh thượng thượng
+000017_122,esp_raw,crops/esp_raw/000017_122.png,hơn và thường nằm ở những ngành nghề có năng suất cao hơn - các doanh nghiệp nước ngoài tham gia,hơn và thường năm ở những ngành nghề có năng suất cao hơn các nghiệp nghiệp nghiệp nghiệp nghiệp nghiệp
+000017_125,esp_raw,crops/esp_raw/000017_125.png,"năng suất trội cao nhất 115%, còn lĩnh vực đồ da có năng suất trội thấp nhất là 38,5%. Các lĩnh vực chế","năng suất trội cao nhất 116%, còn lĩnh vực độ da có hàng suất trực thấp vực thấp thấp chấp thấp thấp"
+000017_126,esp_raw,crops/esp_raw/000017_126.png,"tạo chế biến tiên tiến, như hóa chất, thiết bị vận tải và điện, có năng suất trội cao hơn so với các lĩnh vực","tạo chế biến tiên tiến, như hóa chất, thiết bị vận tảt và điện, có hơn so với cao lĩnh so với cao với so với so"
+000021_339,esp_raw,crops/esp_raw/000021_339.png,21. Thành công trước đây của Việt Nam làm phát sinh những hạn chế gây cản trở cho quá trình,21. Thành công trước đây của Việt Nam làm phát sinh nhữ chế gian trở chế giớ chế giớ trình
+000021_340,esp_raw,crops/esp_raw/000021_340.png,chuyển dịch hướng tới các mặt hàng xuất khẩu đem lại giá trị gia tăng cao hơn. Mức lương tương đối,chuyển dịch hưởng tới các mặt hàng xuất khẩu đem lại giá trị gia tương cao hơng lượng mức lượng lượng lượng lượng lượi
+000045_063,esp_raw,crops/esp_raw/000045_063.png,"nhờ các hiệp định thương mại ưu đãi hiện nay và sắp tới của Việt Nam, sử dụng phương pháp luận",nhờ các hiệp định thương mại ưu đãi hiện ray và sản tới của Việt sử dụng pháp pháp sử dụng
+000045_064,esp_raw,crops/esp_raw/000045_064.png,"đánh giá từ trên xuống dựa vào trọng lực (Egger và đồng sự, 2015). Phương pháp này tránh dữ liệu","đánh gia từ trên xuống dựa vào trong lực (Egger và đồng sự thương trường), phụơng), phụơng). Phụơng)."
+000045_065,esp_raw,crops/esp_raw/000045_065.png,"NTM chi tiết thường dùng cho đánh giá từ dưới lên. Thay vào đó, phương pháp này suy luận về giảm","NTM chỉ bết thường dùng cho đánh giá từ dưới lên, Thay vào đó, phảm vào đó, phảm về giảo giáp pháp pháp"
+000045_068,esp_raw,crops/esp_raw/000045_068.png,pháp này khác biệt với các chiến lược thay thế tính thay đổi về chi phí thương mại qua ước tính theo,pháp này khác biết với các chiến lược thay thế tỉnh theo đổi phí qua thượng thượng thi qua
+000017_122,scan,crops/scan/000017_122.png,hơn và thường nằm ở những ngành nghề có năng suất cao hơn - các doanh nghiệp nước ngoài tham gia,hơn và thường nằm ở những ngành nghề có năng suất cao hơn - các nghiệp nghiệp nghiệp nghiệp nghiệp nghiệp
+000017_125,scan,crops/scan/000017_125.png,"năng suất trội cao nhất 115%, còn lĩnh vực đồ da có năng suất trội thấp nhất là 38,5%. Các lĩnh vực chế","năng suất trội cao nhất 115%, còn lĩnh vực đồ da có năng suất trội thế chấp vực lĩnh vực nhất là 3%."
+000017_126,scan,crops/scan/000017_126.png,"tạo chế biến tiên tiến, như hóa chất, thiết bị vận tải và điện, có năng suất trội cao hơn so với các lĩnh vực","tạo chế biến tiên tiến, như hóa chất, thiết bị vận tải và điện, có năng sực với cao với cao hơn suất trợi cao"
+000021_339,scan,crops/scan/000021_339.png,21. Thành công trước đây của Việt Nam làm phát sinh những hạn chế gây cản trở cho quá trình,21. Thành công trước đây của Việt Nam làm phát sinh nhữ chế ginh chế giá trình trở giá trình
+000021_340,scan,crops/scan/000021_340.png,chuyển dịch hướng tới các mặt hàng xuất khẩu đem lại giá trị gia tăng cao hơn. Mức lương tương đối,chuyển dịch hướng tới các mặt hàng xuất khẩu đem lại giá trị gia tăng cao hơng hơn. Mức hơn.
+000045_063,scan,crops/scan/000045_063.png,"nhờ các hiệp định thương mại ưu đãi hiện nay và sắp tới của Việt Nam, sử dụng phương pháp luận",nhờ các hiệp định thương mại ưu đãi hiện nay và sắp tới của Việt sử dụng pháp pháp sử dụợt duận
+000045_064,scan,crops/scan/000045_064.png,"đánh giá từ trên xuống dựa vào trọng lực (Egger và đồng sự, 2015). Phương pháp này tránh dữ liệu",ánh giá từ trên xuống dựa vào trọng lực (Egger và đồng sự pháp này phữ liệng phữ liệng này do15).
+000045_065,scan,crops/scan/000045_065.png,"NTM chi tiết thường dùng cho đánh giá từ dưới lên. Thay vào đó, phương pháp này suy luận về giảm",NTM chi tiết thường dùng cho đánh giá từ dưới lên. Thay vào giảm luận pháp pháp luậng pháp pháp
+000045_068,scan,crops/scan/000045_068.png,pháp này khác biệt với các chiến lược thay thế tính thay đổi về chi phí thương mại qua ước tính theo,pháp này khác biệt với các chiến lược thay thế tính theo đổi về chí thương mại phí qua
+000017_115,esp_1a,crops/esp_1a/000017_115.png,14. Hội nhập toàn cầu cũng hỗ trợ cho tăng trưởng năng suất nhờ các doanh nghiệp trong chuỗi giá trị,14. Hội nhập toàn cầu cũng hó trợ cho tăng trưởng năng suất nghiệp nghiệp nghiệp nghiệp nhờ các doanh
+000017_116,esp_1a,crops/esp_1a/000017_116.png,"toàn cầu (GVC). Do các yếu tố kết hợp như khả năng tiếp cận công nghệ tiên phong tốt hơn, quy mô và",toàn cầu (GVC). Do các yêu tố kết hợp như khả năng 16p cận quê tiến phê tiến phê tiến mô tiến phê mô
+000017_121,esp_1a,crops/esp_1a/000017_121.png,và ngành nghề - là bước rất quan trọng vì doanh nghiệp tham gia chuỗi giá trị toàn cầu (GVC) thường lớn,và ngành nghề - là bước rất quan trong vì doanh ngniệp tham gia chuông lớn
+000017_130,esp_1a,crops/esp_1a/000017_130.png,15. Năng suất lao động cao hơn về phần mình lại đẩy mức lương cao hơn ở những doanh nghiệp được,15. Năng suất lao động cao hơn về phần minh lại đây mức lượng đong cao hơng đong dong ở những ở những
+000021_342,esp_1a,crops/esp_1a/000021_342.png,"động, thu hút được nhiều vốn đầu tư trực tiếp nước ngoài (FDI), khiến cho hoạt động kinh tế tập trung","động, thu hút được nhiều vốn đầu tư trực trếp nước ngoài (FDI trong kinh đó tập khong kiếp đóng"
+000021_343,esp_1a,crops/esp_1a/000021_343.png,nhiều vào lắp ráp khâu cuối đem lại giá trị gia tăng thấp. Điều này lại tạo ra cầu kéo mạnh đối với lao động,nguồu vào lão ráp khẩu cuối đem lại già trị gia tăng thấp. Điều nào tại lao cầu tra cầu tạo mạnh đầu tạo cầu tạo cầu tạo cầu tạnh
+000021_344,esp_1a,crops/esp_1a/000021_344.png,"kỹ năng thấp, rất có lợi cho những hộ nghèo, nhưng đồng thời lại làm giảm lợi thế tương quan của trình độ","kỹ năng thấp, nổi cố lợi cho những hộ nghèo, nhưng đồng thể lại làm của trình lại thế lại trình lợi thế lại thế thế lạm thế"
+000021_345,esp_1a,crops/esp_1a/000021_345.png,đại học và không khuyến khích đầu tư của tư nhân cho vốn nhân lực. Điều này cũng làm phát sinh hiện,đa học và không khuyến khích đầu tư của tư nhân cho vốn nhân tiêu này cao luật luật lưu ng lưu này lược lược lượng lượng
+000045_070,esp_1a,crops/esp_1a/000045_070.png,giữa các biện pháp phi thuế quan (NTM) và các biến theo hiệp định thương mại ưu đãi (PTA) (Cadot và,QHIA CÁC bIỆN PHÁP PHI THUỆ QUAN (NTM) VÀ CÁC BIẾN THEO HIỆP ĐINH (CADCI (CADCI (CADCI (CADI (CADINH (CADHA) (CA) (CANHƯA) (THƯNHƯNH (THƯTHHHHHH (THHHHH (V) (VHH
+000017_115,esp_raw,crops/esp_raw/000017_115.png,14. Hội nhập toàn cầu cũng hỗ trợ cho tăng trưởng năng suất nhờ các doanh nghiệp trong chuỗi giá trị,14. Hội nhập toàn cầu cũng hó trợ cho tăng trưởng năng suất nghiệp nghiệp các doanh nghiệp nghiệp tron
+000017_116,esp_raw,crops/esp_raw/000017_116.png,"toàn cầu (GVC). Do các yếu tố kết hợp như khả năng tiếp cận công nghệ tiên phong tốt hơn, quy mô và","toàn cầu (GVC). Do các yêu tố kết hợp như khả năng tiếp cản quố tiến, mô tiếng tống mô tiến phố tiến,"
+000017_121,esp_raw,crops/esp_raw/000017_121.png,và ngành nghề - là bước rất quan trọng vì doanh nghiệp tham gia chuỗi giá trị toàn cầu (GVC) thường lớn,và ngành nghề - là bước rất quan trong vì doanh nghiệp tham gia chuỗi trị toàn
+000017_130,esp_raw,crops/esp_raw/000017_130.png,15. Năng suất lao động cao hơn về phần mình lại đẩy mức lương cao hơn ở những doanh nghiệp được,15. Nâng suất lao động cao hơn về phần minh lại đây mứng cao hơng doạn ở những đoạn ở những đoạn đoạn đoạn đoạn
+000021_342,esp_raw,crops/esp_raw/000021_342.png,"động, thu hút được nhiều vốn đầu tư trực tiếp nước ngoài (FDI), khiến cho hoạt động kinh tế tập trung","động, thu hút được nhiều vốn đầu tư trực tiếp nước ngoài (FDI), tro hoại tập khoạt tạp khoạt trong kinh đóng"
+000021_343,esp_raw,crops/esp_raw/000021_343.png,nhiều vào lắp ráp khâu cuối đem lại giá trị gia tăng thấp. Điều này lại tạo ra cầu kéo mạnh đối với lao động,raniêu vào lắp ráp khẩu cuối đem lại giá trị gia tăng thấp. Điều nở lao tại tạo cầu tạo mạnh đầu tạo tạo cầu tạo tạo cầu tạo
+000021_344,esp_raw,crops/esp_raw/000021_344.png,"kỹ năng thấp, rất có lợi cho những hộ nghèo, nhưng đồng thời lại làm giảm lợi thế tương quan của trình độ","kỹ năng thấp, rất có lại cho những hộ nghèo, nhưng đồng thời lại làm lại thế trình lại thế trình lại thế thế trìnhế thế thế"
+000021_345,esp_raw,crops/esp_raw/000021_345.png,đại học và không khuyến khích đầu tư của tư nhân cho vốn nhân lực. Điều này cũng làm phát sinh hiện,đai hiệc và không khuyến khích đầu tư của tư nhân cho vốn nhân triển cách lượng lưu nhàn lưu nhật lượng lưu nhàng lưu
+000045_070,esp_raw,crops/esp_raw/000045_070.png,giữa các biện pháp phi thuế quan (NTM) và các biến theo hiệp định thương mại ưu đãi (PTA) (Cadot và,QHIA CÁC bIỆN PHÁP PHI THUỆ QUAN (NTM) Và CÁC BIẾN THEO HIỆP ƯỚNG (CADDI (CADDI (PTA) (CADO) (CA) (PA) (PA) (CA) (THƯTHƯT) (THƯT) (TH)T)T)T))))))))))))))))))))))
+000017_115,scan,crops/scan/000017_115.png,14. Hội nhập toàn cầu cũng hỗ trợ cho tăng trưởng năng suất nhờ các doanh nghiệp trong chuỗi giá trị,14. Hội nhập toàn cầu cũng hỗ trợ cho tăng trưởng năng suất nghiệp chiệp nghiệp các doanh nghời
+000017_116,scan,crops/scan/000017_116.png,"toàn cầu (GVC). Do các yếu tố kết hợp như khả năng tiếp cận công nghệ tiên phong tốt hơn, quy mô và","toàn cầu (GVC). Do các yếu tố kết hợp như khả năng tiếp cận công tống mô tiên, mô tiên, mô tiên,"
+000017_121,scan,crops/scan/000017_121.png,và ngành nghề - là bước rất quan trọng vì doanh nghiệp tham gia chuỗi giá trị toàn cầu (GVC) thường lớn,và ngành nghề - là bước rất quan trọng vì doanh nghiệp tham gia chuỗi trị trị thuỗi
+000017_130,scan,crops/scan/000017_130.png,15. Năng suất lao động cao hơn về phần mình lại đẩy mức lương cao hơn ở những doanh nghiệp được,15. Năng suất lao động cao hơn về phần mình lại đẩy mức lượng đượng ở những ở những ở những
+000021_342,scan,crops/scan/000021_342.png,"động, thu hút được nhiều vốn đầu tư trực tiếp nước ngoài (FDI), khiến cho hoạt động kinh tế tập trung","động, thu hút được nhiều vốn đầu tư trực tiếp nước ngoài (FDI), trung khiến tập tập tập trung tập tập"
+000021_343,scan,crops/scan/000021_343.png,nhiều vào lắp ráp khâu cuối đem lại giá trị gia tăng thấp. Điều này lại tạo ra cầu kéo mạnh đối với lao động,nhiều vào lắp ráp khâu cuối đem lại giá trị gia tăng thấp. Điều này lại tạo ra cầu đối tạo mạnh đối vại kẹu cầu
+000021_344,scan,crops/scan/000021_344.png,"kỹ năng thấp, rất có lợi cho những hộ nghèo, nhưng đồng thời lại làm giảm lợi thế tương quan của trình độ","kỹ năng thấp, rất có lợi cho những hộ nghèo, nhưng đồng thời lại lại lại thế trình giảm giảm giảm giảm giảm giảm thế thế thế thế thế thế thế thế thế"
+000021_345,scan,crops/scan/000021_345.png,đại học và không khuyến khích đầu tư của tư nhân cho vốn nhân lực. Điều này cũng làm phát sinh hiện,Đại học và không khuyến khích đầu tư của tư nhân cho vốn nhân phân lày cũng làm phân lực.
+000045_070,scan,crops/scan/000045_070.png,giữa các biện pháp phi thuế quan (NTM) và các biến theo hiệp định thương mại ưu đãi (PTA) (Cadot và,(CIữa các biện pháp phi thuế quan (NTM) và các biến theo hiệp định thương mại (PTA) (Cadong mại đãi
+000029_050,esp_1a,crops/esp_1a/000029_050.png,Năng lực thiết kế và chế tạo chế biến trong nước hạn chế cản trở quá trình tham gia vào những khâu đầu,Nâng lực thiệt kế và chế tạo chế biến trong ngóc hạn chế quả trở trình tháo nhành trở trình thânh thân thào trở trở thào
+000029_054,esp_1a,crops/esp_1a/000029_054.png,"thử và đóng gói. Chính vì vậy, hiện chưa có năng lực chế tạo chế biến để sản xuất bán dẫn ở Việt Nam,","thứ va đóng gói. Chính vì vậy, hiện chưa có năng le: có năn cao cá sản để sản đế sản đế sản đế sản đế sản đế sản bản đế bản bản bản đế."
+000029_055,esp_1a,crops/esp_1a/000029_055.png,"và tác động lan tỏa của các doanh nghiệp FDI trong lĩnh vực nghiên cứu & phát triển, và thiết kế là những",và tăn động lan tỏa bủa các doanh nghiệp FDI trong tính cục trên và mặt nghề trái pháp và trên và tráng
+000029_056,esp_1a,crops/esp_1a/000029_056.png,khâu đem lại giá trị gia tăng cao nhất chỉ ở mức hạn chế. Những công đoạn sản xuất đó đòi hỏi đầu tư,khăn đem lại giá tr1 gia tăng cao mã chỉ ở mức hạn chế mức sơ sản đó sản đó sản đó sản đó sản đó sản đó.
+000029_057,esp_1a,crops/esp_1a/000029_057.png,"vốn cho các cơ sở nghiên cứu phát triển, trang thiết bị, và vật liệu cao cấp. Tuy nhiên, có lẽ lối đi để cải","Vẫn cho các, co số nghiên cửu phát triển, trang thiết bị, và về liệu cao cao cao sẽ liện, cao cao cao điện, cao cao cáp cáp cáp cáp cáp cáp"
+000029_058,esp_1a,crops/esp_1a/000029_058.png,"thiện sự tham gia của Việt Nam trong chuỗi giá trị này là chuyển từ phân đoạn lắp ráp, kiểm thử và đóng",thiện tự (ham gia của Việt Nam bong chuỗi gó 11) này là chú tuyển tử phản tiếp tiếp tiếp tiếp tiếp tiếp tiếp tiếp tiếp
+000029_061,esp_1a,crops/esp_1a/000029_061.png,"Mặc dù Việt Nam có tầm quan trọng ngày càng tăng trong lĩnh vực bán dẫn, nhưng cán cân xuất khẩu ròng",Mặc dù Việt Nam có tầm quan trọng ngãy càng tăng trong lĩnh vực sản cản cản cản cản cản cản cản cản cản cán cáng
+000029_062,esp_1a,crops/esp_1a/000029_062.png,"lại bị âm và đang giảm mạnh, cho thấy giá trị trong nước chỉ đóng góp ở mức hạn chế. Việt Nam là quốc","tại bị làm và đang giảm mạnh, cho thấy giá trị trong nước ghi đóng ghề đóng là đóng ở trực"
+000029_063,esp_1a,crops/esp_1a/000029_063.png,"gia xuất khẩu bán dẫn đứng thứ 10 trên thế giới trong năm 2022, chiếm 2% giá trị xuất khẩu toàn cầu, so",qua xuất khẩu bán dẫn đúng trữ 10 trên thế giới trong năm 2022 chăm 2022 chăm 2022 chăm 2022 chấm 20
+000029_064,esp_1a,crops/esp_1a/000029_064.png,"với chỉ 0,6% trước đó 10 năm vào 2012. Nhưng cho dù tầm quan trọng ngày càng tăng, kim ngạch xuất","vỡ chỉ 0,6% trước đã 10 năm vào 2012 Nhưng cho quốc tăm ngày làm trong làng làng làng làng làng làng làng làng làng tăng tăng"
+000029_065,esp_1a,crops/esp_1a/000029_065.png,khẩu bán dẫn ròng - là chỉ số gián tiếp về giá trị đóng góp của Việt Nam trong chuỗi giá trị toàn cầu -- đã,khẩu bán đến rong - là chỉ só gian tiếp về gia in đứng góp của Việt gia trị toàn trưởn đã trưởng của trị trong
+000029_068,esp_1a,crops/esp_1a/000029_068.png,"thế giới sau Trung Quốc, cho thấy giá trị gia tăng trong nước chỉ ở mức rất hạn chế do quốc gia mới chủ","thế giới cau Trung Quốc, cho thấy, giá trị gia bằng trong nước gia chỉ hai ở mức chỉ mức chỉ đo mức nhà mới mới mới hạt đoặt nhàn"
+000045_056,esp_1a,crops/esp_1a/000045_056.png,"Loayza, Norman V.; Pennings, Steven Michael. (2022) The Long-Term Growth Model: Fundamentals,","Leayza, Nonnan /, Pennings, Steven Michael (2022) The Lown Mong Mown Mown Mownls."
+000029_050,esp_raw,crops/esp_raw/000029_050.png,Năng lực thiết kế và chế tạo chế biến trong nước hạn chế cản trở quá trình tham gia vào những khâu đầu,Nâng lực thiệt kế và chế tạo cho biến trong móc hạn chế quả gia trình tham tham trở quả trình tham tham
+000029_054,esp_raw,crops/esp_raw/000029_054.png,"thử và đóng gói. Chính vì vậy, hiện chưa có năng lực chế tạo chế biến để sản xuất bán dẫn ở Việt Nam,","thứ và đóng gói. Chính vi này, hiện chưa có năng lực có thuật sản để sản đế sản đế sản đế sản đế sản đế sản đế sản bản đế sản thàn đế"
+000029_055,esp_raw,crops/esp_raw/000029_055.png,"và tác động lan tỏa của các doanh nghiệp FDI trong lĩnh vực nghiên cứu & phát triển, và thiết kế là những",và tác động lan tỏa bủa các doanh nghịp FDI trong ính cục thê trên và phản của thê liên và phảng
+000029_056,esp_raw,crops/esp_raw/000029_056.png,khâu đem lại giá trị gia tăng cao nhất chỉ ở mức hạn chế. Những công đoạn sản xuất đó đòi hỏi đầu tư,khẩu đem lại gi4 trị gia tăng cao mãi chỉ ở mức hạn chế mứng cản sản doan của sát cáng các doan sát doang cán cán cánh cánh cánh
+000029_057,esp_raw,crops/esp_raw/000029_057.png,"vốn cho các cơ sở nghiên cứu phát triển, trang thiết bị, và vật liệu cao cấp. Tuy nhiên, có lẽ lối đi để cải","vẫn cho các, co số nghiên cứu prát triển Iring thiết bị và liện cả liện các lạy nhị liện cả liện các tại cáp, cải cáp, cáp cáp thiến"
+000029_058,esp_raw,crops/esp_raw/000029_058.png,"thiện sự tham gia của Việt Nam trong chuỗi giá trị này là chuyển từ phân đoạn lắp ráp, kiểm thử và đóng",thiến bự tham gia của Việt Nam trong chuôi gia 1/nay là chú yến tử chúng tiếp tiến tiến tiến tiếp tiến tiến tiếp tiến tiến tiến
+000029_061,esp_raw,crops/esp_raw/000029_061.png,"Mặc dù Việt Nam có tầm quan trọng ngày càng tăng trong lĩnh vực bán dẫn, nhưng cán cân xuất khẩu ròng","Mặc dù Việt Nam có tàm quan trọng ngây càng tăng trong lĩnh vụn mạn, cản mạn cản mạn, cản mạn mạng sản cản mạn mạng"
+000029_062,esp_raw,crops/esp_raw/000029_062.png,"lại bị âm và đang giảm mạnh, cho thấy giá trị trong nước chỉ đóng góp ở mức hạn chế. Việt Nam là quốc","tại bị làm và đang giảm mạnh, cho thấy gia trị trong nước gia đóng bi đóng giá. Việt là đóng ở mức"
+000029_063,esp_raw,crops/esp_raw/000029_063.png,"gia xuất khẩu bán dẫn đứng thứ 10 trên thế giới trong năm 2022, chiếm 2% giá trị xuất khẩu toàn cầu, so","của xuất khẩu bán dẫn đúng thứ 10 diện thế giới trong năm 2022, chấm 2022, chấm 2020,"
+000029_064,esp_raw,crops/esp_raw/000029_064.png,"với chỉ 0,6% trước đó 10 năm vào 2012. Nhưng cho dù tầm quan trọng ngày càng tăng, kim ngạch xuất","rở chỉ 0,6% trước đó 10 năm vào 2012 Nhưng cho dù tầm ngày ngày ngày ngày càng tâm trong làng tâm trong ngày ngày ngày"
+000029_065,esp_raw,crops/esp_raw/000029_065.png,khẩu bán dẫn ròng - là chỉ số gián tiếp về giá trị đóng góp của Việt Nam trong chuỗi giá trị toàn cầu -- đã,khẩu bán đến rong - là chỉ số gian tiếp về giá in đứng góp của Việt gia độ trong của trong trong của Việt giệt giệt giam tram độiệt tra
+000029_068,esp_raw,crops/esp_raw/000029_068.png,"thế giới sau Trung Quốc, cho thấy giá trị gia tăng trong nước chỉ ở mức rất hạn chế do quốc gia mới chủ","thế giới sau Trung Quốc, cho thấy giá trị gia tăng trong nước giá chỉ hạn chỉ đó một đó mức chủ"
+000045_056,esp_raw,crops/esp_raw/000045_056.png,"Loayza, Norman V.; Pennings, Steven Michael. (2022) The Long-Term Growth Model: Fundamentals,","Leayza, Noman V., Pennings, Steven Michael (2022) The Tunds: Mong Mong Monnis;"
+000029_050,scan,crops/scan/000029_050.png,Năng lực thiết kế và chế tạo chế biến trong nước hạn chế cản trở quá trình tham gia vào những khâu đầu,Năng lực thiết kế và chế tạo chế biến trong nước hạn chế cản trình trình trình gia vào nhữ tham
+000029_054,scan,crops/scan/000029_054.png,"thử và đóng gói. Chính vì vậy, hiện chưa có năng lực chế tạo chế biến để sản xuất bán dẫn ở Việt Nam,","thử và đóng gói. Chính vì vậy, hiện chưa có năng lực chế tạo chế bản dễ bản dẫn dẫn dẫn dẫn bản dẫn dẫn bản để bản"
+000029_055,scan,crops/scan/000029_055.png,"và tác động lan tỏa của các doanh nghiệp FDI trong lĩnh vực nghiên cứu & phát triển, và thiết kế là những","và tác động lan tỏa của các doanh nghiệp FDI trong lĩnh vực nghiên, và thiên, và thiến, và thiến, và thiến và phiến,"
+000029_056,scan,crops/scan/000029_056.png,khâu đem lại giá trị gia tăng cao nhất chỉ ở mức hạn chế. Những công đoạn sản xuất đó đòi hỏi đầu tư,khâu đem lại giá trị gia tăng cao nhất chỉ ở mức hạn chế. Những đòn xuất đỏi hững đòn xuất đỏi xuất đỏi xuất
+000029_057,scan,crops/scan/000029_057.png,"vốn cho các cơ sở nghiên cứu phát triển, trang thiết bị, và vật liệu cao cấp. Tuy nhiên, có lẽ lối đi để cải","vốn cho các cơ sở nghiên cứu phát triển, trang thiết bị, và vật liệu cá lỗi để cao lối để lối cấp."
+000029_058,scan,crops/scan/000029_058.png,"thiện sự tham gia của Việt Nam trong chuỗi giá trị này là chuyển từ phân đoạn lắp ráp, kiểm thử và đóng",thiện sự tham gia của Việt Nam trong chuỗi giá trị này là chuyển từ phẩn từ và đóng ráp ráp ráp từ và và
+000029_061,scan,crops/scan/000029_061.png,"Mặc dù Việt Nam có tầm quan trọng ngày càng tăng trong lĩnh vực bán dẫn, nhưng cán cân xuất khẩu ròng",Mặc dù Việt Nam có tầm quan trọng ngày càng tăng trong lĩnh vựng cán dẫn dẫn dẫn dẫn dẫn dẫn dẫn dẫn dẫn dẫn
+000029_062,scan,crops/scan/000029_062.png,"lại bị âm và đang giảm mạnh, cho thấy giá trị trong nước chỉ đóng góp ở mức hạn chế. Việt Nam là quốc","lại bị âm và đang giảm mạnh, cho thấy giá trị trong nước chỉ đóng gón ở mức ghế. Việc hạm là đóng ở mức"
+000029_063,scan,crops/scan/000029_063.png,"gia xuất khẩu bán dẫn đứng thứ 10 trên thế giới trong năm 2022, chiếm 2% giá trị xuất khẩu toàn cầu, so","gia xuất khẩu bán dẫn đứng thứ 10 trên thế giới trong năm 2022, chiếm 2022, chiếm 2022, chiếm 2022"
+000029_064,scan,crops/scan/000029_064.png,"với chỉ 0,6% trước đó 10 năm vào 2012. Nhưng cho dù tầm quan trọng ngày càng tăng, kim ngạch xuất","với chỉ 0,6% trước đó 10 năm vào 2012. Nhưng cho dù tầng ngạng ngày ngạch trọng ngày ngạch"
+000029_065,scan,crops/scan/000029_065.png,khẩu bán dẫn ròng - là chỉ số gián tiếp về giá trị đóng góp của Việt Nam trong chuỗi giá trị toàn cầu -- đã,khẩu bán dẫn ròng - là chỉ số gián tiếp về giá trị đóng góp của Việt Nam trị trong cầu đã trị trong
+000029_068,scan,crops/scan/000029_068.png,"thế giới sau Trung Quốc, cho thấy giá trị gia tăng trong nước chỉ ở mức rất hạn chế do quốc gia mới chủ","thế giới sau Trung Quốc, cho thấy giá trị gia tăng trong nước gia mức chỉ ở mức rất hạn"
+000045_056,scan,crops/scan/000045_056.png,"Loayza, Norman V.; Pennings, Steven Michael. (2022) The Long-Term Growth Model: Fundamentals,","Loayza, Norman V.; Pennings, Steven Michael. (2022) The Long-Tendeng- Mong- Mong- Mong-"
+000029_052,esp_1a,crops/esp_1a/000029_052.png,"kế vi mạch, và toàn bộ các công ty này không tham gia chế tạo chế biến. Hơn nữa, 95% đầu tư trực tiếp","kể vị mạch, và toàn bộ các công ty này không tham gia các trợn của các các các của giá báo các"
+000029_052,esp_raw,crops/esp_raw/000029_052.png,"kế vi mạch, và toàn bộ các công ty này không tham gia chế tạo chế biến. Hơn nữa, 95% đầu tư trực tiếp","kể vị mạch, và toàn liệ các công ly này không tham gia đầu cho tríc thức tháp chế của trúc trúc bản, bản, bản, bản, bản, bản,"
+000029_052,scan,crops/scan/000029_052.png,"kế vi mạch, và toàn bộ các công ty này không tham gia chế tạo chế biến. Hơn nữa, 95% đầu tư trực tiếp","kế vi mạch, và toàn bộ các công ty này không tham gia chế tạo chế tạo chế tạo hơn nữa hơn hơn hơn."
+000021_336,esp_1a,crops/esp_1a/000021_336.png,"Nguồn: Kruse, Timmer, de Vries, và Ye (2023). Ghi chú: Hàm lượng hoạt động việc làm trong xuất khẩu, bao gồm 20 ngành nghề.","Nguội Kruno, Timmer, ón Vines, và Ya (2023) Ghi chú: Hàm lượng lam trong lược và nghề nghề xuất lực vào"
+000021_337,esp_1a,crops/esp_1a/000021_337.png,"Ghi chú: Các quốc gia so sánh trên biểu đồ B gồm In-đô-nê-xia (IDN), Cam-pu-chia (KHM), Sri Lan-ka (LKA), Phi-líp-pin (PHL), Thái","Ga phi Đác quốc gia ưc sánh trên biểu đồ B gồm biểu đồ-x2-2 gồm (In-49-20-20-20-2024, Cams), Cam; (In-2024, Ca"
+000021_336,esp_raw,crops/esp_raw/000021_336.png,"Nguồn: Kruse, Timmer, de Vries, và Ye (2023). Ghi chú: Hàm lượng hoạt động việc làm trong xuất khẩu, bao gồm 20 ngành nghề.","Nguội, Kruno/Timmer, đe Vires và Ya (2023), Ghi chức Hùm lượng làm trọ vực làm trợng làm so vục là nghệ"
+000021_337,esp_raw,crops/esp_raw/000021_337.png,"Ghi chú: Các quốc gia so sánh trên biểu đồ B gồm In-đô-nê-xia (IDN), Cam-pu-chia (KHM), Sri Lan-ka (LKA), Phi-líp-pin (PHL), Thái","Ga phó Đác quốc gia to sánh trên onếu đồ B gồm b-đồ xát (IIII p-kia (IIII co dia (IIII Cam), PiLiam), Cam), (IIIIII Liam),"
+000021_336,scan,crops/scan/000021_336.png,"Nguồn: Kruse, Timmer, de Vries, và Ye (2023). Ghi chú: Hàm lượng hoạt động việc làm trong xuất khẩu, bao gồm 20 ngành nghề.","Nguồn: Kruse, Timmer, de Vries, và Ye (2023). Ghi chú: Hàm nghềm 20 nghềm 20 nghềm trong việc việc làm"
+000021_337,scan,crops/scan/000021_337.png,"Ghi chú: Các quốc gia so sánh trên biểu đồ B gồm In-đô-nê-xia (IDN), Cam-pu-chia (KHM), Sri Lan-ka (LKA), Phi-líp-pin (PHL), Thái","(Ghi chú: Các quốc gia so sánh trên biểu đồ B gồm In-đô-xê-xia (Khi-ka-phia (IPhía-phia (Khi- Cam), Cam-"
+000045_053,esp_1a,crops/esp_1a/000045_053.png,thấp bị loại ra do các quốc gia thu nhập thấp có tỷ lệ hoàn thành cấp học sau phổ thông ở mức thấp hơn nhiều so vứoi Việt Nam. Lợi,tăng bị loại rà do các quốc gia thu nhập thấp cơ tỷ lý khai trên thào vào nào vào nào cáo nào nào cáo nào nào cáo nào cáo nào cán cán thơn tháp
+000045_053,esp_raw,crops/esp_raw/000045_053.png,thấp bị loại ra do các quốc gia thu nhập thấp có tỷ lệ hoàn thành cấp học sau phổ thông ở mức thấp hơn nhiều so vứoi Việt Nam. Lợi,thấp bị loại rà so các quốc gia thu nhập thấp cơ trành thân hơn thâm trên thâm cao thâu xuất nào sao sau trên phơn tháp cáp sao thơn thơn thơn tế
+000045_053,scan,crops/scan/000045_053.png,thấp bị loại ra do các quốc gia thu nhập thấp có tỷ lệ hoàn thành cấp học sau phổ thông ở mức thấp hơn nhiều so vứoi Việt Nam. Lợi,thấp bị loại ra do các quốc gia thu nhập thấp có tỷ lệ hoàn thiệc sau phố mạng hợp hợp hợp hợp hơn.
+000045_051,esp_1a,crops/esp_1a/000045_051.png,Ghi chú: Toàn bộ các độ co giãn bán cáo có ý nghĩa thống kê ở mức 10% và được tính qua hồi quy hiệu ứng cố định giữa các quốc gia,"Bhí ghi, Trần bộ các độ ca giãn bán nào cọ y nghĩa trong kê được truy trê được tính và truy tra trị đay và định"
+000045_052,esp_1a,crops/esp_1a/000045_052.png,với các biến giả về năm và mức th nhập. Dữ liệu lấy từ WDI bao gồm mọi quốc gia ngoại trừ những kỹ năng mà các quốc gia thu nhập,"với các biến gá về nêm xã máo thi thập trò bèo 15, từ mộ gồm gồm một gồm một gồm sối giối giối giao trai giện giao tra"
+000045_051,esp_raw,crops/esp_raw/000045_051.png,Ghi chú: Toàn bộ các độ co giãn bán cáo có ý nghĩa thống kê ở mức 10% và được tính qua hồi quy hiệu ứng cố định giữa các quốc gia,"Ghi chú, Trùn bộ các độ ca giãn bán cáo có y nghĩa thống kê được truy và tính và định và được tính và định và định thỏiệ"
+000045_052,esp_raw,crops/esp_raw/000045_052.png,với các biến giả về năm và mức th nhập. Dữ liệu lấy từ WDI bao gồm mọi quốc gia ngoại trừ những kỹ năng mà các quốc gia thu nhập,với các biến giá về năm xã mạo thị nhập 00 bập thập quốc giao nhằm giao thuộc giao thuộc quốc giao trai quốc
+000045_051,scan,crops/scan/000045_051.png,Ghi chú: Toàn bộ các độ co giãn bán cáo có ý nghĩa thống kê ở mức 10% và được tính qua hồi quy hiệu ứng cố định giữa các quốc gia,Chi chú: Toàn bộ các độ co giãn bán cáo có ý nghĩa các giữa hồng cố định quốc tính định quốc và địnhồc định
+000045_052,scan,crops/scan/000045_052.png,với các biến giả về năm và mức th nhập. Dữ liệu lấy từ WDI bao gồm mọi quốc gia ngoại trừ những kỹ năng mà các quốc gia thu nhập,với các biến giả về năm và mức th nhập. Dữ liệu lấy từ WDI bao gia nhữc gia trừ quốc gia gia

@@ -1,0 +1,8 @@
+run_id,protocol,stratum,model_refs,profile_sha,dataset_version,n_docs,n_pages,n_chars,micro_cer,wer,cer_ci_low,cer_ci_high,det_f1,layout_map50,order_accuracy,grits_top,editability,psnr,ssim,p95_seconds,status,notes
+B0,P3,all,,,,,,,,,,,,,,,,,,,NOT_EVALUATED,
+B1,P3,all,,,,,,,,,,,,,,,,,,,NOT_EVALUATED,
+B2,P3,all,,,,,,,,,,,,,,,,,,,NOT_EVALUATED,
+B3,P3,all,,,,,,,,,,,,,,,,,,,NOT_EVALUATED,
+B4,P3,all,,,,,,,,,,,,,,,,,,,NOT_EVALUATED,
+B5,P3,all,,,,,,,,,,,,,,,,,,,NOT_EVALUATED,
+B6,P3,all,,,,,,,,,,,,,,,,,,,NOT_EVALUATED,

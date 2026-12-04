@@ -1,0 +1,5 @@
+digraph G { graph [bgcolor="white",pad="0.15",nodesep="0.24",ranksep="0.28",fontname="DejaVu Sans"]; node [shape=box,style="rounded,filled",fillcolor="#F2F6FA",color="#46627A",fontname="DejaVu Sans",fontsize=11,margin="0.12,0.07"]; edge [color="#607D8B",fontname="DejaVu Sans",fontsize=9,arrowsize=0.7]; rankdir=TB; u[label="Browser (LAN or localhost)"]; p[label="Reverse proxy
+TLS if remote"]; subgraph cluster_host { label="Host / Docker Compose"; color="#CBD5E1"; a[label="Web + API"]; db[label="Postgres volume",shape=cylinder]; q[label="Redis broker"]; w[label="AI worker
+CPU or NVIDIA GPU"]; e[label="Export worker
+No network converter"]; s[label="Object volume
+Read-only model mount",shape=cylinder]; a->db; a->q; q->w; q->e; w->s; e->s; w->db; e->db; } u->p->a; }

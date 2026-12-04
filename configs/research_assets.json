@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-26",
+  "purpose": "Local F01 read-only research asset baseline; not permission to redistribute or train.",
+  "trust": "Trusted checked-in reference required; hashes are integrity checks, not signatures or provenance proof.",
+  "limitations": [
+    "No checkpoint deserialization during verification.",
+    "No downloads, training, model/data writes or GPU verification.",
+    "Config device and training paths are historical metadata; deployment overrides device to CPU and uses local weights only.",
+    "Config and vocab contracts do not prove checkpoint tensor compatibility; explicit restricted strict CPU smoke is separate."
+  ],
+  "profiles": [
+    {
+      "id": "originalM4",
+      "kind": "restoration",
+      "checkpoint": {
+        "path": "models/retrain/m4_nafnet_all/best.pt",
+        "size_bytes": 27326783,
+        "sha256": "b9ff6d2a1a6e971ac249a7d228a9e1b582344ae36a742f4f3c5c9597e54ad19b"
+      },
+      "config": {
+        "path": "models/retrain/m4_nafnet_all/config.json",
+        "size_bytes": 575,
+        "sha256": "4e30886606f53e75b0abda77f06f13b362be4bb4b23d893ae2174d4127c09ad7"
+      },
+      "architecture": {
+        "name": "nafnet",
+        "width": 32,
+        "enc_blocks": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "middle_blocks": 2,
+        "dec_blocks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "range": [
+          0,
+          1
+        ],
+        "layout": "NCHW",
+        "padding": "replicate_multiple_16",
+        "output": "same_size_clamped_0_1"
+      },
+      "vocabulary": null,
+      "lineage": {
+        "parent": "UNKNOWN",
+        "evidence": [],
+        "notes": "Historical M4 RealDAE + ESP32 run. Initial weight ancestry not independently verified."
+      },
+      "rights": {
+        "status": "UNKNOWN",
+        "usage": "research_only",
+        "unresolved": [
+          "RealDAE and ESP32 source/content and derived checkpoint redistribution rights are unverified."
+        ]
+      }
+    },
+    {
+      "id": "selectedM4DocLayNet",
+      "kind": "restoration",
+      "checkpoint": {
+        "path": "models/retrain/m4_doclaynet_selected/best.pt",
+        "size_bytes": 27340371,
+        "sha256": "f29d7f9174352330d2fab23b398250a5a6234048d94ddac5975e166eebc84efc"
+      },
+      "config": {
+        "path": "models/retrain/m4_doclaynet_selected/config.json",
+        "size_bytes": 747,
+        "sha256": "ad30dfd4cbfc6e0f96a4384d3d4ea320e8c2e030f4f1a173fe76283f8d22ef00"
+      },
+      "architecture": {
+        "name": "nafnet",
+        "width": 32,
+        "enc_blocks": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "middle_blocks": 2,
+        "dec_blocks": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "range": [
+          0,
+          1
+        ],
+        "layout": "NCHW",
+        "padding": "replicate_multiple_16",
+        "output": "same_size_clamped_0_1"
+      },
+      "vocabulary": null,
+      "lineage": {
+        "parent": "originalM4",
+        "parent_checkpoint_sha256": "b9ff6d2a1a6e971ac249a7d228a9e1b582344ae36a742f4f3c5c9597e54ad19b",
+        "evidence": [
+          {
+            "path": "models/retrain/m4_doclaynet_selected/run_spec.json",
+            "size_bytes": 596,
+            "sha256": "17a76eae763e7340eeb04100909670dccfd35daa16870a7106fea18b133f0abe"
+          },
+          {
+            "path": "models/retrain/m4_doclaynet_selected/validation_selection.json",
+            "size_bytes": 1647,
+            "sha256": "98345c2cbb05db918c7b5d32dcc8fefa89b167b31868568e6e8f2695a1082f46"
+          }
+        ],
+        "notes": "Selected LR 3e-05 seed33 on validation; test_split_used=false in selection artifact."
+      },
+      "rights": {
+        "status": "UNKNOWN",
+        "usage": "research_only",
+        "unresolved": [
+          "Inherited RealDAE/ESP32 rights unresolved.",
+          "Hand-Picked DocLayNet LR/HR subset provenance and license not verified; upstream license cannot clear this derived subset."
+        ]
+      }
+    },
+    {
+      "id": "deployedVietOCRInheritedStage3",
+      "kind": "recognition",
+      "checkpoint": {
+        "path": "models/ocr/esp32_stage4/best_vietocr.pth",
+        "size_bytes": 151793179,
+        "sha256": "69f688e2194996fc0408ebc57d9d3510ffd1ab17035909602f25824c805c736b"
+      },
+      "config": {
+        "path": "models/ocr/esp32_stage4/config_stage3_inference.yml",
+        "size_bytes": 1997,
+        "sha256": "49baa06c762b7b5d3784e6b626fa2c3c9dea44234c4adca6b35035f890f09400"
+      },
+      "architecture": {
+        "name": "vgg19_bn_transformer",
+        "cnn": {
+          "hidden": 256,
+          "ks": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "pretrained": false,
+          "ss": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "transformer": {
+          "d_model": 256,
+          "dim_feedforward": 2048,
+          "max_seq_length": 1024,
+          "nhead": 8,
+          "num_decoder_layers": 6,
+          "num_encoder_layers": 6,
+          "pos_dropout": 0.1,
+          "trans_dropout": 0.1
+        }
+      },
+      "preprocessing": {
+        "color": "RGB",
+        "range": [
+          0,
+          1
+        ],
+        "layout": "NCHW",
+        "image_height": 32,
+        "image_min_width": 32,
+        "image_max_width": 768,
+        "resize": "PIL_LANCZOS_aspect_ceil_multiple_10_clamp",
+        "beamsearch": false,
+        "max_decode_length": 128
+      },
+      "vocabulary": {
+        "sha256": "3eb873363bf52a39067ad7b737291ec725f64265fea38d2bd82a5310f668fe11",
+        "characters": 229,
+        "special_ids": {
+          "pad": 0,
+          "sos": 1,
+          "eos": 2,
+          "mask": 3
+        },
+        "hash_encoding": "UTF-8 exact config vocab string, no normalization"
+      },
+      "lineage": {
+        "parent": "esp32_n2_from_v17_v1",
+        "parent_status": "metadata_only",
+        "parent_checkpoint_sha256": "69f688e2194996fc0408ebc57d9d3510ffd1ab17035909602f25824c805c736b",
+        "evidence": [
+          {
+            "path": "models/ocr/esp32_stage4/run_metadata.json",
+            "size_bytes": 3374,
+            "sha256": "988280b92ff99c91a1b0ab2e896143664c8e09fa40bf25b00be539a5722cc5f6"
+          },
+          {
+            "path": "models/ocr/esp32_stage4/best_validation_metrics.json",
+            "size_bytes": 1954,
+            "sha256": "f1c09a9d10a7a3a9e779274c5867a0bb73df987a87a3ed912eb4a8052f4a8492"
+          }
+        ],
+        "notes": "Stage4 selected epoch0 is byte-identical to inherited Stage3 by local metadata SHA. Earlier VieBookRead continuation/V17 chain is not fully locally verified."
+      },
+      "rights": {
+        "status": "UNKNOWN",
+        "usage": "research_only",
+        "unresolved": [
+          "VieBookRead dataset card has conflicting AFL/CC-BY-NC metadata and noncommercial gate; no commercial clearance.",
+          "V17 revision and constituent dataset rights, base VietOCR weights, ESP32 source PDF rights remain unverified."
+        ]
+      }
+    }
+  ],
+  "archived": [
+    {
+      "id": "vietocrStage4Epoch002",
+      "selected": false,
+      "checkpoint": {
+        "path": "models/ocr/esp32_stage4/checkpoints/epoch_002.pth",
+        "size_bytes": 151793179,
+        "sha256": "f29072afc2c16491810a0566e972d7cb2ac8f1209b6ebf5827bbc9589dba9a2c"
+      },
+      "reason": "Preserved nonselected Stage4 candidate. Validation did not beat inherited epoch0; never substitute for deployed Stage3.",
+      "related_profile": "deployedVietOCRInheritedStage3",
+      "config": {
+        "path": "models/ocr/esp32_stage4/config_inference.yml",
+        "size_bytes": 2035,
+        "sha256": "67fc0879281b813d863c726b767e277adbc52572d711c832ef86891ca6ef3d2d"
+      },
+      "preprocessing_context": {
+        "image_max_width": 1408,
+        "max_decode_length": 160
+      },
+      "rights": {
+        "status": "UNKNOWN",
+        "usage": "research_only",
+        "unresolved": [
+          "Same unresolved inherited training sources as deployed profile."
+        ]
+      }
+    }
+  ]
+}

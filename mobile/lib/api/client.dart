@@ -1,0 +1,177 @@
+// Client for the F03 server /api/v1 (specs/003-scan-to-word/contracts/api-v1-subset.md).
+// The device bearer token is kept in secure storage; errors arrive as application/problem+json.
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+
+class ApiProblem implements Exception {
+  ApiProblem(this.status, this.code, this.detail);
+  final int status;
+  final String code;
+  final String detail;
+  @override
+  String toString() => 'ApiProblem($status $code)';
+}
+
+abstract class TokenStore {
+  Future<String?> read();
+  Future<void> write(String? token);
+}
+
+class SecureTokenStore implements TokenStore {
+  SecureTokenStore([FlutterSecureStorage? storage]) : _storage = storage ?? const FlutterSecureStorage();
+  final FlutterSecureStorage _storage;
+  static const _key = 'device_token';
+  @override
+  Future<String?> read() => _storage.read(key: _key);
+  @override
+  Future<void> write(String? token) =>
+      token == null ? _storage.delete(key: _key) : _storage.write(key: _key, value: token);
+}
+
+String newIdempotencyKey() {
+  final random = Random.secure();
+  return List.generate(24, (_) => random.nextInt(16).toRadixString(16)).join();
+}
+
+class JobInfo {
+  JobInfo.fromJson(Map<String, dynamic> j)
+      : id = j['id'] as String,
+        kind = j['kind'] as String,
+        status = j['status'] as String,
+        progress = j['progress'] as int,
+        warnings = List<String>.from(j['warnings'] as List),
+        revisionId = j['revision_id'] as String?,
+        outputId = j['output_id'] as String?,
+        errorCode = j['error_code'] as String?;
+  final String id, kind, status;
+  final int progress;
+  final List<String> warnings;
+  final String? revisionId, outputId, errorCode;
+  bool get finished => const {'SUCCEEDED', 'PARTIAL', 'FAILED', 'CANCELLED'}.contains(status);
+}
+
+class LowConfidenceLine {
+  LowConfidenceLine.fromJson(Map<String, dynamic> j)
+      : pageIndex = j['page_index'] as int,
+        lineId = j['line_id'] as String,
+        text = j['text'] as String,
+        confidence = (j['confidence'] as num?)?.toDouble();
+  final int pageIndex;
+  final String lineId, text;
+  final double? confidence;
+}
+
+class ExportInfo {
+  ExportInfo.fromJson(Map<String, dynamic> j)
+      : id = j['id'] as String,
+        format = j['format'] as String,
+        sha256 = j['sha256'] as String,
+        warnings = List<String>.from(j['warnings'] as List),
+        lowConfidence = [
+          for (final line in ((j['diagnostics'] as Map?)?['low_confidence_lines'] as List? ?? const []))
+            LowConfidenceLine.fromJson(Map<String, dynamic>.from(line as Map))
+        ];
+  final String id, format, sha256;
+  final List<String> warnings;
+  final List<LowConfidenceLine> lowConfidence;
+}
+
+class ScanApi {
+  ScanApi({required this.baseUrl, required this.client, required this.tokens});
+  final Uri baseUrl;
+  final http.Client client;
+  final TokenStore tokens;
+
+  Uri _url(String path) => baseUrl.replace(path: '${baseUrl.path}$path');
+
+  Future<String> _token() async {
+    final existing = await tokens.read();
+    if (existing != null) return existing;
+    final response = await client.post(_url('/auth/device'),
+        headers: {'content-type': 'application/json'}, body: jsonEncode({'device_label': 'docscan'}));
+    final body = _decode(response, 201) as Map<String, dynamic>;
+    final token = body['token'] as String;
+    await tokens.write(token);
+    return token;
+  }
+
+  Object? _decode(http.Response response, int expected) {
+    if (response.statusCode == expected) {
+      return response.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
+    }
+    try {
+      final p = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      throw ApiProblem(response.statusCode, p['code'] as String? ?? 'UNKNOWN', p['detail'] as String? ?? '');
+    } on FormatException {
+      throw ApiProblem(response.statusCode, 'UNKNOWN', 'Máy chủ trả lời không hợp lệ.');
+    }
+  }
+
+  /// Sends with the device token; on 401 the token is dropped and a new one is requested once.
+  Future<http.Response> _send(Future<http.Response> Function(Map<String, String> auth) call) async {
+    var response = await call({'Authorization': 'Bearer ${await _token()}'});
+    if (response.statusCode == 401) {
+      await tokens.write(null);
+      response = await call({'Authorization': 'Bearer ${await _token()}'});
+    }
+    return response;
+  }
+
+  Future<Map<String, dynamic>> _json(String method, String path, int expected,
+      {Object? body, String? idempotencyKey}) async {
+    final response = await _send((auth) {
+      final request = http.Request(method, _url(path))
+        ..headers.addAll({...auth, 'content-type': 'application/json'});
+      if (idempotencyKey != null) request.headers['Idempotency-Key'] = idempotencyKey;
+      if (body != null) request.bodyBytes = utf8.encode(jsonEncode(body));
+      return client.send(request).then(http.Response.fromStream);
+    });
+    return _decode(response, expected) as Map<String, dynamic>;
+  }
+
+  Future<String> createDocument(String title) async =>
+      (await _json('POST', '/documents', 201, body: {'title': title, 'locale': 'vi-VN'}))['id'] as String;
+
+  Future<List<String>> uploadPage(String documentId, Uint8List bytes, String filename, String mime,
+      {required String idempotencyKey}) async {
+    final response = await _send((auth) {
+      final request = http.MultipartRequest('POST', _url('/documents/$documentId/sources'))
+        ..headers.addAll({...auth, 'Idempotency-Key': idempotencyKey})
+        ..files.add(http.MultipartFile.fromBytes('files', bytes, filename: filename,
+            contentType: http.MediaType.parse(mime)));
+      return client.send(request).then(http.Response.fromStream);
+    });
+    final body = _decode(response, 201) as Map<String, dynamic>;
+    return [for (final p in body['pages'] as List) (p as Map)['id'] as String];
+  }
+
+  Future<JobInfo> createJob(String documentId, {required String idempotencyKey}) async => JobInfo.fromJson(
+      await _json('POST', '/documents/$documentId/jobs', 202,
+          body: {'profile_id': 'auto-v1'}, idempotencyKey: idempotencyKey));
+
+  Future<JobInfo> getJob(String jobId) async => JobInfo.fromJson(await _json('GET', '/jobs/$jobId', 200));
+
+  Future<JobInfo> cancelJob(String jobId) async => JobInfo.fromJson(await _json('POST', '/jobs/$jobId/cancel', 202));
+
+  Future<JobInfo> retryJob(String jobId, {required String idempotencyKey}) async => JobInfo.fromJson(
+      await _json('POST', '/jobs/$jobId/retry', 202, body: {'failed_pages_only': true}, idempotencyKey: idempotencyKey));
+
+  Future<JobInfo> createDocxExport(String documentId, String revisionId, {required String idempotencyKey,
+      bool allowPartial = false}) async => JobInfo.fromJson(await _json('POST', '/documents/$documentId/exports', 202,
+      body: {'revision_id': revisionId, 'format': 'docx', 'mode': 'editable', 'pdf_kind': null,
+        'allow_partial': allowPartial, 'include_unreviewed': true},
+      idempotencyKey: idempotencyKey));
+
+  Future<ExportInfo> getExport(String exportId) async =>
+      ExportInfo.fromJson(await _json('GET', '/exports/$exportId', 200));
+
+  Future<Uint8List> download(String exportId) async {
+    final response = await _send((auth) => client.get(_url('/exports/$exportId/download'), headers: auth));
+    if (response.statusCode != 200) _decode(response, 200);
+    return response.bodyBytes;
+  }
+}

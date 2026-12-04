@@ -1,0 +1,19 @@
+digraph G { graph [bgcolor="white",pad="0.15",nodesep="0.24",ranksep="0.28",fontname="DejaVu Sans"]; node [shape=box,style="rounded,filled",fillcolor="#F2F6FA",color="#46627A",fontname="DejaVu Sans",fontsize=11,margin="0.12,0.07"]; edge [color="#607D8B",fontname="DejaVu Sans",fontsize=9,arrowsize=0.7]; rankdir=TB; a[label="Topbar | Document title | Review status | Save | Export",width=6.0]; b[label="Toolbar: Original / Selected | Compare | Zoom | Overlay",width=6.0]; c[label="Page rail
+
+1. Ready
+2. Needs review
+3. Partial",width=1.2,height=2.2]; d[label="Image canvas
+
+[ TITLE ]
+
+[ Paragraph ]
+
+[ Table region ]
+
+Zoom / Pan / Select",width=2.5,height=2.2]; e[label="Inspector / Editor
+Text | Layout | Table
+
+Raw + corrected text
+Low confidence queue
+
+Review / Order",width=2.5,height=2.2]; f[label="Status bar | Warnings | Page 1 of 3 | Revision v2",width=6.0]; a->b[style=invis]; b->c[style=invis]; b->d[style=invis]; b->e[style=invis]; {rank=same;c;d;e;} c->d[style=invis]; d->e[dir=both,label="sync"]; c->f[style=invis]; d->f[style=invis]; e->f[style=invis]; }

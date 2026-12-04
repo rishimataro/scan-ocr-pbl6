@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "protocol", "scorer_version", "normalization_version", "manifest_digest", "lock_sha256", "run_id", "arm_id", "model_refs", "config_sha256", "code_revision", "text_stage", "predictions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"}, "protocol": {"const": "P3"},
+    "scorer_version": {"const": "page-ocr-v1"},
+    "normalization_version": {"const": "vi-nfc-whitespace-v1"},
+    "manifest_digest": {"$ref": "#/$defs/sha"}, "lock_sha256": {"$ref": "#/$defs/sha"},
+    "run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "arm_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "model_refs": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/sha"}},
+    "config_sha256": {"$ref": "#/$defs/sha"},
+    "code_revision": {"type": "string", "minLength": 1, "maxLength": 256},
+    "text_stage": {"const": "raw_before_review"},
+    "predictions": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sample_id", "text", "status", "elapsed_seconds"],
+      "properties": {
+        "sample_id": {"type": "string", "minLength": 1, "maxLength": 256},
+        "text": {"type": ["string", "null"]},
+        "status": {"enum": ["ok", "failed"]},
+        "elapsed_seconds": {"type": ["number", "null"], "minimum": 0}
+      }
+    }}
+  },
+  "$defs": {"sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

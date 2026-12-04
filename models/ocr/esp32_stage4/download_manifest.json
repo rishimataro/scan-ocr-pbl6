@@ -1,0 +1,89 @@
+{
+  "download_date": "2026-11-25",
+  "files": [
+    {
+      "name": "best_validation_metrics.json",
+      "drive_id": "1P--bR6VJ5Tn8OjqVqmLiKWFC_P815Psa",
+      "size": 1954,
+      "sha256": "f1c09a9d10a7a3a9e779274c5867a0bb73df987a87a3ed912eb4a8052f4a8492"
+    },
+    {
+      "name": "best_validation_predictions.csv",
+      "drive_id": "15s3EV_0bkZH6tfrswIEGS1p_a28S_tUn",
+      "size": 116408,
+      "sha256": "1034f2df413491691226b67e936241dcaba3f2bdec29645c4c71ce4a67462f99"
+    },
+    {
+      "name": "run_metadata.json",
+      "drive_id": "1zbivo3_ZVPjDVER7dB8PmysS4QcL1sQq",
+      "size": 3374,
+      "sha256": "988280b92ff99c91a1b0ab2e896143664c8e09fa40bf25b00be539a5722cc5f6"
+    },
+    {
+      "name": "config_inference.yml",
+      "drive_id": "1h2M5JyQBhy-_ob6WJv-05xiJ6wPygNuV",
+      "size": 2035,
+      "sha256": "67fc0879281b813d863c726b767e277adbc52572d711c832ef86891ca6ef3d2d"
+    },
+    {
+      "name": "best_vietocr.pth",
+      "drive_id": "1B3CvtIF1iXarmGA8jFoEE6vzKw0zBCTh",
+      "size": 151793179,
+      "sha256": "69f688e2194996fc0408ebc57d9d3510ffd1ab17035909602f25824c805c736b"
+    },
+    {
+      "name": "epoch_metrics.jsonl",
+      "drive_id": "1lfUHSFCJhui9whrp6_KsuMPoloR_0MDZ",
+      "size": 2902,
+      "sha256": "22fea7b78e037f56ef39115f336f15d2832f32c641032beba946bd6f3559cf88"
+    },
+    {
+      "name": "baseline_validation_predictions.csv",
+      "drive_id": "1xij3Rh7CK5wFyVcWdgDV5xBeGYNX5MhX",
+      "size": 116408,
+      "sha256": "1034f2df413491691226b67e936241dcaba3f2bdec29645c4c71ce4a67462f99"
+    },
+    {
+      "name": "baseline_validation_metrics.json",
+      "drive_id": "1sqQpwbbg37Zh6da6bxeZ8ChyuCy9BF4M",
+      "size": 1810,
+      "sha256": "6f91e5a28d4e719a61288fbcb9ca26b8fa8f722fe25d18769c2eea08b2a9e4b1"
+    },
+    {
+      "name": "config_training.yml",
+      "drive_id": "1RTt-ffveNuII8-ZS_BWGtf7y4pkijvUs",
+      "size": 1957,
+      "sha256": "6c854b56f8dd702da5c85ae40c05f2673598e81bd421c1da263d96a763740db3"
+    },
+    {
+      "name": "run_config.json",
+      "drive_id": "1MQMuZNo4y9IGfch7hTpd6dJdM2tKl1kv",
+      "size": 1070,
+      "sha256": "1140fdb03a9af9a056cfe3925c20cebd2094c4ea9876502183d32da40b3cff6a"
+    },
+    {
+      "name": "results/longline_stage3_stage4_predictions.csv",
+      "drive_id": "1PE5LSRtRKQnklj_yMUeu5iWBtBrZkq9V",
+      "size": 1161606,
+      "sha256": "86b1fdd296e812ca4b3d5a59fac41d88b3cef7e800b9c964d06d18cacac77632"
+    },
+    {
+      "name": "results/longline_stage3_stage4_metrics.csv",
+      "drive_id": "1mUUp6DRo1p0tM_BSB-9xJbM7Tu70fN95",
+      "size": 5867,
+      "sha256": "cbb7b50def098fdff18acf9752d1ed75f1b77ffc37fa4ee417ba38ab295715ed"
+    },
+    {
+      "name": "results/longline_stage3_stage4_metrics.json",
+      "drive_id": "1y3JwZpGu0Qj8vPt-1jidOmfxEw390ATy",
+      "size": 18185,
+      "sha256": "a6093d5efbb36edf0dec03123f89fbda0dd56b1979d9c8721c608e24dd6b88f4"
+    },
+    {
+      "name": "checkpoints/epoch_002.pth",
+      "drive_id": "1kGT2RER85-YTIx76Y9fyc6PrLWCFFF5a",
+      "size": 151793179,
+      "sha256": "f29072afc2c16491810a0566e972d7cb2ac8f1209b6ebf5827bbc9589dba9a2c"
+    }
+  ]
+}

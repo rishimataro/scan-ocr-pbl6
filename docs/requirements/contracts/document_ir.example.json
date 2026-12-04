@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0.0",
+  "document_id": "00000000-0000-4000-8000-000000000001",
+  "revision_id": "00000000-0000-4000-8000-000000000004",
+  "parent_revision_id": null,
+  "metadata": {
+    "title": "Fixture minh họa",
+    "locale": "vi-VN",
+    "created_at": "2026-11-26T02:00:00Z"
+  },
+  "job_id": "00000000-0000-4000-8000-000000000003",
+  "model_refs": [
+    "fixture-only"
+  ],
+  "profile_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+  "page_order": [
+    "p1"
+  ],
+  "pages": [
+    {
+      "page_id": "p1",
+      "page_index": 0,
+      "status": "ready",
+      "width_px": 1600,
+      "height_px": 2263,
+      "source_width_px": 1600,
+      "source_height_px": 2263,
+      "coordinate_system": "canonical_px_top_left",
+      "original": {
+        "artifact_id": "raw-demo",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "mime": "image/png",
+        "role": "original"
+      },
+      "selected": {
+        "artifact_id": "selected-demo",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "mime": "image/png",
+        "role": "selected"
+      },
+      "transform": {
+        "source_to_canonical": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "canonical_to_source": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "exif_orientation": 1
+      },
+      "physical_size_mm": [
+        210,
+        297
+      ],
+      "orientation": "portrait",
+      "elements": [
+        {
+          "element_id": "e1",
+          "kind": "heading",
+          "bbox": [
+            120,
+            90,
+            1300,
+            160
+          ],
+          "text_raw": "THÔNG BAO",
+          "text_corrected": "THÔNG BÁO",
+          "confidence": 0.94,
+          "review_status": "reviewed",
+          "style": {
+            "heading_level": 1,
+            "alignment": "center",
+            "estimated": true
+          }
+        },
+        {
+          "element_id": "e2",
+          "kind": "table",
+          "bbox": [
+            100,
+            300,
+            1500,
+            660
+          ],
+          "text_raw": "",
+          "text_corrected": null,
+          "confidence": 0.87,
+          "review_status": "needs_review",
+          "table": {
+            "rows": 2,
+            "cols": 3,
+            "status": "valid",
+            "cells": [
+              {
+                "cell_id": "c1",
+                "row": 0,
+                "col": 0,
+                "rowspan": 1,
+                "colspan": 2,
+                "bbox": [
+                  100,
+                  300,
+                  1000,
+                  480
+                ],
+                "text_raw": "Môn học",
+                "text_corrected": null,
+                "header": true
+              },
+              {
+                "cell_id": "c2",
+                "row": 0,
+                "col": 2,
+                "rowspan": 1,
+                "colspan": 1,
+                "bbox": [
+                  1000,
+                  300,
+                  1500,
+                  480
+                ],
+                "text_raw": "Điểm",
+                "text_corrected": null,
+                "header": true
+              },
+              {
+                "cell_id": "c3",
+                "row": 1,
+                "col": 0,
+                "rowspan": 1,
+                "colspan": 1,
+                "bbox": [
+                  100,
+                  480,
+                  550,
+                  660
+                ],
+                "text_raw": "Toán",
+                "text_corrected": null,
+                "header": false
+              },
+              {
+                "cell_id": "c4",
+                "row": 1,
+                "col": 1,
+                "rowspan": 1,
+                "colspan": 1,
+                "bbox": [
+                  550,
+                  480,
+                  1000,
+                  660
+                ],
+                "text_raw": "Học kỳ 1",
+                "text_corrected": null,
+                "header": false
+              },
+              {
+                "cell_id": "c5",
+                "row": 1,
+                "col": 2,
+                "rowspan": 1,
+                "colspan": 1,
+                "bbox": [
+                  1000,
+                  480,
+                  1500,
+                  660
+                ],
+                "text_raw": "9",
+                "text_corrected": null,
+                "header": false
+              }
+            ]
+          }
+        }
+      ],
+      "reading_order": [
+        "e1",
+        "e2"
+      ],
+      "warnings": []
+    }
+  ],
+  "warnings": [
+    "SYNTHETIC_FIXTURE_NOT_MODEL_OUTPUT"
+  ],
+  "corrections": [
+    {
+      "event_id": "ev1",
+      "actor_id": "demo-owner",
+      "page_id": "p1",
+      "element_id": "e1",
+      "op": "replace_text",
+      "old_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "new_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "at": "2026-11-26T02:00:00Z"
+    }
+  ]
+}

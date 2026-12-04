@@ -1,0 +1,61 @@
+# Python environments, bytecode, and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local data and generated dataset archives
+/data
+/dataset
+# Bundle that embeds M4 weights (best.pt); weights stay local per constitution V/IX
+notebooks/smartdoc_bundle_v2.zip
+
+# Training runs and generated outputs
+/checkpoints/
+/logs/
+/outputs/
+/results/
+**/output/
+**/outputs/
+**/runs/
+**/wandb/
+**/lightning_logs/
+
+# Model weights and training checkpoints
+*.pt
+*.pth
+*.ckpt
+*.pdparams
+*.pdopt
+*.states
+*.safetensors
+
+# Local caches and temporary files
+.cache/
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+.agents/
+.specify/
+docs/
+specs/

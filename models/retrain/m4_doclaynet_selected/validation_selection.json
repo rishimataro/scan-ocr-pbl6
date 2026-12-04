@@ -1,0 +1,58 @@
+{
+  "selection_split": "val",
+  "selection_metric": "highest PSNR among three seeds at selected LR",
+  "targets": {
+    "psnr_delta_min_db": 0.2,
+    "ssim_delta_min": -0.002,
+    "lpips_relative_reduction_min": 0.05
+  },
+  "baseline_m4_val": {
+    "psnr": 18.6293,
+    "ssim": 0.8061,
+    "lpips": 0.2929
+  },
+  "candidate_val": {
+    "run": "selected_lr_3e-05_seed33",
+    "lr": 3e-05,
+    "seed": 33,
+    "psnr": 20.7573,
+    "ssim": 0.8377,
+    "lpips": 0.2946,
+    "checkpoint_sha256": "f29d7f9174352330d2fab23b398250a5a6234048d94ddac5975e166eebc84efc",
+    "drive_file_id": "12P4lcVLZRyclF4DX356FOihif4vwUCmx"
+  },
+  "meets_all_targets": false,
+  "all_seed_results": [
+    {
+      "run": "selected_lr_3e-05_seed11",
+      "lr": 3e-05,
+      "seed": 11,
+      "psnr": 20.7444,
+      "ssim": 0.8368,
+      "lpips": 0.2955,
+      "checkpoint_sha256": "4c7c1099e04c0d4a3e3d1122575013e2bd46d76dcd2036dbc9d0af31fbf5bf01",
+      "drive_file_id": "1xw5IGMov2yvxmHXfrxiUMgNBkb2szDJR"
+    },
+    {
+      "run": "selected_lr_3e-05_seed22",
+      "lr": 3e-05,
+      "seed": 22,
+      "psnr": 20.7394,
+      "ssim": 0.8377,
+      "lpips": 0.2935,
+      "checkpoint_sha256": "581c6d3579272101375f04aac1af06eaab18c5f88f8a90e0b683eff69e03dc0b",
+      "drive_file_id": "1p33VNXRgpg7exXZcRjgtpBtHRzcCMs8C"
+    },
+    {
+      "run": "selected_lr_3e-05_seed33",
+      "lr": 3e-05,
+      "seed": 33,
+      "psnr": 20.7573,
+      "ssim": 0.8377,
+      "lpips": 0.2946,
+      "checkpoint_sha256": "f29d7f9174352330d2fab23b398250a5a6234048d94ddac5975e166eebc84efc",
+      "drive_file_id": "12P4lcVLZRyclF4DX356FOihif4vwUCmx"
+    }
+  ],
+  "test_split_used": false
+}

@@ -1,0 +1,92 @@
+// Screenshots of the real MVP screens for review: flutter test --update-goldens test/screenshots
+// The fake server is test-only; fonts come from the Flutter SDK cache so Vietnamese text renders.
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:docscan/api/client.dart';
+import 'package:docscan/capture/capture_screen.dart';
+import 'package:docscan/jobs/job_repository.dart';
+import 'package:docscan/jobs/job_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../jobs/job_screen_test.dart' as flow;
+
+final fontDir = '${Platform.environment['FLUTTER_ROOT'] ?? 'C:/flutter'}/bin/cache/artifacts/material_fonts';
+
+Future<void> loadFonts() async {
+  final roboto = FontLoader('Roboto');
+  for (final f in ['roboto-regular.ttf', 'roboto-medium.ttf', 'roboto-bold.ttf']) {
+    final file = File('$fontDir/$f');
+    if (file.existsSync()) roboto.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  }
+  await roboto.load();
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(Future.value(ByteData.sublistView(File('$fontDir/materialicons-regular.otf').readAsBytesSync())));
+  await icons.load();
+}
+
+Widget frame(Widget home) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true, fontFamily: 'Roboto'),
+    home: home);
+
+JobRepository repo(List<Map<String, dynamic>> states, Duration poll) => JobRepository(
+    api: ScanApi(baseUrl: Uri.parse('https://scan.test/api/v1'),
+        client: flow.fakeServer(processStates: states, seen: <String>[]), tokens: flow.MemoryTokens()),
+    pollInterval: poll,
+    save: (name, bytes) async => '/storage/emulated/0/Documents/$name');
+
+final pages = [PageImage(Uint8List.fromList([1, 2, 3]), 'image/jpeg', 'a.jpg')];
+
+void phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 1920);
+  tester.view.devicePixelRatio = 2.75;
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  setUpAll(loadFonts);
+
+  testWidgets('01 capture', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(frame(CaptureScreen(onSubmit: (_, __) {})));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/01_capture.png'));
+  });
+
+  testWidgets('02 processing', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(frame(JobScreen(
+        repository: repo([flow.job(flow.jobId, 'RUNNING', progress: 40)], const Duration(milliseconds: 1)),
+        pages: pages)));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 1));
+    }
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/02_processing.png'));
+    await tester.pumpWidget(const SizedBox());          // stop polling before the test ends
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('03 done', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(frame(JobScreen(
+        repository: repo([flow.job(flow.jobId, 'SUCCEEDED', progress: 100, revision: flow.revId)], Duration.zero),
+        pages: pages)));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/03_done.png'));
+  });
+
+  testWidgets('04 failed', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(frame(JobScreen(
+        repository: repo([
+          flow.job(flow.jobId, 'FAILED',
+              warnings: ['Không đọc được ảnh trang 1: tệp hỏng hoặc không phải JPEG/PNG. Hãy chụp lại rồi thử lại.'],
+              error: 'ALL_PAGES_FAILED')
+        ], Duration.zero),
+        pages: pages)));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04_failed.png'));
+  });
+}

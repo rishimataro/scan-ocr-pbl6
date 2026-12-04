@@ -1,0 +1,20 @@
+{
+  "arch": "nafnet",
+  "width": 32,
+  "base_checkpoint_sha256": "b9ff6d2a1a6e971ac249a7d228a9e1b582344ae36a742f4f3c5c9597e54ad19b",
+  "source_bundle_sha256": "ce01ea297c56d19b4a77f4346b4d0fb5fbe8d9df5d9686d96fcb1baa3b1b0762",
+  "preflight_sha256": "e4825d60283cc4ff55be9d8cc2a5a1957f66e41a9943848b04f8906d1f8ce155",
+  "dataset": "DocLayNet paired LR->HR",
+  "train_root": "/content/doclaynet_nafnet",
+  "lr": 3e-05,
+  "seed": 33,
+  "iters": 2000,
+  "warmup": 100,
+  "batch_size": 8,
+  "crop": 128,
+  "ssim_weight": 0.2,
+  "synth": 0.0,
+  "eval_every": 250,
+  "amp": "bf16",
+  "num_workers": 0
+}

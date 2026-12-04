@@ -1,0 +1,7 @@
+digraph G { graph [bgcolor="white",pad="0.15",nodesep="0.24",ranksep="0.28",fontname="DejaVu Sans"]; node [shape=box,style="rounded,filled",fillcolor="#F2F6FA",color="#46627A",fontname="DejaVu Sans",fontsize=11,margin="0.12,0.07"]; edge [color="#607D8B",fontname="DejaVu Sans",fontsize=9,arrowsize=0.7]; rankdir=TB; u[label="Owner
+Browser + camera",shape=oval]; r[label="Researcher
+CLI / dashboard",shape=oval]; a[label="Admin
+Registry / config",shape=oval]; s[label="Intelligent Document Digitization
+Local-first system",fillcolor="#E4F1F4"]; d[label="Licensed datasets and models
+Research import only"]; x[label="Word / PDF viewer
+User downloads"]; {rank=same;u;r;a;} u->s[label="upload / review"]; r->s[label="evaluate"]; a->s[label="manage"]; d->s[label="audited assets"]; s->x[label="DOCX / PDF"]; }

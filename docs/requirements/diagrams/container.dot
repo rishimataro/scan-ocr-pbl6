@@ -1,0 +1,6 @@
+digraph G { graph [bgcolor="white",pad="0.15",nodesep="0.24",ranksep="0.28",fontname="DejaVu Sans"]; node [shape=box,style="rounded,filled",fillcolor="#F2F6FA",color="#46627A",fontname="DejaVu Sans",fontsize=11,margin="0.12,0.07"]; edge [color="#607D8B",fontname="DejaVu Sans",fontsize=9,arrowsize=0.7]; rankdir=TB; u[label="Browser / React SPA"]; a[label="FastAPI modular backend"]; db[label="PostgreSQL
+metadata / IR / outbox",shape=cylinder]; q[label="Redis broker
+job_id only"]; s[label="Object storage
+images / exports / weights",shape=cylinder]; w[label="AI worker
+PyTorch / Paddle / OpenCV"]; e[label="CPU export worker
+DOCX + sandbox LO"]; u->a[label="REST / SSE"]; a->db[dir=both]; a->q[label="outbox dispatch"]; a->s[dir=both]; q->w; q->e; w->db[dir=both]; e->db[dir=both]; w->s[dir=both]; e->s[dir=both]; {rank=same;db;q;s;} {rank=same;w;e;} }

@@ -1,0 +1,28 @@
+{
+  "id": "auto-v1",
+  "description": "F03 MVP processing profile. Values marked provisional must not be reported as tuned.",
+  "enhance": {
+    "mode": "m4",
+    "calibrated": false,
+    "reason": "Provisional default until T052 selects raw/m4/m4d by delta-CER on validation pages.",
+    "tile": 1024
+  },
+  "recognizer": {
+    "profile": "deployedVietOCRInheritedStage3",
+    "fast_decode": true,
+    "fast_decode_evidence": "outputs/f03/decode_equivalence_2026-12-04.json (555/555 N2 val crops, CPU)",
+    "batch": 16
+  },
+  "low_confidence_threshold": 0.9146,
+  "low_confidence_evidence": "outputs/f03/confidence_calibration_2026-12-04.json (N2 val 555 crops, max-F1 for line CER>0.1, exploratory)",
+  "lock_profiles": [
+    "originalM4",
+    "deployedVietOCRInheritedStage3"
+  ],
+  "canonical_long_side": 2000,
+  "provisional": [
+    "enhance.mode",
+    "enhance.tile",
+    "canonical_long_side"
+  ]
+}

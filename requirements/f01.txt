@@ -1,0 +1,4 @@
+# Small validation/test additions to the existing ML environment.
+# Do not upgrade torch/torchvision/numpy/OpenCV as part of this overlay.
+jsonschema==4.25.1
+coverage==7.10.6
