@@ -225,14 +225,15 @@ class Processor:
         return 'layout_heuristic_tables' if config.get('tables') == 'ruled' else 'layout_heuristic_paragraphs_only'
 
     def find_page_layout(self, image, lines, polys, tables):
-        """Headings, a two-column band and figures (US3-b, heuristic). Sets `height` on every line (from its
-        detector polygon when there is one). -> {figures: [{bbox, crop}], columns: band | None, layout: {...},
-        record}."""
+        """Headings, a two-column band and figures (US3-b, heuristic). Sets `height` and `axis` on every line
+        (from its detector polygon when there is one; the axis orders lines on curled paper, T089).
+        -> {figures: [{bbox, crop}], columns: band | None, layout: {...}, record}."""
         from .adapters import layout
         config = self.layout_config()
         started = time.perf_counter()
         for line, poly in zip(lines, polys):
             line['height'] = layout.text_height(poly, line['bbox'])
+            line['axis'] = layout.text_axis(poly, line['bbox'])
         free = [l for l in lines if 'cell' not in l]
         figures = []
         if config.get('figures'):

@@ -2,7 +2,7 @@
 
 Page result (from pipeline.py):
   {page_id, page_index, status, width, height, source_width, source_height, original, selected,
-   matrix (3x3 source->canonical), lines: [{bbox, text, confidence}], warnings}
+   matrix (3x3 source->canonical), lines: [{bbox, text, confidence, height?, axis?, cell?}], warnings}
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import unicodedata
 import numpy as np
 
 from .adapters.layout import body_height, column_of, heading_level, split_by_height
+from .adapters.reading_order import paragraphs, reading_rows
 
 SCHEMA_VERSION = '1.0.0'
 
@@ -20,20 +21,15 @@ def nfc(text: str) -> str:
 
 
 def group_lines(lines: list) -> list:
-    """Reading-order lines -> paragraphs: break on a vertical gap > 0.8 x median line height or a column jump."""
-    if not lines:
-        return []
-    heights = [max(1.0, l['bbox'][3] - l['bbox'][1]) for l in lines]
-    median_h = float(np.median(heights))
-    groups = [[lines[0]]]
-    for previous, line in zip(lines, lines[1:]):
-        gap = line['bbox'][1] - previous['bbox'][3]
-        overlap = min(previous['bbox'][2], line['bbox'][2]) - max(previous['bbox'][0], line['bbox'][0])
-        if gap > 0.8 * median_h or gap < -0.5 * median_h or overlap <= 0:
-            groups.append([line])
+    """Paragraphs from lines in reading order. Lines that carry the same `row` (reading_order.reading_rows) are
+    one row; a line without one is a row of its own. See reading_order.paragraphs for the rules."""
+    rows = []
+    for line in lines:
+        if rows and line.get('row') is not None and rows[-1][-1].get('row') == line['row']:
+            rows[-1].append(line)
         else:
-            groups[-1].append(line)
-    return groups
+            rows.append([line])
+    return paragraphs(rows)
 
 
 def _clip_box(box, width, height):
@@ -144,7 +140,7 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
     if result['status'] != 'failed':
         lines = [{'bbox': _clip_box(l['bbox'], width, height), 'text': nfc(l['text']).strip(),
                   'confidence': None if l.get('confidence') is None else float(min(1.0, max(0.0, l['confidence']))),
-                  'cell': l.get('cell'), 'height': l.get('height')}
+                  'cell': l.get('cell'), 'height': l.get('height'), 'axis': l.get('axis')}
                  for l in result.get('lines', [])]
         lines = [l for l in lines if l['text']]
         tables = result.get('tables') or []
@@ -156,13 +152,22 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
             line['figure'] = None if line['cell'] is not None else next(
                 (k for k, f in enumerate(figures) if _inside(_centre(line['bbox']), f['bbox'])), None)
             line['col'] = column_of(band, line['bbox'])
+        # rows from line geometry (curled paper, header blocks); figure lines keep their place, they are not read
+        rank = 0
+        for number, row in enumerate(reading_rows([l for l in lines if l['figure'] is None], width)):
+            for line in row:
+                line['row'], line['rank'] = number, rank
+                rank += 1
+        for line in lines:
+            if line['figure'] is not None:
+                line['row'], line['rank'] = None, rank
         # reading order in a two-column band: everything above it, the left column, the right column, the rest
         def segment(item):
             index, line = item
             cy = _centre(line['bbox'])[1]
             if band is None or line['col'] is None:
-                return (0 if band is None or cy < band['y0'] else 2, 0, index)
-            return (1, line['col'], index)
+                return (0 if band is None or cy < band['y0'] else 2, 0, line['rank'], index)
+            return (1, line['col'], line['rank'], index)
         lines = [line for _i, line in sorted(enumerate(lines), key=segment)]
         body = body_height([l for l in lines if l['cell'] is None and l['figure'] is None]) if headings else None
         # reading sequence: paragraphs from runs of free lines; a table sits where its first line is read

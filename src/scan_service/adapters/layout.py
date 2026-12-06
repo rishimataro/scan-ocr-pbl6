@@ -14,6 +14,7 @@ HEADING_RATIO = 1.3               # text height / body text height for a level-2
 TITLE_RATIO = 1.6                 # ... and for level 1
 HEADING_MAX_LINES = 3
 HEADING_MAX_CHARS = 160
+SPLIT_MAX_CHARS = 80              # split_by_height: the taller line is at most this long
 COLUMN_MIN_LINES = 5              # lines on each side of the gutter inside the band
 COLUMN_MIN_CHARS = 20             # median characters per column line (a label/value form has short lines)
 FIGURE_MIN_SIDE = 0.08            # share of page width and height
@@ -33,6 +34,24 @@ def text_height(poly, bbox) -> float:
         if area > 0 and disc >= 0:
             return float((half - np.sqrt(disc)) / 2)
     return float(bbox[3] - bbox[1])
+
+
+def text_axis(poly, bbox) -> list:
+    """[x_left, y_left, x_right, y_right]: the line's centre line from its left end to its right end. On curled
+    paper a line rises or falls across the page and its box is much taller than the text; the axis keeps the
+    slope. Point order does not matter: the ends are the means of the two leftmost and two rightmost points.
+    Without a polygon (or for a standing box) it is the box's horizontal centre line."""
+    if poly is not None and len(poly) >= 4:
+        pts = np.asarray(poly, np.float64)
+        pts = pts[np.argsort(pts[:, 0], kind='stable')]
+        left, right = pts[:2].mean(axis=0), pts[-2:].mean(axis=0)
+        if right[0] - left[0] > 2 * abs(right[1] - left[1]):
+            return [round(float(v), 1) for v in (left[0], left[1], right[0], right[1])]
+        if bbox is None:
+            xs, ys = pts[:, 0], pts[:, 1]
+            bbox = [xs.min(), ys.min(), xs.max(), ys.max()]
+    cy = (float(bbox[1]) + float(bbox[3])) / 2
+    return [float(bbox[0]), cy, float(bbox[2]), cy]
 
 
 def body_height(lines) -> float | None:
@@ -80,11 +99,15 @@ def heading_level(group, body, width=None, neighbours=None) -> int | None:
 
 
 def split_by_height(group, ratio=1.25):
-    """Break a paragraph where the text size jumps (a heading followed closely by body text)."""
+    """Break a paragraph where the text size jumps (a heading followed closely by body text). Never inside one
+    row (`row` from reading_order): a label and its value may be set in different sizes. The taller line must be
+    heading-short (SPLIT_MAX_CHARS): a full body line swollen by a curl of the paper is not a heading."""
     out = [[group[0]]]
     for previous, line in zip(group, group[1:]):
         a, b = previous.get('height'), line.get('height')
-        if a and b and max(a, b) / min(a, b) >= ratio:
+        same_row = line.get('row') is not None and line.get('row') == previous.get('row')
+        taller = previous if (a or 0) >= (b or 0) else line
+        if a and b and max(a, b) / min(a, b) >= ratio and not same_row and len(taller['text']) <= SPLIT_MAX_CHARS:
             out.append([line])
         else:
             out[-1].append(line)
