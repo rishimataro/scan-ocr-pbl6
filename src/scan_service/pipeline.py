@@ -280,8 +280,8 @@ class Processor:
 
     @staticmethod
     def geometry_warnings(info):
-        """UVDoc's grid is not a homography: the stored page->original matrix is approximate."""
-        return ['geometry_dewarp_nonlinear'] if info.get('dewarp') == 'uvdoc' else []
+        """UVDoc's grid and the Coons outline warp (T091) are not homographies: the page->original matrix is approximate."""
+        return ['geometry_dewarp_nonlinear'] if info.get('dewarp') in ('uvdoc', 'outline') else []
 
     def rectified(self, page):
         """Decode the original and apply the stored corners/rotation (auto corners when none) at canonical size."""

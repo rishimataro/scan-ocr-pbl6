@@ -11,6 +11,9 @@ src/dewarp.find_page_quad (edges + Otsu) often returns the whole frame on a clut
 
 Exploratory numbers (13 demo photos vs hand corners, outputs/f03/us3_2026-12-06/BAO_CAO_CAT_TRANG.md):
 mean IoU 0.802 vs 0.545 for find_page_quad. Thresholds were tuned on those 13 photos (overfitting risk).
+
+T091 `detect_outline`: the same corners, but each edge follows the paper as EDGE_POINTS points, so a curled sheet
+is not cut where it bulges past the straight edge (paper outside the quad on 3032: 11.0% -> 4.2%, exploratory).
 """
 from __future__ import annotations
 
@@ -19,6 +22,10 @@ import numpy as np
 WORK = 800
 MIN_FILL = 0.90
 MIN_AREA = 0.10
+EDGE_POINTS = 9          # T091: points per edge, corners included
+EDGE_DEGREE = 3
+EDGE_MAX_OFFSET = 0.08   # share of the edge length
+CORNER_SNAP = 0.05       # share of the quad diagonal
 
 
 def order_corners(quad) -> np.ndarray:
@@ -103,16 +110,15 @@ def quad_from_blob(blob: np.ndarray) -> np.ndarray:
     return order_corners(out) if cv2.contourArea(out) > 0.5 * cv2.contourArea(q) else q
 
 
-def detect_page(img_bgr: np.ndarray):
-    """Return (quad in source pixels tl,tr,br,bl or None, info). info has 'fill', 'area' or a 'reason'."""
+def _detect(img_bgr: np.ndarray):
+    """(quad in work pixels or None, info, blob, scale)."""
     import cv2
     h, w = img_bgr.shape[:2]
-    scale = WORK / max(h, w)
+    scale = min(WORK / max(h, w), 1.0)
     small = cv2.resize(img_bgr, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else img_bgr
-    scale = min(scale, 1.0)
     blob = central_blob(paper_mask(small))
     if blob is None:
-        return None, {'reason': 'no_paper'}
+        return None, {'reason': 'no_paper'}, None, scale
     quad = quad_from_blob(blob)
     qmask = np.zeros_like(blob)
     cv2.fillPoly(qmask, [np.int32(np.round(quad))], 255)
@@ -122,8 +128,88 @@ def detect_page(img_bgr: np.ndarray):
     info = {'fill': round(fill, 3), 'area': round(area, 3)}
     if fill < MIN_FILL:
         info['reason'] = 'not_one_sheet'
-        return None, info
+        return None, info, blob, scale
     if area < MIN_AREA:
         info['reason'] = 'too_small'
+        return None, info, blob, scale
+    return order_corners(quad), info, blob, scale
+
+
+def detect_page(img_bgr: np.ndarray):
+    """Return (quad in source pixels tl,tr,br,bl or None, info). info has 'fill', 'area' or a 'reason'."""
+    quad, info, _, scale = _detect(img_bgr)
+    return (None if quad is None else quad / scale), info
+
+
+def edge_curve(contour: np.ndarray, a: np.ndarray, b: np.ndarray, n: int = EDGE_POINTS) -> np.ndarray:
+    """n points from corner a to corner b following the paper contour (T091).
+
+    The offset from the chord a->b is fitted as t(1-t)*poly(t) (zero at both corners) of degree EDGE_DEGREE by
+    iteratively reweighted least squares, on the contour points near the chord (|offset| < EDGE_MAX_OFFSET * length),
+    and clipped to that bound: a hand or a second sheet further out cannot pull the edge.
+    """
+    pts = contour.astype(np.float64)
+    d = b - a
+    length = float(np.linalg.norm(d))
+    u = d / length
+    normal = np.array([-u[1], u[0]])
+    rel = pts - a
+    t, off = rel @ u / length, rel @ normal
+    near = (t > 0.02) & (t < 0.98) & (np.abs(off) < EDGE_MAX_OFFSET * length)
+    ts = np.linspace(0.0, 1.0, n)
+    if near.sum() < 20:
+        return a + np.outer(ts, d)
+    t, off = t[near], off[near]
+    design = (t * (1 - t))[:, None] * np.vander(t, EDGE_DEGREE - 1)
+    weight = np.ones_like(t)
+    for _ in range(5):
+        coef = np.linalg.lstsq(design * weight[:, None], off * weight, rcond=None)[0]
+        resid = off - design @ coef
+        spread = 1.5 * np.median(np.abs(resid)) + 1.0
+        weight = 1.0 / np.maximum(1.0, np.abs(resid) / spread)
+    bend = ts * (1 - ts) * (np.vander(ts, EDGE_DEGREE - 1) @ coef)
+    bend = np.clip(bend, -EDGE_MAX_OFFSET * length, EDGE_MAX_OFFSET * length)
+    return a + np.outer(ts, d) + np.outer(bend, normal)
+
+
+def snap_corners(quad: np.ndarray, contour: np.ndarray, reach: float = CORNER_SNAP) -> np.ndarray:
+    """Move each quad corner onto the paper contour: among contour points within `reach` x diagonal of it, the one
+    furthest out in the corner's direction (from the quad centre).
+
+    The quad's sides are straight lines fitted through curled edges, so their intersection can sit off the sheet
+    or on a side short of the real corner; the outline must start at the sheet's corner.
+    """
+    quad = np.asarray(quad, np.float64)
+    centre = quad.mean(axis=0)
+    diagonal = float(np.linalg.norm(quad[2] - quad[0]))
+    out = quad.copy()
+    for i, corner in enumerate(quad):
+        near = contour[np.linalg.norm(contour - corner, axis=1) <= reach * diagonal]
+        if len(near):
+            direction = (corner - centre) / np.linalg.norm(corner - centre)
+            out[i] = near[int(np.argmax((near - centre) @ direction))]
+    return out
+
+
+def detect_outline(img_bgr: np.ndarray, n: int = EDGE_POINTS):
+    """Return ([top tl->tr, right tr->br, bottom br->bl, left bl->tl] each (n, 2) in source pixels, or None, info).
+
+    Same detection and trust gate as detect_page; the corners are the quad's, the edges follow the paper.
+    """
+    import cv2
+    quad, info, blob, scale = _detect(img_bgr)
+    if quad is None:
         return None, info
-    return order_corners(quad / scale), info
+    contours, _ = cv2.findContours(blob, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    contour = max(contours, key=cv2.contourArea).reshape(-1, 2).astype(np.float64)
+    corners = snap_corners(quad, contour)
+    edges = [edge_curve(contour, corners[i], corners[(i + 1) % 4], n) / scale for i in range(4)]
+    info['bend'] = round(max(_bend(e) for e in edges), 4)
+    return edges, info
+
+
+def _bend(edge):
+    """Largest distance of an edge from its chord, as a share of the chord length."""
+    a, b = edge[0], edge[-1]
+    d = (b - a) / np.linalg.norm(b - a)
+    return float(np.abs((edge - a) @ np.array([-d[1], d[0]])).max() / np.linalg.norm(b - a))
