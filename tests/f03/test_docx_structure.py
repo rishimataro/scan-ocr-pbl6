@@ -20,6 +20,28 @@ class DocxTableTests(unittest.TestCase):
         self.assertEqual((len(table.rows), len(table.columns)), (2, 3))
         self.assertEqual([table.cell(1, c).text for c in range(3)], ['1', '94', 'Xuất sắc'])
 
+    def test_column_widths_follow_the_photo(self):
+        """T094: columns get the share of the table width they have on the photo (200/300/300 px here), so a
+        wide name column is not squeezed into an equal share and wrapped word by word."""
+        table = self.document.tables[0]
+        widths = [table.cell(1, c).width for c in range(3)]
+        self.assertAlmostEqual(widths[0] / widths[1], 200 / 300, delta=0.05)
+        self.assertAlmostEqual(widths[1] / widths[2], 1.0, delta=0.05)
+        self.assertLessEqual(sum(widths), 6.3 * 914400)            # inside the 6.27 inch text width
+
+    def test_wide_table_uses_smaller_type(self):
+        """A table of 8 columns or more (a transcript) is set in 9 pt with narrow cell margins."""
+        import copy
+        ir = copy.deepcopy(self.ir)
+        table = next(e for p in ir['pages'] for e in p['elements'] if e['kind'] == 'table')
+        table['table']['cols'] = 8
+        document = docx.Document(io.BytesIO(write_docx(ir, 0.5)))
+        run = document.tables[0].cell(1, 1).paragraphs[0].runs[0]
+        self.assertEqual(run.font.size.pt, 9)
+        self.assertGreaterEqual(document.tables[0].cell(1, 7).width, 33 * 12700)
+        normal = self.document.tables[0].cell(1, 1).paragraphs[0].runs[0]
+        self.assertNotEqual(normal.font.size and normal.font.size.pt, 9)
+
     def test_merged_cell_spans_the_row(self):
         table = self.document.tables[0]
         self.assertIs(table.cell(0, 0)._tc, table.cell(0, 2)._tc)

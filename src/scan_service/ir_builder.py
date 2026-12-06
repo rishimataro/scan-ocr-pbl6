@@ -12,6 +12,7 @@ import numpy as np
 
 from .adapters.layout import body_height, column_of, heading_level, split_by_height
 from .adapters.reading_order import paragraphs, reading_rows
+from .adapters.structure import HEADING_LABELS, form_rows, region_of
 
 SCHEMA_VERSION = '1.0.0'
 
@@ -147,24 +148,53 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
         figures = result.get('figures') or []
         band = result.get('columns')
         headings = bool((result.get('layout') or {}).get('headings'))
+        regions = result.get('regions') or []           # layout model (T093): regions in reading order
         # lines inside a figure (text in a photo, a stamp over it) stay with the figure, not in the text flow
         for line in lines:
             line['figure'] = None if line['cell'] is not None else next(
                 (k for k, f in enumerate(figures) if _inside(_centre(line['bbox']), f['bbox'])), None)
             line['col'] = column_of(band, line['bbox'])
-        # rows from line geometry (curled paper, header blocks); figure lines keep their place, they are not read
-        rank = 0
-        for number, row in enumerate(reading_rows([l for l in lines if l['figure'] is None], width)):
-            for line in row:
-                line['row'], line['rank'] = number, rank
-                rank += 1
+        found = region_of(regions, [l['bbox'] for l in lines]) if regions else [None] * len(lines)
+        if regions and lines:
+            line_height = float(np.median([l['bbox'][3] - l['bbox'][1] for l in lines]))
+            group, blocks = form_rows(regions, line_height)
+            reach = line_height / 2
+
+            def block_of(box):
+                cx, cy = _centre(box)
+                return next((k for k, b in blocks.items() if b[0] - reach <= cx <= b[2] + reach
+                             and b[1] - reach <= cy <= b[3] + reach), None)
+            found = [block_of(l['bbox']) if k is None else group[k] for k, l in zip(found, lines)]
+        for line, region in zip(lines, found):
+            line['region'] = region
+        # rows from line geometry (curled paper, header blocks); figure lines keep their place, they are not read.
+        # With layout regions, rows are found inside each region: side-by-side blocks never share a row.
+        rank, number = 0, 0
+        flow = [l for l in lines if l['figure'] is None]
+        groups = {}
+        for line in flow:
+            groups.setdefault(line['region'] if regions else 0, []).append(line)
+        for group in groups.values():
+            for row in reading_rows(group, width):
+                for line in row:
+                    line['row'], line['rank'] = number, rank
+                    rank += 1
+                number += 1
         for line in lines:
             if line['figure'] is not None:
                 line['row'], line['rank'] = None, rank
         # reading order in a two-column band: everything above it, the left column, the right column, the rest
+        def region_key(line):
+            if line['region'] is not None:
+                return float(line['region'])
+            cy = _centre(line['bbox'])[1]               # outside every region: before the first region below it
+            return next((k - 0.5 for k, r in enumerate(regions) if r['bbox'][1] > cy), float(len(regions)))
+
         def segment(item):
             index, line = item
             cy = _centre(line['bbox'])[1]
+            if regions:
+                return (region_key(line), 0, line['rank'], index)
             if band is None or line['col'] is None:
                 return (0 if band is None or cy < band['y0'] else 2, 0, line['rank'], index)
             return (1, line['col'], line['rank'], index)
@@ -182,7 +212,7 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
             if line['figure'] is not None:
                 continue
             if line['cell'] is None:
-                if run and run[-1]['col'] != line['col']:
+                if run and (run[-1]['col'] != line['col'] or run[-1]['region'] != line['region']):
                     flush()
                 run.append(line)
                 continue
@@ -203,7 +233,11 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
             element_id = f'{prefix}-e{number}'
             if kind == 'paragraph':
                 element = _paragraph(element_id, value, warnings, low_confidence_threshold)
-                level = heading_level(value, body, width, free) if headings else None
+                if regions:
+                    region = value[0]['region']
+                    level = HEADING_LABELS.get(regions[region]['label']) if region is not None else None
+                else:
+                    level = heading_level(value, body, width, free) if headings else None
                 if level:
                     element['kind'] = 'heading'
                     element['style'] = {'heading_level': level, 'estimated': True}

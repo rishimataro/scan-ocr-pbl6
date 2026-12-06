@@ -101,16 +101,37 @@ class Recognizer:
         rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
         return self._read_crops([rgb[y0:y1, x0:x1] for x0, y0, x1, y1 in boxes])
 
-    def read_polys(self, img_bgr, polys, pad: float = 0.15):
+    def read_polys(self, img_bgr, polys, pad: float = 0.15, straighten: bool = False, retry_pad=None):
         """Perspective-crop each detected line polygon (padded, upright; see adapters/text_detector.poly_crop)
-        -> [(text, confidence)]; boxes too small to read give ('', None)."""
+        -> [(text, confidence)]; boxes too small to read give ('', None).
+
+        straighten (T092): a bent line is straightened inside its crop first (adapters/line_straighten).
+        retry_pad (T094): a read with no letter or digit (VietOCR gives '-' for a nearly square one-character
+        crop such as a table digit) is read once more with this wider pad; the new read replaces it only when
+        it holds a letter or digit."""
         import cv2
         from .text_detector import poly_crop
-        crops = []
-        for poly in polys:
-            crop = poly_crop(img_bgr, poly, pad)
-            crops.append(None if crop is None else cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
-        return self._read_crops(crops)
+        from .line_straighten import straighten_line
+
+        def crops_for(chosen, margin):
+            out = []
+            for poly in chosen:
+                crop = poly_crop(img_bgr, poly, margin)
+                if crop is not None and straighten:
+                    crop, _ = straighten_line(crop)
+                out.append(None if crop is None else cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
+            return out
+        crops = crops_for(polys, pad)
+        result = self._read_crops(crops)
+        if retry_pad is None:
+            return result
+        readable = lambda text: any(ch.isalnum() for ch in text)
+        again = [k for k, (text, _c) in enumerate(result) if crops[k] is not None and not readable(text)]
+        if again:
+            for k, read in zip(again, self._read_crops(crops_for([polys[k] for k in again], retry_pad))):
+                if readable(read[0]):
+                    result[k] = read
+        return result
 
     def _read_crops(self, crops):
         """RGB line crops (None = skip) -> [(text, confidence)], splitting long lines into chunks."""

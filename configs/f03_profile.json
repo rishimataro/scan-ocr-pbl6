@@ -56,10 +56,18 @@
     "detector_profile": "ppocrV5ServerDet",
     "python": ".venv-paddle/Scripts/python.exe",
     "pad": 0.15,
+    "retry_pad": 0.4,
+    "retry_pad_evidence": "T094: 13 demo photos, 960 detected lines: 100 read with no letter or digit at pad 0.15 (mostly one-character table cells read as '-'), 88 of them read with a letter or digit at pad 0.4; exploratory",
     "timeout_s": 300,
     "evidence": "outputs/f03/demo_2026-12-04/matrix.json (same 3 pages: pooled CER 38.2% -> 27.4% auto crop, 26.3% -> 20.9% hand corners + UVDoc; CPU median 26 s/page; exploratory)"
   },
   "layout": {
+    "mode": "model",
+    "layout_profile": "ppDocLayoutV3",
+    "cells_profile": "rtdetrWiredTableCellDet",
+    "python": ".venv-paddle/Scripts/python.exe",
+    "timeout_s": 600,
+    "model_evidence": "outputs/f03/us3_2026-12-06/BAO_CAO_BO_CUC_MO_HINH.md (T093: pooled CER on 3 hand-referenced pages 12.84% -> 10.20%; 13 phone photos; structure only, VietOCR reads every line; exploratory). tables/headings/columns/figures below are the fallback when the worker fails",
     "tables": "ruled",
     "headings": true,
     "columns": true,

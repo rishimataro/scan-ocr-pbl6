@@ -17,7 +17,10 @@
         "commit": "4c9b82b537057aff2526e6dd118a847cdd072e82",
         "git_blob_sha1": "418108b3fcc9b49df64cb3bae0f5506b3e406934"
       },
-      "rights": {"license": "MIT", "license_file": "models/dewarp/UVDOC_LICENSE.txt"},
+      "rights": {
+        "license": "MIT",
+        "license_file": "models/dewarp/UVDOC_LICENSE.txt"
+      },
       "approved": "2026-12-04, user download approval"
     },
     {
@@ -33,9 +36,68 @@
         "url": "https://huggingface.co/PaddlePaddle/PP-OCRv5_server_det/tree/ca867c897ecbca8873081573a802ad70d499cb94",
         "commit": "ca867c897ecbca8873081573a802ad70d499cb94"
       },
-      "rights": {"license": "Apache-2.0"},
+      "rights": {
+        "license": "Apache-2.0"
+      },
       "runtime": ".venv-paddle: Python 3.10, paddlepaddle==3.3.1, paddleocr==3.8.0",
       "approved": "2026-12-04, user download approval"
+    },
+    {
+      "id": "ppDocLayoutV3",
+      "kind": "layout_detection",
+      "description": "PP-DocLayoutV3: layout regions (polygons) and reading order only; any text it yields is discarded, every region is read by VietOCR.",
+      "checkpoint": {
+        "path": "models/layout/PP-DocLayoutV3/inference.pdiparams",
+        "bytes": 130806572,
+        "sha256": "70bd316b0582769ec968829fd1feb1a6a58b7c941b938327e551b6b12b45c137"
+      },
+      "source": {
+        "url": "https://huggingface.co/PaddlePaddle/PP-DocLayoutV3/tree/241f8bdfc77a7c7bee915a5057aaee58c235a8d3",
+        "commit": "241f8bdfc77a7c7bee915a5057aaee58c235a8d3"
+      },
+      "rights": {
+        "license": "Apache-2.0"
+      },
+      "runtime": ".venv-paddle: Python 3.10, paddlepaddle==3.3.1, paddleocr==3.8.0",
+      "approved": "2026-12-06, user download approval (A+C, structure only)"
+    },
+    {
+      "id": "slanextWired",
+      "kind": "table_structure",
+      "description": "SLANeXt_wired: ruled-table structure (rows, columns, spans) only; cells are read by VietOCR.",
+      "checkpoint": {
+        "path": "models/table/SLANeXt_wired/inference.pdiparams",
+        "bytes": 364771513,
+        "sha256": "ff0362a30f707fa7d27d8453c4396b992fca287377a42d01515bca6eeb3908f5"
+      },
+      "source": {
+        "url": "https://huggingface.co/PaddlePaddle/SLANeXt_wired/tree/763069fcda6a065f2171753205a32bf899a88d15",
+        "commit": "763069fcda6a065f2171753205a32bf899a88d15"
+      },
+      "rights": {
+        "license": "Apache-2.0"
+      },
+      "runtime": ".venv-paddle: Python 3.10, paddlepaddle==3.3.1, paddleocr==3.8.0",
+      "approved": "2026-12-06, user download approval (A+C, structure only)"
+    },
+    {
+      "id": "rtdetrWiredTableCellDet",
+      "kind": "table_cell_detection",
+      "description": "RT-DETR-L_wired_table_cell_det: ruled-table cell boxes only; each cell crop is read by VietOCR.",
+      "checkpoint": {
+        "path": "models/table/RT-DETR-L_wired_table_cell_det/inference.pdiparams",
+        "bytes": 128841073,
+        "sha256": "357321c2845f0a035e8d118622649685a3cdb89d28b09a64e45a5a3df7a9fedc"
+      },
+      "source": {
+        "url": "https://huggingface.co/PaddlePaddle/RT-DETR-L_wired_table_cell_det/tree/e2bd53c06b3a815d86acbf5c6779dada58819cfe",
+        "commit": "e2bd53c06b3a815d86acbf5c6779dada58819cfe"
+      },
+      "rights": {
+        "license": "Apache-2.0"
+      },
+      "runtime": ".venv-paddle: Python 3.10, paddlepaddle==3.3.1, paddleocr==3.8.0",
+      "approved": "2026-12-06, user download approval (A+C, structure only)"
     }
   ]
 }

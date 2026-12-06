@@ -60,4 +60,7 @@ class Settings:
             ids.append(geometry.get('dewarp_profile', 'uvdocBest'))
         if lines.get('detector') == 'ppocr_det' and lines.get('detector_profile'):
             ids.append(lines['detector_profile'])
+        layout = profile.get('layout') or {}
+        if layout.get('mode') == 'model':
+            ids += [layout[key] for key in ('layout_profile', 'cells_profile') if layout.get(key)]
         return tuple(dict.fromkeys(ids))

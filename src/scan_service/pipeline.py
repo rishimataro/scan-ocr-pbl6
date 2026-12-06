@@ -74,7 +74,7 @@ class Processor:
     def __init__(self, store: Store, settings, locked: dict, profile: dict, profile_sha: str):
         self.store, self.settings, self.locked = store, settings, dict(locked)
         self.profile, self.profile_sha = profile, profile_sha
-        self._recognizer, self._dewarp_model, self._detector = None, None, None
+        self._recognizer, self._dewarp_model, self._detector, self._structure = None, None, None, None
 
     # ------------------------------------------------------------------ models
     def lock(self, profile_id) -> dict:
@@ -103,11 +103,30 @@ class Processor:
                                           timeout=float(config.get('timeout_s', 300)))
         return self._detector
 
+    def structure_detector(self):
+        """One persistent layout + table-cell worker (.venv-paddle, T093); weights hash-checked before it starts.
+        Geometry and labels only: VietOCR reads every line."""
+        if self._structure is None:
+            from .adapters.structure import StructureDetector
+            from .adapters.text_detector import resolve_python
+            config = self.layout_config()
+            dirs = {}
+            for key, profile_key in (('layout_dir', 'layout_profile'), ('cells_dir', 'cells_profile')):
+                dirs[key] = config.get(key)
+                if config.get(profile_key):
+                    dirs[key] = self.lock(config[profile_key])['path'].parent
+            self._structure = StructureDetector(python=resolve_python(config['python']), script=config.get('script'),
+                                                extra_args=config.get('extra_args', ()),
+                                                timeout=float(config.get('timeout_s', 300)), **dirs)
+        return self._structure
+
     def close(self):
         """Stop helper processes (called when the server shuts down)."""
-        detector, self._detector = self._detector, None
-        if detector is not None:
-            detector.close()
+        for name in ('_detector', '_structure'):
+            worker = getattr(self, name)
+            setattr(self, name, None)
+            if worker is not None:
+                worker.close()
 
     def recognizer(self):
         if self._recognizer is None:
@@ -220,6 +239,8 @@ class Processor:
     def layout_warning(self):
         """IR-level note on how layout was found (no layout model yet, T059-T062)."""
         config = self.layout_config()
+        if config.get('mode') == 'model':
+            return 'layout_model'
         if config.get('headings') or config.get('columns') or config.get('figures'):
             return 'layout_heuristic'
         return 'layout_heuristic_tables' if config.get('tables') == 'ruled' else 'layout_heuristic_paragraphs_only'
@@ -249,6 +270,69 @@ class Processor:
         record = {'headings': bool(config.get('headings')), 'columns': columns is not None, 'figures': len(figures),
                   'ms': round((time.perf_counter() - started) * 1000, 1)}
         return {'figures': figures, 'columns': columns, 'layout': flags, 'record': record}
+
+    def find_page_structure(self, image, read_image, lines, polys):
+        """Layout regions + ruled tables from the structure worker (T093). A line that runs across a cell border is
+        cut there and the pieces are read again by VietOCR. On a worker failure the heuristics run instead, with
+        the warning layout_model_failed. -> (tables, found as find_page_layout, record, lines)."""
+        from .adapters import layout, structure
+        from .adapters import tables as table_adapter
+        from .adapters.text_detector import TextDetectorError
+        config = self.layout_config()
+        started = time.perf_counter()
+        try:
+            regions, found_tables = self.structure_detector().structure(image, cells=config.get('tables', 'model') != 'none')
+        except TextDetectorError as error:
+            LOG.warning('structure worker failed: %s', error)
+            tables, record = self.find_page_tables(image, lines)
+            found = self.find_page_layout(image, lines, polys, tables)
+            record.update(found['record'])
+            record.update(mode='heuristic_fallback', warnings=['layout_model_failed'])
+            return tables, found, record, lines
+        for line, poly in zip(lines, polys):
+            line['height'] = layout.text_height(poly, line['bbox'])
+            line['axis'] = layout.text_axis(poly, line['bbox'])
+        kept, rejected = [], []
+        for table in found_tables:
+            ok, reason = structure.accept(table)
+            (kept if ok else rejected).append(table if ok else reason)
+        # lines across a cell border: cut at the ruling, each piece read again by VietOCR
+        cut, out = 0, []
+        hits = table_adapter.assign_lines(kept, [l['bbox'] for l in lines])
+        for line, hit in zip(lines, hits):
+            pieces = structure.split_across_cells(kept[hit[0]], line['bbox']) if hit and hit[2] else [line['bbox']]
+            if len(pieces) < 2:
+                out.append(line)
+                continue
+            polys_ = [[[a, b], [c, b], [c, d], [a, d]] for a, b, c, d in pieces]
+            read = self.recognizer().read_polys(read_image, polys_, float(self.lines_config().get('pad', 0.15)),
+                                                retry_pad=self.lines_config().get('retry_pad'))
+            for box, (text, confidence) in zip(pieces, read):
+                if any(ch.isalnum() for ch in text):
+                    out.append({**line, 'bbox': [int(round(v)) for v in box], 'text': text, 'confidence': confidence})
+            cut += 1
+        lines = out
+        for line, hit in zip(lines, table_adapter.assign_lines(kept, [l['bbox'] for l in lines])):
+            line.pop('cell', None)
+            if hit is not None:
+                line['cell'] = [hit[0], hit[1], bool(hit[2])]
+        figure_labels = tuple(config.get('figure_labels', structure.FIGURE_LABELS))
+        figures = []
+        for region in regions:
+            if region['label'] not in figure_labels:
+                continue
+            x0, y0, x1, y1 = (int(round(v)) for v in region['bbox'])
+            if any(t['bbox'][0] < x1 and x0 < t['bbox'][2] and t['bbox'][1] < y1 and y0 < t['bbox'][3] for t in kept):
+                continue
+            x0, y0 = max(0, x0), max(0, y0)
+            figures.append({'bbox': [x0, y0, x1, y1], 'crop': image[y0:y1, x0:x1].copy()})
+        public_regions = [{key: region[key] for key in ('label', 'bbox', 'polygon') if key in region}
+                          for region in regions]
+        record = {'mode': 'model', 'tables': len(kept), 'rejected': rejected,
+                  'grids': [[t['rows'], t['cols']] for t in kept], 'regions': [r['label'] for r in regions],
+                  'figures': len(figures), 'lines_cut': cut, 'ms': round((time.perf_counter() - started) * 1000, 1)}
+        found = {'figures': figures, 'columns': None, 'layout': {}, 'regions': public_regions, 'record': record}
+        return [table_adapter.public(t) for t in kept], found, record, lines
 
     def find_page_tables(self, image, lines):
         """Ruled tables on `image` (same coordinates as the line boxes). Lines inside an accepted table get
@@ -425,7 +509,9 @@ class Processor:
         if not items:
             read = []
         elif items[0]['poly'] is not None:
-            read = recognizer.read_polys(selected, [it['poly'] for it in items], float(self.lines_config().get('pad', 0.15)))
+            read = recognizer.read_polys(selected, [it['poly'] for it in items], float(self.lines_config().get('pad', 0.15)),
+                                          straighten=bool(self.lines_config().get('straighten', False)),
+                                          retry_pad=self.lines_config().get('retry_pad'))
         else:
             read = recognizer.read_boxes(selected, [it['bbox'] for it in items])
         h, w = selected.shape[:2]
@@ -442,15 +528,20 @@ class Processor:
             table_image = rectified
         else:
             table_image = cv2.warpPerspective(rectified, deskew_matrix, (w, h), borderValue=(255, 255, 255))
-        tables, layout_record = self.find_page_tables(table_image, lines)
+        if self.layout_config().get('mode') == 'model':
+            tables, found, layout_record, lines = self.find_page_structure(table_image, selected, lines, polys)
+            page_warnings += layout_record.pop('warnings', [])
+        else:
+            tables, layout_record = self.find_page_tables(table_image, lines)
+            found = self.find_page_layout(table_image, lines, polys, tables)
         page_warnings += [f'layout_table_rejected:{reason}' for reason in layout_record.get('rejected', [])]
-        found = self.find_page_layout(table_image, lines, polys, tables)
         figures = []
         for figure in found['figures']:
             art = self._save(doc_id, 'figure', figure['crop'])
             figures.append({'bbox': figure['bbox'], 'image': {'artifact_id': art['id'], 'sha256': art['sha256'],
                                                                 'mime': art['mime']}})
-        layout_record.update(found['record'])
+        if layout_record is not found['record']:
+            layout_record.update(found['record'])
         prepare['layout'] = layout_record
         self.store.set_prepare(page['id'], prepare)
         self._stage(job_id, page['id'], 'recognize', started,
@@ -464,7 +555,7 @@ class Processor:
                 'source_width': original['width_px'], 'source_height': original['height_px'],
                 'original': ref(original), 'selected': ref(sel_art), 'matrix': (matrix / matrix[2, 2]).tolist(),
                 'lines': lines, 'tables': tables, 'figures': figures, 'columns': found['columns'],
-                'layout': found['layout'], 'warnings': page_warnings}
+                'layout': found['layout'], 'regions': found.get('regions', []), 'warnings': page_warnings}
 
     # ------------------------------------------------------------------ export
     def export(self, job, ctx):

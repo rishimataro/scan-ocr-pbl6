@@ -189,5 +189,65 @@ class PageLayoutStageTests(unittest.TestCase):
         self.assertEqual((found['figures'], found['columns'], found['layout']), ([], None, {}))
 
 
+
+FAKE_STRUCTURE = ROOT / 'tests/f03/fake_structure_worker.py'
+
+
+def model_layout(**extra):
+    return {'mode': 'model', 'python': sys.executable, 'script': str(FAKE_STRUCTURE), 'layout_dir': '.',
+            'cells_dir': '.', 'timeout_s': 20, **extra}
+
+
+class StructureStageTests(unittest.TestCase):
+    """T093: layout regions and table cells from the structure worker; VietOCR re-reads lines cut at a cell."""
+
+    def page(self):
+        img = np.full((1000, 1000, 3), 255, np.uint8)
+        lines = [{'bbox': [200, 30, 800, 70], 'text': 'TIEU DE', 'confidence': 0.9},
+                 {'bbox': [110, 260, 150, 280], 'text': '1', 'confidence': 0.9},
+                 {'bbox': [380, 300, 470, 320], 'text': '94 Xuat', 'confidence': 0.9},   # runs across x=400
+                 {'bbox': [780, 450, 900, 480], 'text': 'dau', 'confidence': 0.9}]
+        return img, lines, [None] * len(lines)
+
+    def test_regions_tables_and_seal_from_the_worker(self):
+        proc = processor(layout=model_layout())
+        proc._recognizer = EchoRecognizer()
+        try:
+            img, lines, polys = self.page()
+            tables, found, record, lines = proc.find_page_structure(img, img, lines, polys)
+        finally:
+            proc.close()
+        self.assertEqual(record['mode'], 'model')
+        self.assertEqual(len(tables), 1)
+        self.assertEqual((tables[0]['rows'], tables[0]['cols']), (3, 4))
+        self.assertEqual([r['label'] for r in found['regions']], ['doc_title', 'table', 'seal'])
+        self.assertEqual(len(found['figures']), 1, 'the seal is kept as a picture')
+        self.assertIsNone(found['columns'])
+        cut = [l for l in lines if l.get('cell') and l['bbox'][1] == 300]
+        self.assertEqual(len(cut), 2, 'the line across a column ruling is read again as two pieces')
+        self.assertNotEqual(cut[0]['cell'][1], cut[1]['cell'][1])
+        self.assertTrue(all('height' in l for l in lines))
+        self.assertEqual(proc.layout_warning(), 'layout_model')
+
+    def test_worker_failure_falls_back_to_the_heuristics_with_a_warning(self):
+        proc = processor(layout=model_layout(script=str(FAKE_STRUCTURE), extra_args=['--error'], tables='ruled'))
+        try:
+            img, lines, polys = self.page()
+            tables, found, record, lines = proc.find_page_structure(img, img, lines, polys)
+        finally:
+            proc.close()
+        self.assertEqual(record['mode'], 'heuristic_fallback')
+        self.assertIn('layout_model_failed', record['warnings'])
+        self.assertEqual(len(lines), 4)
+
+    def test_profile_locks_the_structure_models(self):
+        from scan_service.config import Settings
+        on = Settings(profile_overrides={'layout': {'mode': 'model', 'layout_profile': 'ppDocLayoutV3',
+                                                    'cells_profile': 'rtdetrWiredTableCellDet'}}).locked_profile_ids()
+        self.assertTrue({'ppDocLayoutV3', 'rtdetrWiredTableCellDet'} <= set(on))
+        off = Settings(profile_overrides={'layout': {'tables': 'ruled'}}).locked_profile_ids()
+        self.assertFalse({'ppDocLayoutV3', 'rtdetrWiredTableCellDet'} & set(off))
+
+
 if __name__ == '__main__':
     unittest.main()

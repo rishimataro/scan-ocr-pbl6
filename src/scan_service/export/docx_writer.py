@@ -45,11 +45,51 @@ def _runs(paragraph, lines, flagged, low_confidence_threshold):
             run.font.highlight_color = WD_COLOR_INDEX.YELLOW
 
 
+MIN_COLUMN_PT = 34                # with DENSE_PT text and DENSE_MARGIN_PT, "8.0" and "1022970" fit on one line
+DENSE_COLUMNS = 8                 # a table with this many columns or more is set in smaller type ...
+DENSE_PT = 9
+DENSE_MARGIN_PT = 2               # ... with narrower cell margins (Word's default is 5.4 pt a side)
+
+
+def _column_widths(grid):
+    """Column widths in pt: each column's share of the table on the photo (median width of its single-column
+    cells), scaled to the text width; None when no cell gives a width (Word then splits evenly)."""
+    import statistics
+    measured = {}
+    for cell in grid['cells']:
+        if cell['colspan'] == 1 and cell.get('bbox'):
+            measured.setdefault(cell['col'], []).append(cell['bbox'][2] - cell['bbox'][0])
+    if not measured:
+        return None
+    known = {c: statistics.median(v) for c, v in measured.items()}
+    fallback = statistics.median(known.values())
+    raw = [max(1.0, known.get(c, fallback)) for c in range(grid['cols'])]
+    scale = TEXT_WIDTH_PT / sum(raw)
+    widths = [max(MIN_COLUMN_PT, w * scale) for w in raw]
+    shrink = TEXT_WIDTH_PT / sum(widths)                  # the minimum may push the total past the text width
+    return [w * min(1.0, shrink) for w in widths]
+
+
 def _table(document, element, flagged, low_confidence_threshold):
     """Real Word table (US3-AS1): merged cells via Word merges, header row repeats on a new page."""
     grid = element['table']
     table = document.add_table(rows=grid['rows'], cols=grid['cols'])
     table.style = 'Table Grid'
+    dense = grid['cols'] >= DENSE_COLUMNS
+    if dense:
+        margins = OxmlElement('w:tblCellMar')
+        for side in ('left', 'right'):
+            edge = OxmlElement(f'w:{side}')
+            edge.set(qn('w:w'), str(DENSE_MARGIN_PT * 20))
+            edge.set(qn('w:type'), 'dxa')
+            margins.append(edge)
+        table._tbl.tblPr.append(margins)
+    widths = _column_widths(grid)
+    if widths:
+        table.autofit = False
+        for r in range(grid['rows']):
+            for c in range(grid['cols']):
+                table.cell(r, c).width = Pt(widths[c])
     for cell in grid['cells']:
         target = table.cell(cell['row'], cell['col'])
         if cell['rowspan'] > 1 or cell['colspan'] > 1:
@@ -58,9 +98,10 @@ def _table(document, element, flagged, low_confidence_threshold):
         lines = cell.get('lines') or ([{'line_id': None, 'text_raw': cell['text_raw'], 'confidence': None}]
                                       if cell['text_raw'] else [])
         _runs(paragraph, lines, flagged, low_confidence_threshold)
-        if cell['header']:
-            for run in paragraph.runs:
-                run.bold = True
+        for run in paragraph.runs:
+            run.bold = bool(cell['header'])
+            if dense:
+                _font(run, DENSE_PT)
     if any(cell['header'] for cell in grid['cells']):
         row_pr = table.rows[0]._tr.get_or_add_trPr()
         header = OxmlElement('w:tblHeader')

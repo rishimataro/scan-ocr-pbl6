@@ -62,7 +62,11 @@ class ExternalManifestTests(unittest.TestCase):
     def test_manifest_pins_both_models(self):
         manifest = json.loads(EXTERNAL.read_text(encoding='utf-8'))
         profiles = {p['id']: p for p in manifest['profiles']}
-        self.assertEqual(set(profiles), {'uvdocBest', 'ppocrV5ServerDet'})
+        self.assertEqual(set(profiles), {'uvdocBest', 'ppocrV5ServerDet', 'ppDocLayoutV3', 'slanextWired',
+                                         'rtdetrWiredTableCellDet'})
+        for key in ('ppDocLayoutV3', 'slanextWired', 'rtdetrWiredTableCellDet'):     # T093: structure only
+            self.assertIn('VietOCR', profiles[key]['description'])
+            self.assertEqual(profiles[key]['rights']['license'], 'Apache-2.0')
         for profile in profiles.values():
             self.assertRegex(profile['checkpoint']['sha256'], r'^[0-9a-f]{64}$')
             self.assertIn('license', profile['rights'])

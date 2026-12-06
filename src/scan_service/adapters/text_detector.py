@@ -179,8 +179,9 @@ class TextDetector:
         self.close()
 
     # -------------------------------------------------------------- detection
-    def detect(self, img_bgr):
-        """BGR page -> [{'poly', 'score', 'bbox'}] in reading order, in the page's pixel coordinates."""
+    def request(self, img_bgr, what='phát hiện dòng', **fields) -> dict:
+        """Send one page (plus extra JSON fields) to the worker and wait for its reply (shared with the
+        structure worker, T093)."""
         import cv2
         with self._lock:
             self.start()
@@ -189,17 +190,22 @@ class TextDetector:
                 raise TextDetectorError('Không mã hóa được ảnh trang.')
             self._next_id += 1
             request_id = self._next_id
-            message = json.dumps({'id': request_id, 'png': base64.b64encode(data.tobytes()).decode('ascii')})
+            message = json.dumps({'id': request_id, 'png': base64.b64encode(data.tobytes()).decode('ascii'), **fields})
             try:
                 self._proc.stdin.write((message + '\n').encode('utf-8'))
                 self._proc.stdin.flush()
             except OSError:
                 self.close()
-                raise TextDetectorError('Bộ phát hiện dòng đã dừng (gửi ảnh).') from None
+                raise TextDetectorError(f'Worker {what} đã dừng (gửi ảnh).') from None
 
             def mine(raw):
                 return raw != 'READY' and json.loads(raw).get('id') == request_id
-            reply = json.loads(self._wait(mine, 'phát hiện dòng'))
+            reply = json.loads(self._wait(mine, what))
         if 'error' in reply:
-            raise TextDetectorError(f"Bộ phát hiện dòng báo lỗi: {reply['error']}")
+            raise TextDetectorError(f"Worker {what} báo lỗi: {reply['error']}")
+        return reply
+
+    def detect(self, img_bgr):
+        """BGR page -> [{'poly', 'score', 'bbox'}] in reading order, in the page's pixel coordinates."""
+        reply = self.request(img_bgr)
         return order_lines([{'poly': p, 'score': s} for p, s in zip(reply['polys'], reply['scores'])])
