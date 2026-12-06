@@ -46,6 +46,8 @@
     "dewarp": "uvdoc",
     "dewarp_profile": "uvdocBest",
     "user_corner_margin": 0.06,
+    "auto_corners": "paper",
+    "auto_corners_evidence": "outputs/f03/us3_2026-12-06/BAO_CAO_CAT_TRANG.md (13 phone photos vs hand corners: mean IoU 0.802 vs 0.545 for find_page_quad; thresholds tuned on the same photos; exploratory)",
     "evidence": "outputs/f03/demo_2026-12-04/matrix.json (13 phone photos, val only; pooled CER on 3 hand-transcribed pages 35.5% -> 26.3% with projection lines, 24.9% -> 20.9% with PP-OCRv5 det; exploratory)"
   },
   "lines": {
