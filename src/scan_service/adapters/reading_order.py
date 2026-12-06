@@ -29,6 +29,8 @@ FIELD_GAP = 1.2                 # a gap of this many line heights splits a row i
 BLOCK_CENTRE = 1.2              # header block: centres within this x line height ...
 BLOCK_EDGE = 1.5                # ... and left edges spread wider than this (centred, not left-aligned)
 BLANK_PITCH = 1.8               # rows further apart than this x line height are separate paragraphs
+PAIR_REACH = 1.5                # equal label and value counts: paired in order while each pair is within this x pitch
+PAIR_MIN_PITCH = 0.75           # rows of a form are at least this x text height apart (IMG_3029: 33 px rows, 37 px text)
 EDGE_JUMP = 1.5                 # the left edge moves by more than this x line height: a new paragraph
 FIRST_INDENT = 6.0              # a first-line indent of up to this x line height is allowed
 HANG_INDENT = 4.0               # after a list marker, continuation lines may start this far right
@@ -196,9 +198,12 @@ def _pair_form(rows):
     inside = lambda l, other: other[0]['key'] - 0.75 * pitch <= l['key'] <= other[-1]['key'] + 0.75 * pitch
     left_in = [l for l in left if inside(l, right)]
     right_in = [l for l in right if inside(l, left)]
+    if len(left_in) != len(right_in) and len(left) == len(right) and \
+            max(abs(a['key'] - b['key']) for a, b in zip(left, right)) <= PAIR_REACH * pitch:
+        left_in, right_in = left, right             # as many labels as values: the first value may sit a row high
     aligned = lambda col: max(l['bbox'][0] for l in col) - min(l['bbox'][0] for l in col) <= BLOCK_EDGE * h
     if len(left_in) < 2 or len(left_in) != len(right_in) or not aligned(left_in) or not aligned(right_in) or \
-            pitch < h:
+            pitch < PAIR_MIN_PITCH * h:
         return rows
     paired = {id(l) for l in left_in + right_in}
     lo, hi = min(l['key'] for l in left_in + right_in), max(l['key'] for l in left_in + right_in)

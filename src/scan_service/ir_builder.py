@@ -13,6 +13,7 @@ import numpy as np
 from .adapters.layout import body_height, column_of, heading_level, split_by_height
 from .adapters.reading_order import paragraphs, reading_rows
 from .adapters.structure import HEADING_LABELS, form_rows, region_of
+from .text_fix import correct_line
 
 SCHEMA_VERSION = '1.0.0'
 
@@ -110,6 +111,28 @@ def _table(element_id, table, members, width, height, warnings, low_confidence_t
             'review_status': 'needs_review' if flagged or status != 'valid' else 'unreviewed'}
 
 
+def _corrected(lines):
+    """text_corrected of an element or cell from its lines (text_fix, T095), or None when nothing changes."""
+    if not lines:
+        return None
+    fixed = ' '.join(correct_line(l['text_raw']) for l in lines)
+    return fixed if fixed != ' '.join(l['text_raw'] for l in lines) else None
+
+
+def _fix_text(element):
+    """Fill text_corrected (text_raw stays as VietOCR read it). Figure text is not printed and is left."""
+    if element['kind'] == 'table':
+        rows, changed = {}, False
+        for cell in element['table']['cells']:
+            cell['text_corrected'] = _corrected(cell.get('lines'))
+            changed |= cell['text_corrected'] is not None
+            rows.setdefault(cell['row'], []).append(cell['text_corrected'] or cell['text_raw'])
+        if changed:
+            element['text_corrected'] = '\n'.join('\t'.join(rows[r]) for r in sorted(rows))
+    elif element['kind'] != 'figure':
+        element['text_corrected'] = _corrected(element.get('lines'))
+
+
 def _centre(box):
     return (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
 
@@ -161,8 +184,10 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
             reach = line_height / 2
 
             def block_of(box):
-                cx, cy = _centre(box)
-                return next((k for k, b in blocks.items() if b[0] - reach <= cx <= b[2] + reach
+                # a value can run on past the block's right edge (its region was missed): across, the line only
+                # has to overlap the block; down, its centre must be within half a line of it
+                cy = _centre(box)[1]
+                return next((k for k, b in blocks.items() if box[0] < b[2] + reach and box[2] > b[0] - reach
                              and b[1] - reach <= cy <= b[3] + reach), None)
             found = [block_of(l['bbox']) if k is None else group[k] for k, l in zip(found, lines)]
         for line, region in zip(lines, found):
@@ -252,6 +277,9 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
                 members = [l for l in lines if l['figure'] == value]
                 elements.append(_figure(element_id, figures[value], members, width, height, warnings,
                                         low_confidence_threshold))
+        if result.get('text_fix'):
+            for element in elements:
+                _fix_text(element)
         if not elements:
             warnings.append('blank_page')
     elif not any(w.strip() for w in warnings):

@@ -555,7 +555,8 @@ class Processor:
                 'source_width': original['width_px'], 'source_height': original['height_px'],
                 'original': ref(original), 'selected': ref(sel_art), 'matrix': (matrix / matrix[2, 2]).tolist(),
                 'lines': lines, 'tables': tables, 'figures': figures, 'columns': found['columns'],
-                'layout': found['layout'], 'regions': found.get('regions', []), 'warnings': page_warnings}
+                'layout': found['layout'], 'regions': found.get('regions', []), 'warnings': page_warnings,
+                'text_fix': bool((self.profile.get('text_fix') or {}).get('enabled'))}
 
     # ------------------------------------------------------------------ export
     def export(self, job, ctx):

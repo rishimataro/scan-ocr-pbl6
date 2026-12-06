@@ -227,6 +227,46 @@ class RegionTests(unittest.TestCase):
         texts = [e['text_raw'] for e in build_page(result)['elements']]
         self.assertEqual(texts[:3], ['TIEU DE', 'Ho va ten: NGUYEN VAN A', 'Ngay sinh: 1/1/2005'])
 
+    def test_curled_form_value_above_the_block_pairs_in_order(self):
+        """IMG_3029 (boxes measured 07/12): the value column sits about 0.7 row above the labels and the first
+        value lies above every region of the block, its centre right of the block. The value still joins the block
+        and the k-th label goes with the k-th value."""
+        regions = [{'label': 'paragraph_title', 'bbox': [366, 224, 727, 276]},
+                   {'label': 'text', 'bbox': [157, 328, 275, 361]}, {'label': 'text', 'bbox': [157, 362, 278, 395]},
+                   {'label': 'text', 'bbox': [381, 339, 496, 374]}, {'label': 'text', 'bbox': [157, 395, 261, 426]},
+                   {'label': 'text', 'bbox': [377, 406, 506, 441]}, {'label': 'text', 'bbox': [155, 494, 283, 533]},
+                   {'label': 'text', 'bbox': [155, 526, 453, 594]}, {'label': 'table', 'bbox': [156, 554, 964, 780]}]
+        labels = [([151, 320, 276, 365], 'Ho va ten:'), ([151, 354, 280, 396], 'Ngay sinh:'),
+                  ([154, 392, 261, 425], 'Noi sinh:'), ([149, 423, 217, 463], 'Lop:'),
+                  ([149, 451, 323, 496], 'Nganh dao tao:'), ([151, 487, 285, 532], 'He dao tao:')]
+        values = [([376, 296, 713, 338], 'NGUYEN VAN A'), ([376, 333, 495, 373], '1/1/2005'),
+                  ([374, 364, 596, 406], 'Thanh pho X'), ([372, 397, 506, 442], '23T_A'),
+                  ([370, 429, 604, 476], 'Cong nghe'), ([370, 468, 493, 511], 'Chinh quy')]
+        # text height and axis (x0, y0, x1, y1) from the polygons: rows are 33 px apart, text is 37 px high
+        shape = {'NGUYEN VAN A': (37.5, [376.5, 319.0, 713.0, 314.5]), 'Ho va ten:': (37.6, [152.0, 346.5, 275.0, 339.0]),
+                 '1/1/2005': (35.1, [377.0, 355.5, 494.0, 350.5]), 'Ngay sinh:': (37.0, [151.5, 377.5, 279.5, 372.5]),
+                 'Thanh pho X': (37.5, [374.5, 387.5, 595.5, 383.0]), 'Noi sinh:': (33.0, [154.0, 408.5, 261.0, 408.5]),
+                 '23T_A': (37.6, [373.0, 423.5, 504.5, 416.0]), 'Lop:': (40.0, [149.0, 443.0, 217.0, 443.0]),
+                 'Cong nghe': (35.5, [370.5, 458.0, 603.5, 446.5]),
+                 'Nganh dao tao:': (35.6, [150.0, 478.5, 322.0, 469.0]),
+                 'Chinh quy': (38.0, [370.5, 492.0, 492.0, 487.0]), 'He dao tao:': (38.1, [152.0, 513.0, 284.0, 506.0]),
+                 'Ket qua qua trinh:': (44.3, [152.5, 573.0, 453.5, 544.0])}
+        lines = [{'bbox': box, 'text': text, 'confidence': 0.99, 'height': shape.get(text, (None,))[0],
+                  'axis': shape.get(text, (None, None))[1]}
+                 for box, text in [([366, 226, 724, 270], 'KET QUA')] + values + labels +
+                 [([150, 522, 456, 595], 'Ket qua qua trinh:')]]
+        for l in lines:
+            if l['height'] is None:
+                del l['height'], l['axis']
+        result = {'page_id': 'p', 'page_index': 0, 'status': 'ready', 'width': 1077, 'height': 2000,
+                  'source_width': 1077, 'source_height': 2000,
+                  'original': {'artifact_id': 'a', 'sha256': '0' * 64, 'mime': 'image/png'},
+                  'selected': {'artifact_id': 'b', 'sha256': '0' * 64, 'mime': 'image/png'},
+                  'matrix': np.eye(3).tolist(), 'warnings': [], 'regions': regions, 'lines': lines}
+        texts = [e['text_raw'] for e in build_page(result)['elements']]
+        self.assertEqual(texts[1:7], [f'{a} {b}' for (_, a), (_, b) in zip(labels, values)])
+        self.assertEqual(texts[7], 'Ket qua qua trinh:')
+
 
 class ParseTests(unittest.TestCase):
     def test_reply_becomes_regions_and_tables(self):

@@ -19,6 +19,8 @@ from docx.shared import Pt, RGBColor
 
 from layout_doc import A4
 
+from ..text_fix import correct_line
+
 FONT = 'Times New Roman'
 BODY_PT = 12
 TEXT_WIDTH_PT = A4[0] - 2 * 72                # A4 width minus the 1-inch margins set below
@@ -32,13 +34,29 @@ def _font(run_or_style, size=BODY_PT):
         fonts.set(qn(attr), FONT)
 
 
+def _shown(item):
+    """The lines to print for an element or cell: its text_corrected (T095) when there is one, still one run per
+    line so low-confidence lines keep their highlight; an edited text that no longer maps to the lines is one run."""
+    lines = item.get('lines') or ([{'line_id': None, 'text_raw': item['text_raw'], 'confidence': None}]
+                                  if item.get('text_raw') else [])
+    fixed = item.get('text_corrected')
+    if fixed is None or not lines:
+        return lines
+    pieces = [correct_line(l['text_raw']) for l in lines]
+    if ' '.join(pieces) == fixed:
+        return [dict(l, text_raw=p) for l, p in zip(lines, pieces)]
+    scores = [l['confidence'] for l in lines if l['confidence'] is not None]
+    return [{'line_id': None, 'text_raw': fixed, 'confidence': min(scores) if scores else None,
+             'line_ids': [l['line_id'] for l in lines]}]
+
+
 def _runs(paragraph, lines, flagged, low_confidence_threshold):
     """One run per line, joined by spaces (Word reflows); low-confidence lines are highlighted (FR-009)."""
     for index, line in enumerate(lines):
         text = unicodedata.normalize('NFC', line['text_raw']) + (' ' if index < len(lines) - 1 else '')
         run = paragraph.add_run(text)
         _font(run)
-        low = line['line_id'] in flagged or (
+        low = line['line_id'] in flagged or bool(flagged.intersection(line.get('line_ids', ()))) or (
             low_confidence_threshold is not None and line['confidence'] is not None
             and line['confidence'] < low_confidence_threshold)
         if low:
@@ -95,9 +113,7 @@ def _table(document, element, flagged, low_confidence_threshold):
         if cell['rowspan'] > 1 or cell['colspan'] > 1:
             target = target.merge(table.cell(cell['row'] + cell['rowspan'] - 1, cell['col'] + cell['colspan'] - 1))
         paragraph = target.paragraphs[0]
-        lines = cell.get('lines') or ([{'line_id': None, 'text_raw': cell['text_raw'], 'confidence': None}]
-                                      if cell['text_raw'] else [])
-        _runs(paragraph, lines, flagged, low_confidence_threshold)
+        _runs(paragraph, _shown(cell), flagged, low_confidence_threshold)
         for run in paragraph.runs:
             run.bold = bool(cell['header'])
             if dense:
@@ -116,8 +132,7 @@ def _heading(document, element, flagged, low_confidence_threshold):
     """Word heading style (navigation pane, table of contents) in the document font, black."""
     level = min(9, max(1, (element.get('style') or {}).get('heading_level') or 2))
     paragraph = document.add_paragraph(style=f'Heading {level}')
-    lines = element.get('lines') or [{'line_id': None, 'text_raw': element['text_raw'], 'confidence': None}]
-    _runs(paragraph, lines, flagged, low_confidence_threshold)
+    _runs(paragraph, _shown(element), flagged, low_confidence_threshold)
     for run in paragraph.runs:
         _font(run, HEADING_PT.get(level, 12))
         run.bold = True
@@ -196,9 +211,7 @@ def write_docx(ir: dict, low_confidence_threshold=None, images=None) -> bytes:
             elif element['kind'] in ('heading', 'title'):
                 _heading(document, element, flagged, low_confidence_threshold)
             else:
-                paragraph = document.add_paragraph()
-                lines = element.get('lines') or [{'line_id': None, 'text_raw': element['text_raw'], 'confidence': None}]
-                _runs(paragraph, lines, flagged, low_confidence_threshold)
+                _runs(document.add_paragraph(), _shown(element), flagged, low_confidence_threshold)
         if column is not None:
             _columns(document.add_section(WD_SECTION.CONTINUOUS), 1)
     buffer = io.BytesIO()

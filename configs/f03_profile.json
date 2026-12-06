@@ -74,11 +74,16 @@
     "figures": true,
     "evidence": "outputs/f03/us3_2026-12-06/BAO_CAO_US3A.md, BAO_CAO_US3B.md (heuristics, no layout model; synthetic tests + 13 demo photos; exploratory)"
   },
+  "text_fix": {
+    "enabled": true,
+    "evidence": "T095: outputs/f03/us3_2026-12-06/BAO_CAO_SUA_CHU.md. Fixed phrases, marked lower case in capital words, quotes and dashes (src/scan_service/text_fix.py); on 2137 held-out hand-labelled lines (models/ocr/esp32_stage4 predictions) no line got worse. text_raw is kept; the fix goes to text_corrected. Exploratory"
+  },
   "exploratory": [
     "quality.thresholds",
     "orientation",
     "geometry",
     "lines",
-    "layout"
+    "layout",
+    "text_fix"
   ]
 }
