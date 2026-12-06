@@ -10,6 +10,8 @@ import unicodedata
 
 import numpy as np
 
+from .adapters.layout import body_height, column_of, heading_level, split_by_height
+
 SCHEMA_VERSION = '1.0.0'
 
 
@@ -60,6 +62,78 @@ def _artifact(ref, role):
     return {'artifact_id': ref['artifact_id'], 'sha256': ref['sha256'], 'mime': ref['mime'], 'role': role}
 
 
+def _ir_lines(group, prefix, warnings, low_confidence_threshold):
+    """IR lines for one element or cell; returns (lines, flagged)."""
+    out, flagged = [], False
+    for index, line in enumerate(group, start=1):
+        line_id = f'{prefix}-l{index}'
+        out.append({'line_id': line_id, 'bbox': line['bbox'], 'text_raw': line['text'], 'confidence': line['confidence']})
+        if (low_confidence_threshold is not None and line['confidence'] is not None
+                and line['confidence'] < low_confidence_threshold):
+            warnings.append(f'low_confidence:{line_id}')
+            flagged = True
+    return out, flagged
+
+
+def _paragraph(element_id, group, warnings, low_confidence_threshold):
+    ir_lines, flagged = _ir_lines(group, element_id, warnings, low_confidence_threshold)
+    return {'element_id': element_id, 'kind': 'paragraph', 'bbox': _union([l['bbox'] for l in group]),
+            'text_raw': ' '.join(l['text'] for l in group), 'text_corrected': None,
+            'confidence': _weighted_confidence(group), 'lines': ir_lines,
+            'review_status': 'needs_review' if flagged else 'unreviewed'}
+
+
+def _table(element_id, table, members, width, height, warnings, low_confidence_threshold):
+    """Ruled table (US3-a, T083): one IR cell per merged cell, cell lines in reading order inside the cell.
+    A cell box grows to hold its lines (text may touch or cross a ruling); the table box holds every cell."""
+    by_cell = {}
+    for line in members:
+        by_cell.setdefault(line['cell'][1], []).append(line)
+    cells, flagged, straddle = [], False, any(line['cell'][2] for line in members)
+    for index, cell in enumerate(table['cells']):
+        group = sorted(by_cell.get(index, []), key=lambda l: (l['bbox'][1], l['bbox'][0]))
+        box = _clip_box(_union([cell['bbox']] + [l['bbox'] for l in group]), width, height)
+        cell_id = f'{element_id}-c{index + 1}'
+        ir_lines, low = _ir_lines(group, cell_id, warnings, low_confidence_threshold)
+        flagged |= low
+        entry = {'cell_id': cell_id, 'row': cell['row'], 'col': cell['col'], 'rowspan': cell['rowspan'],
+                 'colspan': cell['colspan'], 'bbox': box, 'text_raw': ' '.join(l['text'] for l in group),
+                 'text_corrected': None, 'header': cell['row'] == 0 and table['rows'] >= 2}
+        if ir_lines:
+            entry['lines'] = ir_lines
+        cells.append(entry)
+    rows = {}
+    for cell in cells:
+        rows.setdefault(cell['row'], []).append(cell['text_raw'])
+    status = 'needs_review' if straddle or table['status'] != 'valid' else 'valid'
+    return {'element_id': element_id, 'kind': 'table', 'bbox': _union([c['bbox'] for c in cells]),
+            'text_raw': '\n'.join('\t'.join(rows[r]) for r in sorted(rows)), 'text_corrected': None,
+            'confidence': _weighted_confidence(members),
+            'table': {'rows': table['rows'], 'cols': table['cols'], 'cells': cells, 'status': status},
+            'review_status': 'needs_review' if flagged or status != 'valid' else 'unreviewed'}
+
+
+def _centre(box):
+    return (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+
+
+def _inside(point, box):
+    return box[0] <= point[0] <= box[2] and box[1] <= point[1] <= box[3]
+
+
+def _figure(element_id, figure, members, width, height, warnings, low_confidence_threshold):
+    """Figure (US3-AS3): the picture is an artifact; text read inside it is kept as its lines, not printed."""
+    ir_lines, _flagged = _ir_lines(members, element_id, warnings, low_confidence_threshold)
+    element = {'element_id': element_id, 'kind': 'figure',
+               'bbox': _clip_box(_union([figure['bbox']] + [l['bbox'] for l in members]), width, height),
+               'text_raw': ' '.join(l['text'] for l in members), 'text_corrected': None,
+               'confidence': _weighted_confidence(members) if members else None,
+               'image_ref': _artifact(figure['image'], 'figure'), 'review_status': 'unreviewed'}
+    if ir_lines:
+        element['lines'] = ir_lines
+    return element
+
+
 def build_page(result: dict, low_confidence_threshold=None) -> dict:
     width, height = int(result['width']), int(result['height'])
     prefix = f"p{result['page_index']}"
@@ -69,24 +143,76 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
     elements = []
     if result['status'] != 'failed':
         lines = [{'bbox': _clip_box(l['bbox'], width, height), 'text': nfc(l['text']).strip(),
-                  'confidence': None if l.get('confidence') is None else float(min(1.0, max(0.0, l['confidence'])))}
+                  'confidence': None if l.get('confidence') is None else float(min(1.0, max(0.0, l['confidence']))),
+                  'cell': l.get('cell'), 'height': l.get('height')}
                  for l in result.get('lines', [])]
         lines = [l for l in lines if l['text']]
-        for number, group in enumerate(group_lines(lines), start=1):
+        tables = result.get('tables') or []
+        figures = result.get('figures') or []
+        band = result.get('columns')
+        headings = bool((result.get('layout') or {}).get('headings'))
+        # lines inside a figure (text in a photo, a stamp over it) stay with the figure, not in the text flow
+        for line in lines:
+            line['figure'] = None if line['cell'] is not None else next(
+                (k for k, f in enumerate(figures) if _inside(_centre(line['bbox']), f['bbox'])), None)
+            line['col'] = column_of(band, line['bbox'])
+        # reading order in a two-column band: everything above it, the left column, the right column, the rest
+        def segment(item):
+            index, line = item
+            cy = _centre(line['bbox'])[1]
+            if band is None or line['col'] is None:
+                return (0 if band is None or cy < band['y0'] else 2, 0, index)
+            return (1, line['col'], index)
+        lines = [line for _i, line in sorted(enumerate(lines), key=segment)]
+        body = body_height([l for l in lines if l['cell'] is None and l['figure'] is None]) if headings else None
+        # reading sequence: paragraphs from runs of free lines; a table sits where its first line is read
+        sequence, run, placed = [], [], set()
+
+        def flush():
+            for group in group_lines(run):
+                for part in (split_by_height(group) if headings else [group]):
+                    sequence.append(('paragraph', part))
+            run.clear()
+        for line in lines:
+            if line['figure'] is not None:
+                continue
+            if line['cell'] is None:
+                if run and run[-1]['col'] != line['col']:
+                    flush()
+                run.append(line)
+                continue
+            flush()
+            if line['cell'][0] not in placed:
+                placed.add(line['cell'][0])
+                sequence.append(('table', line['cell'][0]))
+        flush()
+        floating = [('table', t) for t in range(len(tables)) if t not in placed] + \
+                   [('figure', k) for k in range(len(figures))]
+        for kind, index in sorted(floating, key=lambda f: (tables if f[0] == 'table' else figures)[f[1]]['bbox'][1]):
+            top = (tables if kind == 'table' else figures)[index]['bbox'][1]   # before the first block below it
+            at = next((k for k, (k_kind, value) in enumerate(sequence)
+                       if k_kind == 'paragraph' and value[0]['bbox'][1] > top), len(sequence))
+            sequence.insert(at, (kind, index))
+        free = [l for l in lines if l['cell'] is None and l['figure'] is None]
+        for number, (kind, value) in enumerate(sequence, start=1):
             element_id = f'{prefix}-e{number}'
-            ir_lines, flagged = [], False
-            for index, line in enumerate(group, start=1):
-                line_id = f'{element_id}-l{index}'
-                ir_lines.append({'line_id': line_id, 'bbox': line['bbox'], 'text_raw': line['text'],
-                                 'confidence': line['confidence']})
-                if (low_confidence_threshold is not None and line['confidence'] is not None
-                        and line['confidence'] < low_confidence_threshold):
-                    warnings.append(f'low_confidence:{line_id}')
-                    flagged = True
-            elements.append({'element_id': element_id, 'kind': 'paragraph', 'bbox': _union([l['bbox'] for l in group]),
-                             'text_raw': ' '.join(l['text'] for l in group), 'text_corrected': None,
-                             'confidence': _weighted_confidence(group), 'lines': ir_lines,
-                             'review_status': 'needs_review' if flagged else 'unreviewed'})
+            if kind == 'paragraph':
+                element = _paragraph(element_id, value, warnings, low_confidence_threshold)
+                level = heading_level(value, body, width, free) if headings else None
+                if level:
+                    element['kind'] = 'heading'
+                    element['style'] = {'heading_level': level, 'estimated': True}
+                if value[0]['col'] is not None:
+                    element['attributes'] = {'col_id': f"c{value[0]['col'] + 1}"}
+                elements.append(element)
+            elif kind == 'table':
+                members = [l for l in lines if l['cell'] is not None and l['cell'][0] == value]
+                elements.append(_table(element_id, tables[value], members, width, height, warnings,
+                                       low_confidence_threshold))
+            else:
+                members = [l for l in lines if l['figure'] == value]
+                elements.append(_figure(element_id, figures[value], members, width, height, warnings,
+                                        low_confidence_threshold))
         if not elements:
             warnings.append('blank_page')
     elif not any(w.strip() for w in warnings):
@@ -100,7 +226,9 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
                           'canonical_to_source': [float(v) for v in (inverse / inverse[2, 2]).reshape(-1)],
                           'exif_orientation': 1},
             'orientation': 'portrait' if height >= width else 'landscape',
-            'elements': elements, 'reading_order': [e['element_id'] for e in elements], 'warnings': warnings}
+            'elements': elements, 'reading_order': [e['element_id'] for e in elements], 'warnings': warnings,
+            **({'columns': [_clip_box(c, width, height) for c in result['columns']['columns']]}
+               if result.get('columns') and result['status'] != 'failed' else {})}
 
 
 def build_ir(document: dict, job_id, revision_id, pages: list, model_refs: list, profile_sha, created_at,

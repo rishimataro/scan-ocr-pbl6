@@ -31,7 +31,8 @@ def low_confidence_lines(ir: dict) -> list:
     for page in ir['pages']:
         flagged = {w.split(':', 1)[1] for w in page['warnings'] if w.startswith('low_confidence:')}
         for element in page['elements']:
-            for line in element.get('lines', []):
+            cells = (element.get('table') or {}).get('cells', [])
+            for line in element.get('lines', []) + [l for cell in cells for l in cell.get('lines', [])]:
                 if line['line_id'] in flagged:
                     out.append({'page_index': page['page_index'], 'line_id': line['line_id'], 'text': line['text_raw'],
                                 'confidence': line['confidence']})
@@ -171,7 +172,7 @@ class Processor:
             warnings.append('enhance_uncalibrated')
         if not self.quality_config():
             warnings.append('quality_not_evaluated')
-        warnings.append('layout_heuristic_paragraphs_only')
+        warnings.append(self.layout_warning())
         refs = sorted({info['ref'] for info in self.locked.values()})
         revision_id = new_id()
         ir = build_ir(doc, job['id'], revision_id, results, refs, self.profile_sha, iso(now_utc()),
@@ -212,6 +213,62 @@ class Processor:
 
     def lines_config(self):
         return self.profile.get('lines') or {'detector': 'projection'}
+
+    def layout_config(self):
+        return self.profile.get('layout') or {'tables': 'none'}
+
+    def layout_warning(self):
+        """IR-level note on how layout was found (no layout model yet, T059-T062)."""
+        config = self.layout_config()
+        if config.get('headings') or config.get('columns') or config.get('figures'):
+            return 'layout_heuristic'
+        return 'layout_heuristic_tables' if config.get('tables') == 'ruled' else 'layout_heuristic_paragraphs_only'
+
+    def find_page_layout(self, image, lines, polys, tables):
+        """Headings, a two-column band and figures (US3-b, heuristic). Sets `height` on every line (from its
+        detector polygon when there is one). -> {figures: [{bbox, crop}], columns: band | None, layout: {...},
+        record}."""
+        from .adapters import layout
+        config = self.layout_config()
+        started = time.perf_counter()
+        for line, poly in zip(lines, polys):
+            line['height'] = layout.text_height(poly, line['bbox'])
+        free = [l for l in lines if 'cell' not in l]
+        figures = []
+        if config.get('figures'):
+            for box in layout.find_figures(image, [l['bbox'] for l in lines], [t['bbox'] for t in tables]):
+                x0, y0, x1, y1 = (int(round(v)) for v in box)
+                figures.append({'bbox': box, 'crop': image[y0:y1, x0:x1].copy()})
+            inside = lambda l: any(f['bbox'][0] <= (l['bbox'][0] + l['bbox'][2]) / 2 <= f['bbox'][2]
+                                   and f['bbox'][1] <= (l['bbox'][1] + l['bbox'][3]) / 2 <= f['bbox'][3]
+                                   for f in figures)
+            free = [l for l in free if not inside(l)]
+        columns = layout.find_columns(free, image.shape[1]) if config.get('columns') else None
+        flags = {'headings': True} if config.get('headings') else {}
+        record = {'headings': bool(config.get('headings')), 'columns': columns is not None, 'figures': len(figures),
+                  'ms': round((time.perf_counter() - started) * 1000, 1)}
+        return {'figures': figures, 'columns': columns, 'layout': flags, 'record': record}
+
+    def find_page_tables(self, image, lines):
+        """Ruled tables on `image` (same coordinates as the line boxes). Lines inside an accepted table get
+        `cell` = [table index, cell index, straddle]. -> (tables for the page result, record)."""
+        if self.layout_config().get('tables') != 'ruled':
+            return [], {'tables': 0, 'mode': 'none'}
+        from .adapters import tables as table_adapter
+        started = time.perf_counter()
+        boxes = [line['bbox'] for line in lines]
+        found = [table_adapter.split_by_lines(t, boxes) for t in table_adapter.find_tables(image)]
+        placed = table_adapter.assign_lines(found, boxes)
+        kept, rejected = [], []
+        for index, table in enumerate(found):
+            ok, reason = table_adapter.accept(table, index, placed)
+            (kept if ok else rejected).append(table if ok else reason)
+        for line, hit in zip(lines, table_adapter.assign_lines(kept, boxes)):
+            if hit is not None:
+                line['cell'] = [hit[0], hit[1], bool(hit[2])]
+        record = {'mode': 'ruled', 'tables': len(kept), 'rejected': rejected,
+                  'grids': [[t['rows'], t['cols']] for t in kept], 'ms': round((time.perf_counter() - started) * 1000, 1)}
+        return [table_adapter.public(t) for t in kept], record
 
     def prepare_geometry(self, source, prepare):
         """Perspective (+ UVDoc when the profile says so) and rotation, before the canonical resize."""
@@ -371,10 +428,33 @@ class Processor:
         else:
             read = recognizer.read_boxes(selected, [it['bbox'] for it in items])
         h, w = selected.shape[:2]
+        kept = [(item, text, confidence) for item, (text, confidence) in zip(items, read)
+                if any(ch.isalnum() for ch in text)]
         lines = [{'bbox': _clip_box(item['bbox'], w, h), 'text': text, 'confidence': confidence}
-                 for item, (text, confidence) in zip(items, read) if any(ch.isalnum() for ch in text)]
+                 for item, text, confidence in kept]
+        polys = [item['poly'] for item, _text, _confidence in kept]
+        # ruled tables (US3-a): found on the page before enhancement, which can wash out faint grey rulings
+        import cv2
+        if rectified.shape[:2] != enhanced.shape[:2]:
+            table_image = selected
+        elif selected is enhanced:
+            table_image = rectified
+        else:
+            table_image = cv2.warpPerspective(rectified, deskew_matrix, (w, h), borderValue=(255, 255, 255))
+        tables, layout_record = self.find_page_tables(table_image, lines)
+        page_warnings += [f'layout_table_rejected:{reason}' for reason in layout_record.get('rejected', [])]
+        found = self.find_page_layout(table_image, lines, polys, tables)
+        figures = []
+        for figure in found['figures']:
+            art = self._save(doc_id, 'figure', figure['crop'])
+            figures.append({'bbox': figure['bbox'], 'image': {'artifact_id': art['id'], 'sha256': art['sha256'],
+                                                                'mime': art['mime']}})
+        layout_record.update(found['record'])
+        prepare['layout'] = layout_record
+        self.store.set_prepare(page['id'], prepare)
         self._stage(job_id, page['id'], 'recognize', started,
-                    {'count': len(lines), 'model_sha': recognizer.checkpoint_sha256 if recognizer else None})
+                    {'count': len(lines), 'model_sha': recognizer.checkpoint_sha256 if recognizer else None,
+                     'tables': layout_record['tables']})
         progress(98)
 
         def ref(art):
@@ -382,7 +462,8 @@ class Processor:
         return {'page_id': page['id'], 'page_index': page['page_index'], 'status': 'ready', 'width': w, 'height': h,
                 'source_width': original['width_px'], 'source_height': original['height_px'],
                 'original': ref(original), 'selected': ref(sel_art), 'matrix': (matrix / matrix[2, 2]).tolist(),
-                'lines': lines, 'warnings': page_warnings}
+                'lines': lines, 'tables': tables, 'figures': figures, 'columns': found['columns'],
+                'layout': found['layout'], 'warnings': page_warnings}
 
     # ------------------------------------------------------------------ export
     def export(self, job, ctx):
@@ -390,7 +471,8 @@ class Processor:
         spec = job['spec']
         revision = self.store.get_revision(spec['revision_id'])
         started = time.perf_counter()
-        data = write_docx(revision['ir'], self.profile.get('low_confidence_threshold'))
+        data = write_docx(revision['ir'], self.profile.get('low_confidence_threshold'),
+                          images=self.store.read_artifact)
         art = self.store.put_artifact(job['document_id'], 'export', data, DOCX_MIME, None, None)
         failed = [p['page_index'] + 1 for p in revision['ir']['pages'] if p['status'] == 'failed']
         warnings = [f'Trang lỗi không có nội dung: {", ".join(map(str, failed))}'] if failed else []

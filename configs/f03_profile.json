@@ -56,10 +56,18 @@
     "timeout_s": 300,
     "evidence": "outputs/f03/demo_2026-12-04/matrix.json (same 3 pages: pooled CER 38.2% -> 27.4% auto crop, 26.3% -> 20.9% hand corners + UVDoc; CPU median 26 s/page; exploratory)"
   },
+  "layout": {
+    "tables": "ruled",
+    "headings": true,
+    "columns": true,
+    "figures": true,
+    "evidence": "outputs/f03/us3_2026-12-06/BAO_CAO_US3A.md, BAO_CAO_US3B.md (heuristics, no layout model; synthetic tests + 13 demo photos; exploratory)"
+  },
   "exploratory": [
     "quality.thresholds",
     "orientation",
     "geometry",
-    "lines"
+    "lines",
+    "layout"
   ]
 }

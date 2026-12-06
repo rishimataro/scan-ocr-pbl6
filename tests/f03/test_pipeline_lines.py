@@ -137,5 +137,57 @@ class PortableConfigTests(unittest.TestCase):
         self.assertEqual(resolve_python('other/bin/python', root), root / 'other/bin/python')   # missing: as given
 
 
+
+class LayoutStageTests(unittest.TestCase):
+    """T082/T083: ruled tables are found on the selected image and lines are placed in their cells."""
+
+    def test_ruled_tables_attach_cells_to_lines(self):
+        from .test_tables import draw_table
+        img, boxes = draw_table(degrees=1.0)
+        proc = processor(layout={'tables': 'ruled'})
+        lines = [{'bbox': boxes[(r, c)], 'text': f'r{r}c{c}', 'confidence': 0.9} for r, c in sorted(boxes)]
+        lines.append({'bbox': [150, 225, 700, 260], 'text': 'Ket qua', 'confidence': 0.9})
+        tables, record = proc.find_page_tables(img, lines)
+        self.assertEqual(len(tables), 1)
+        self.assertEqual(record['tables'], 1)
+        self.assertEqual([l.get('cell', [None])[0] for l in lines], [0] * 12 + [None])
+        self.assertEqual(proc.layout_warning(), 'layout_heuristic_tables')
+
+    def test_tables_off_keeps_paragraphs_only(self):
+        from .test_tables import draw_table
+        img, boxes = draw_table()
+        proc = processor(layout={'tables': 'none'})
+        lines = [{'bbox': boxes[(0, 0)], 'text': 'x', 'confidence': 0.9}]
+        tables, record = proc.find_page_tables(img, lines)
+        self.assertEqual(tables, [])
+        self.assertNotIn('cell', lines[0])
+        self.assertEqual(proc.layout_warning(), 'layout_heuristic_paragraphs_only')
+
+
+class PageLayoutStageTests(unittest.TestCase):
+    """T085: the Processor turns on headings/columns/figures from the profile and cuts figure crops."""
+
+    def test_figures_and_heights_from_the_page(self):
+        from .test_layout import page_with_photo
+        img, boxes = page_with_photo()
+        proc = processor(layout={'tables': 'none', 'headings': True, 'columns': True, 'figures': True})
+        lines = [{'bbox': box, 'text': 'Dong chu van ban thuong', 'confidence': 0.9} for box in boxes]
+        polys = [None] * len(lines)
+        found = proc.find_page_layout(img, lines, polys, [])
+        self.assertEqual(len(found['figures']), 1)
+        crop = found['figures'][0]['crop']
+        self.assertGreater(crop.shape[0], 300)
+        self.assertTrue(all('height' in l for l in lines))
+        self.assertIsNone(found['columns'])
+        self.assertEqual(found['layout'], {'headings': True})
+
+    def test_all_off(self):
+        from .test_layout import page_with_photo
+        img, boxes = page_with_photo()
+        proc = processor(layout={'tables': 'none'})
+        found = proc.find_page_layout(img, [{'bbox': boxes[0], 'text': 'x', 'confidence': 0.9}], [None], [])
+        self.assertEqual((found['figures'], found['columns'], found['layout']), ([], None, {}))
+
+
 if __name__ == '__main__':
     unittest.main()
