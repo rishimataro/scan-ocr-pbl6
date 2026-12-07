@@ -13,7 +13,7 @@ import numpy as np
 from .adapters.layout import body_height, column_of, heading_level, split_by_height
 from .adapters.reading_order import paragraphs, reading_rows
 from .adapters.structure import HEADING_LABELS, form_rows, region_of
-from . import paragraph_style
+from . import code_block, paragraph_style
 from .text_fix import correct_line
 
 SCHEMA_VERSION = '1.0.0'
@@ -281,6 +281,7 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
                 elements.append(_figure(element_id, figures[value], members, width, height, warnings,
                                         low_confidence_threshold))
         paragraph_style.apply(elements, regions, region_of_element, height)
+        elements = code_block.merge(elements, regions, region_of_element, height)
         if result.get('text_fix'):
             for element in elements:
                 _fix_text(element)

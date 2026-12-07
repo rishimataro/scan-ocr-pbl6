@@ -26,12 +26,15 @@ BODY_PT = 12
 TEXT_WIDTH_PT = A4[0] - 2 * 72                # A4 width minus the 1-inch margins set below
 
 
-def _font(run_or_style, size=BODY_PT):
-    run_or_style.font.name = FONT
+CODE_FONT = 'Courier New'           # code blocks (T104)
+
+
+def _font(run_or_style, size=BODY_PT, family=FONT):
+    run_or_style.font.name = family
     run_or_style.font.size = Pt(size)
     fonts = run_or_style._element.get_or_add_rPr().get_or_add_rFonts()
     for attr in ('w:ascii', 'w:hAnsi', 'w:eastAsia', 'w:cs'):
-        fonts.set(qn(attr), FONT)
+        fonts.set(qn(attr), family)
 
 
 def _shown(item):
@@ -50,12 +53,35 @@ def _shown(item):
              'line_ids': [l['line_id'] for l in lines]}]
 
 
-def _runs(paragraph, lines, flagged, low_confidence_threshold):
-    """One run per line, joined by spaces (Word reflows); low-confidence lines are highlighted (FR-009)."""
+def _code_indents(lines):
+    """Leading spaces per line of a code block (T104): how far right of the block's leftmost line it starts, in
+    monospace letter widths measured on the photo (median line width over its length)."""
+    boxed = [l for l in lines if l.get('bbox') and l['text_raw'].strip()]
+    if len(boxed) != len(lines) or not boxed:
+        return [0] * len(lines)
+    import statistics
+    letter = statistics.median((l['bbox'][2] - l['bbox'][0]) / len(l['text_raw'].strip()) for l in boxed)
+    left = min(l['bbox'][0] for l in boxed)
+    return [max(0, round((l['bbox'][0] - left) / letter)) if letter > 0 else 0 for l in boxed]
+
+
+def _runs(paragraph, lines, flagged, low_confidence_threshold, keep_lines=False):
+    """One run per line, joined by spaces (Word reflows); low-confidence lines are highlighted (FR-009). A code
+    block (keep_lines) keeps its lines: a line break between them, monospace, each line indented as on the photo."""
+    indents = _code_indents(lines) if keep_lines else [0] * len(lines)
     for index, line in enumerate(lines):
-        text = unicodedata.normalize('NFC', line['text_raw']) + (' ' if index < len(lines) - 1 else '')
+        text = unicodedata.normalize('NFC', line['text_raw'])
+        if keep_lines:
+            text = ' ' * indents[index] + text.strip()
+        elif index < len(lines) - 1:
+            text += ' '
         run = paragraph.add_run(text)
-        _font(run)
+        if keep_lines:
+            _font(run, family=CODE_FONT)
+            if index < len(lines) - 1:
+                run.add_break()
+        else:
+            _font(run)
         low = line['line_id'] in flagged or bool(flagged.intersection(line.get('line_ids', ()))) or (
             low_confidence_threshold is not None and line['confidence'] is not None
             and line['confidence'] < low_confidence_threshold)
@@ -255,7 +281,8 @@ def write_docx(ir: dict, low_confidence_threshold=None, images=None) -> bytes:
                 _heading(document, element, flagged, low_confidence_threshold)
             else:
                 paragraph = document.add_paragraph()
-                _runs(paragraph, _shown(element), flagged, low_confidence_threshold)
+                _runs(paragraph, _shown(element), flagged, low_confidence_threshold,
+                      keep_lines=bool((element.get('style') or {}).get('keep_lines')))
                 _layout(paragraph, element)
         if column is not None:
             _columns(document.add_section(WD_SECTION.CONTINUOUS), 1)

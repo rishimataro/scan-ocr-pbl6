@@ -265,6 +265,7 @@
         "right_indent_pt": {
           "type": "number"
         },
+        "keep_lines": {"type": "boolean"},
         "estimated": {
           "type": "boolean"
         }
