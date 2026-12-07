@@ -55,6 +55,23 @@ class GridTests(unittest.TestCase):
         self.assertEqual(len(table['cells']), 12)
         self.assertTrue(all(v is not None for row in table['owner'] for v in row))
 
+    def test_narrow_first_column_is_kept_when_its_edges_chain(self):
+        """IMG_3032 (app run 07/12): the TT column is about 33 px wide and its cell edges wander by +-10 px on the
+        flattened page, so its left and right edges chain into one ruling and all 26 TT cells were dropped. A
+        group holding both the left and the right edge of one cell is two rulings."""
+        rng = np.random.default_rng(3032)
+        xs, ys = [40, 75, 160, 640, 700, 760, 820, 880], [100 + 44 * r for r in range(31)]
+        cells = []
+        for r in range(30):
+            for c in range(7):
+                x0, x1 = xs[c] + rng.uniform(-10, 10), xs[c + 1] + rng.uniform(-10, 10)
+                if c == 0:
+                    x1 = xs[1] + rng.uniform(-4, 10)                   # TT: 20..45 px wide, edges spread
+                cells.append([x0, ys[r] + rng.uniform(-2, 2), x1, ys[r + 1] + rng.uniform(-2, 2), 0.9])
+        table = structure.grid_from_cells(cells)
+        self.assertEqual((table['rows'], table['cols']), (30, 7))
+        self.assertEqual(table['stats']['placed'], len(cells))
+
     def test_merged_header_keeps_its_span(self):
         table = structure.grid_from_cells(grid_cells(XS, YS, merges=[(0, 2, 1, 2), (0, 0, 2, 1)]))
         self.assertEqual((table['rows'], table['cols']), (3, 4))

@@ -72,24 +72,44 @@ def _offset(shape, t):
 def _edge_points(boxes, row_shape, col_shape):
     """Points on the rulings under every box. A detector box is axis-aligned around a turned or curled cell, so
     its top is the highest point of the top ruling: the ruling there is top + shape(x) - min shape over the box
-    (and the same for the other sides)."""
-    hy, hx, vx, vy = [], [], [], []
-    for x0, y0, x1, y1 in boxes:
+    (and the same for the other sides). Also -> for each point, its box and side (0 top/left, 1 bottom/right)."""
+    hy, hx, vx, vy, h_who, v_who = [], [], [], [], [], []
+    for index, (x0, y0, x1, y1) in enumerate(boxes):
         xs = np.linspace(x0, x1, max(EDGE_SAMPLES, int((x1 - x0) // 40) + 2))
         ys = np.linspace(y0, y1, max(EDGE_SAMPLES, int((y1 - y0) // 40) + 2))
         sx, sy = _offset(row_shape, xs), _offset(col_shape, ys)
         hx += [*xs, *xs]
         hy += [*(y0 + sx - sx.min()), *(y1 - (sx.max() - sx))]
+        h_who += [(index, 0)] * len(xs) + [(index, 1)] * len(xs)
         vy += [*ys, *ys]
         vx += [*(x0 + sy - sy.min()), *(x1 - (sy.max() - sy))]
-    return np.array(hy), np.array(hx), np.array(vx), np.array(vy)
+        v_who += [(index, 0)] * len(ys) + [(index, 1)] * len(ys)
+    return np.array(hy), np.array(hx), np.array(vx), np.array(vy), np.array(h_who), np.array(v_who)
 
 
-def _rulings(pos, along, tol, shape):
+def _split_both_sides(moved, group, who):
+    """A ruling cannot hold both the near and the far edge of one cell (T100, IMG_3032: a 33 px column whose edges
+    wander chained into one ruling). Such a group is cut at its widest gap, again until no cell straddles."""
+    if len(group) < 2 or who is None:
+        return [group]
+    sides = {}
+    for box, side in who[group]:
+        sides.setdefault(int(box), set()).add(int(side))
+    if not any(len(v) == 2 for v in sides.values()):
+        return [group]
+    order = group[np.argsort(moved[group])]
+    k = int(np.argmax(np.diff(moved[order]))) + 1
+    return _split_both_sides(moved, order[:k], who) + _split_both_sides(moved, order[k:], who)
+
+
+def _rulings(pos, along, tol, shape, who=None):
     """Group edge points (position across the ruling, coordinate along it) into fitted rulings, once the shape
-    every ruling shares is taken out."""
+    every ruling shares is taken out. `who`: (box, side) of each point, to split a group holding both edges of
+    one cell."""
     rules = []
-    for g in _cluster(pos - _offset(shape, along), tol):
+    moved = pos - _offset(shape, along)
+    groups = [part for g in _cluster(moved, tol) for part in _split_both_sides(moved, g, who)]
+    for g in groups:
         t, p = along[g].astype(float), pos[g].astype(float)
         rules.append(table_adapter._rule(t, p, True, float(t.min()), float(t.max())))
     return rules
@@ -124,9 +144,10 @@ def grid_from_cells(cells):
                        np.concatenate([cx_all[narrow_w]] * 2), tol_y)
     col_shape = _shape(np.concatenate([boxes[narrow_h, 0], boxes[narrow_h, 2]]),
                        np.concatenate([cy_all[narrow_h]] * 2), tol_x)
-    hy, hx, vx, vy = _edge_points(boxes, row_shape, col_shape)
+    hy, hx, vx, vy, _h_who, v_who = _edge_points(boxes, row_shape, col_shape)
+    # only columns are split (T100): splitting rows gave worse grids where a bad flattening fans the rows (3033)
     hs = _rulings(hy, hx, tol_y, row_shape)
-    vs = _rulings(vx, vy, tol_x, col_shape)
+    vs = _rulings(vx, vy, tol_x, col_shape, v_who)
     mid_x, mid_y = float(np.mean(hx)), float(np.mean(vy))
     hs.sort(key=lambda r: table_adapter._at(r, mid_x))
     vs.sort(key=lambda r: table_adapter._at(r, mid_y))
