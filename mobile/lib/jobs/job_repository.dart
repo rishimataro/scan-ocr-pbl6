@@ -63,6 +63,8 @@ class JobRepository {
   final _prepared = <int>{};
   bool _qualityChecked = false;
   String? _jobKey;
+  String? _revisionId;
+  bool _partial = false;
 
   /// Upload every page not yet uploaded (same keys on resend), then process and export.
   Stream<JobViewState> run(List<PageImage> pages, {String title = 'Bản quét'}) async* {
@@ -181,6 +183,8 @@ class JobRepository {
           message: job.warnings.isNotEmpty ? job.warnings.join('\n') : 'Xử lý thất bại. Hãy thử lại.');
       return;
     }
+    _revisionId = job.revisionId;
+    _partial = job.status == 'PARTIAL';
     yield const JobViewState(JobStage.exporting);
     var export = await api.createDocxExport(_documentId!, job.revisionId!,
         idempotencyKey: newIdempotencyKey(), allowPartial: job.status == 'PARTIAL');
@@ -194,5 +198,21 @@ class JobRepository {
     final path = await save('scan-${info.id.substring(0, 8)}.docx', bytes);
     yield JobViewState(JobStage.done, progress: 100, filePath: path, lowConfidence: info.lowConfidence,
         warnings: [...job.warnings, ...info.warnings]);
+  }
+
+  /// T098 scan feature: the image PDF of the processed document, saved next to the Word file. -> saved path.
+  Future<String> scanPdf() async {
+    if (_documentId == null || _revisionId == null) throw StateError('Chưa xử lý xong tài liệu.');
+    var export = await api.createScanPdfExport(_documentId!, _revisionId!,
+        idempotencyKey: newIdempotencyKey(), allowPartial: _partial);
+    while (!export.finished) {
+      await Future<void>.delayed(pollInterval);
+      export = await api.getJob(export.id);
+    }
+    if (export.status != 'SUCCEEDED' || export.outputId == null) {
+      throw StateError('Không tạo được bản scan. Hãy thử lại.');
+    }
+    final bytes = await api.download(export.outputId!);
+    return save('scan-${export.outputId!.substring(0, 8)}.pdf', bytes);
   }
 }

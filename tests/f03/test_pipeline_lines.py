@@ -237,25 +237,34 @@ class StructureStageTests(unittest.TestCase):
         proc._recognizer = EchoRecognizer()
         try:
             img, lines, polys = self.page()
-            enhanced = np.full_like(img, 200)
-            tables, _found, record, _lines = proc.find_page_structure(img, enhanced, lines, polys, alt_image=enhanced)
+            calls = []
+
+            def enhanced():                      # T098: made only when needed (reading runs on the raw page)
+                calls.append(1)
+                return np.full_like(img, 200)
+            tables, _found, record, _lines = proc.find_page_structure(img, img, lines, polys, alt_image=enhanced)
         finally:
             proc.close()
         self.assertEqual((tables[0]['rows'], tables[0]['cols']), (3, 4))
         self.assertEqual(record['tables_second_image'], 1)
+        self.assertEqual(len(calls), 1)
 
     def test_a_grid_that_places_every_cell_is_not_looked_for_again(self):
         proc = processor(layout=model_layout(extra_args=['--miss-column-when-bright']))
         proc._recognizer = EchoRecognizer()
         try:
             img, lines, polys = self.page()
-            first = np.full_like(img, 200)
-            tables, _found, record, _lines = proc.find_page_structure(first, first, lines, polys,
-                                                                      alt_image=np.full_like(img, 255))
+            first, calls = np.full_like(img, 200), []
+
+            def enhanced():
+                calls.append(1)
+                return np.full_like(img, 255)
+            tables, _found, record, _lines = proc.find_page_structure(first, first, lines, polys, alt_image=enhanced)
         finally:
             proc.close()
         self.assertEqual((tables[0]['rows'], tables[0]['cols']), (3, 4))
         self.assertEqual(record['tables_second_image'], 0)
+        self.assertEqual(calls, [], 'no enhancement when the first grid fits')
 
     def test_the_second_grid_is_kept_only_when_it_places_more(self):
         """Both pages miss the column: the first grid stays."""
@@ -263,7 +272,7 @@ class StructureStageTests(unittest.TestCase):
         proc._recognizer = EchoRecognizer()
         try:
             img, lines, polys = self.page()
-            tables, _found, record, _lines = proc.find_page_structure(img, img, lines, polys, alt_image=img.copy())
+            tables, _found, record, _lines = proc.find_page_structure(img, img, lines, polys, alt_image=img.copy)
         finally:
             proc.close()
         self.assertEqual(tables[0]['cols'], 3)

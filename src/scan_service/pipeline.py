@@ -20,6 +20,7 @@ from .store import Store, iso, new_id, now_utc
 LOG = logging.getLogger('scan_service.pipeline')
 sys.path.insert(0, str(ROOT / 'docs/requirements/contracts'))
 DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+PDF_MIME = 'application/pdf'
 WEIGHTS = (('geometry', 5), ('quality', 2), ('enhance', 43), ('lines', 8), ('recognize', 40), ('ir', 2))
 DECODE_MESSAGE = 'Không đọc được ảnh trang {n}: tệp hỏng hoặc không phải JPEG/PNG. Hãy chụp lại rồi thử lại.'
 PAGE_MESSAGE = 'Trang {n} xử lý lỗi. Ảnh gốc vẫn được giữ; hãy bấm "Thử lại".'
@@ -275,8 +276,9 @@ class Processor:
         """Layout regions + ruled tables from the structure worker (T093). A line that runs across a cell border is
         cut there and the pieces are read again by VietOCR. On a worker failure the heuristics run instead, with
         the warning layout_model_failed. -> (tables, found as find_page_layout, record, lines).
-        alt_image (T097): when a grid does not place every detected cell, cells are found again on this image (the
-        enhanced page) and, table by table, the better fitting grid is kept; regions stay from `image`."""
+        alt_image (T097/T098): a function giving another image (the scan-enhanced page). It is called only when a
+        grid does not place every detected cell; cells are then found again on it and, table by table, the better
+        fitting grid is kept; regions stay from `image`."""
         from .adapters import layout, structure
         from .adapters import tables as table_adapter
         from .adapters.text_detector import TextDetectorError
@@ -287,7 +289,7 @@ class Processor:
         try:
             regions, found_tables = self.structure_detector().structure(image, cells=cells_on)
             if cells_on and alt_image is not None and structure.imperfect(found_tables):
-                _regions, again = self.structure_detector().structure(alt_image, cells=True)
+                _regions, again = self.structure_detector().structure(alt_image(), cells=True)
                 found_tables, second = structure.pick_tables(found_tables, again)
         except TextDetectorError as error:
             LOG.warning('structure worker failed: %s', error)
@@ -537,7 +539,7 @@ class Processor:
             table_image = cv2.warpPerspective(rectified, deskew_matrix, (w, h), borderValue=(255, 255, 255))
         if self.layout_config().get('mode') == 'model':
             tables, found, layout_record, lines = self.find_page_structure(
-                table_image, selected, lines, polys, alt_image=selected if table_image is not selected else None)
+                table_image, selected, lines, polys, alt_image=self.second_table_image(selected, enhanced, table_image))
             page_warnings += layout_record.pop('warnings', [])
         else:
             tables, layout_record = self.find_page_tables(table_image, lines)
@@ -566,10 +568,36 @@ class Processor:
                 'layout': found['layout'], 'regions': found.get('regions', []), 'warnings': page_warnings,
                 'text_fix': bool((self.profile.get('text_fix') or {}).get('enabled'))}
 
+    def scan_enhancer(self):
+        """The scan feature's enhancement (profile scan.enhance, M4 by default) -> (image -> image, or None for raw;
+        mode). The model is locked and loaded on the first call, not here."""
+        from .adapters import enhance as enhance_adapter
+        scan = self.profile.get('scan') or {}
+        mode = scan.get('enhance', 'raw')
+        profile_id = enhance_adapter.profile_for(mode)
+        if profile_id is None:
+            return None, mode
+        tile = scan.get('tile') or None
+
+        def run(image):
+            self.lock(profile_id)
+            return enhance_adapter.enhance(image, mode, self.settings.device, self.locked, tile=tile)[0]
+        return run, mode
+
+    def second_table_image(self, selected, enhanced, table_image):
+        """T097/T098: a function giving the image for a second cell search, so the image is made only when needed.
+        Reading on the enhanced page -> that page; reading on the raw page -> its scan enhancement."""
+        if self.profile['enhance']['mode'] != 'raw':
+            return (lambda: selected) if table_image is not selected else None
+        run, _mode = self.scan_enhancer()
+        return None if run is None else (lambda: run(selected))
+
     # ------------------------------------------------------------------ export
     def export(self, job, ctx):
-        from .export.docx_writer import write_docx
         spec = job['spec']
+        if spec['format'] == 'pdf':
+            return self.export_image_pdf(job, spec)
+        from .export.docx_writer import write_docx
         revision = self.store.get_revision(spec['revision_id'])
         started = time.perf_counter()
         data = write_docx(revision['ir'], self.profile.get('low_confidence_threshold'),
@@ -583,5 +611,25 @@ class Processor:
                                           {'warnings': warnings, 'writer': 'docx_writer.reflow.v1',
                                            'low_confidence_lines': low,
                                            'ir_sha': revision['ir_sha'],
+                                           'ms': round((time.perf_counter() - started) * 1000, 1)})
+        return {'status': 'SUCCEEDED', 'output_id': export['id'], 'revision_id': revision['id'], 'warnings': warnings}
+
+    def export_image_pdf(self, job, spec):
+        """T098 scan feature: image PDF of the flattened pages after the scan enhancement (pdf_kind=image)."""
+        from .export.image_pdf import write_image_pdf
+        revision = self.store.get_revision(spec['revision_id'])
+        started = time.perf_counter()
+        run, mode = self.scan_enhancer()
+        data, info = write_image_pdf(revision['ir'], self.store.read_artifact, run)
+        art = self.store.put_artifact(job['document_id'], 'export', data, PDF_MIME, None, None)
+        failed = [p['page_index'] + 1 for p in revision['ir']['pages'] if p['status'] == 'failed']
+        warnings = [f'Trang lỗi in từ ảnh gốc: {", ".join(map(str, failed))}'] if failed else []
+        from .adapters import enhance as enhance_adapter
+        profile_id = enhance_adapter.profile_for(mode)
+        export = self.store.create_export(job['document_id'], revision['id'], job['id'], art['id'], spec['format'],
+                                          spec['mode'], spec.get('pdf_kind'),
+                                          {'warnings': warnings, 'writer': 'image_pdf.v1', 'scan_enhance': mode,
+                                           'model_sha': self.locked[profile_id]['sha256'] if profile_id else None,
+                                           **info, 'ir_sha': revision['ir_sha'],
                                            'ms': round((time.perf_counter() - started) * 1000, 1)})
         return {'status': 'SUCCEEDED', 'output_id': export['id'], 'revision_id': revision['id'], 'warnings': warnings}

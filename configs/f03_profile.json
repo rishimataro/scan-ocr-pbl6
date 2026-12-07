@@ -2,10 +2,15 @@
   "id": "auto-v1",
   "description": "F03 MVP processing profile. Values marked provisional must not be reported as tuned.",
   "enhance": {
-    "mode": "m4",
+    "mode": "raw",
     "calibrated": false,
-    "reason": "Provisional default until T052 selects raw/m4/m4d by delta-CER on validation pages.",
+    "reason": "T098: reading runs on the unenhanced page. Exploratory, 3 demo pages with transcripts (outputs/f03/us3_2026-12-06/BAO_CAO_BANG_N.md): M4 raised pooled CER 7.38% -> 8.21% and median time 71 s -> 89 s/page. Not a T052 validation.",
     "tile": 1024
+  },
+  "scan": {
+    "enhance": "m4",
+    "tile": 1024,
+    "reason": "T098: scan feature (image PDF export, pdf_kind=image) and the second cell search on a page whose table grid does not fit (3032 TT column, T097)."
   },
   "recognizer": {
     "profile": "deployedVietOCRInheritedStage3",

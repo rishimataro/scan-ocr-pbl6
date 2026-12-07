@@ -196,6 +196,33 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Thử lại'), findsOneWidget);
   });
 
+  testWidgets('T098: "Tải bản scan (PDF)" asks for the image PDF and saves it', (tester) async {
+    final seen = <String>[];
+    final bodies = <String>[];
+    final saved = <String, List<int>>{};
+    final inner = fakeServer(processStates: doneStates, seen: seen);
+    final client = MockClient((request) async {
+      if (request.method == 'POST' && request.url.path.endsWith('/exports')) bodies.add(request.body);
+      final copy = http.Request(request.method, request.url)
+        ..headers.addAll(request.headers)
+        ..bodyBytes = request.bodyBytes;
+      return http.Response.fromStream(await inner.send(copy));
+    });
+    final repository = JobRepository(
+        api: ScanApi(baseUrl: Uri.parse('https://scan.test/api/v1'), client: client, tokens: MemoryTokens()),
+        pollInterval: Duration.zero,
+        save: (name, bytes) async { saved[name] = bytes; return '/docs/$name'; });
+    await tester.pumpWidget(app(repository));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn tất'), findsOneWidget);
+    await tester.tap(find.text('Tải bản scan (PDF)'));
+    await tester.pumpAndSettle();
+    final pdf = jsonDecode(bodies.last) as Map<String, dynamic>;
+    expect([pdf['format'], pdf['pdf_kind']], ['pdf', 'image']);
+    expect(saved.keys.where((name) => name.endsWith('.pdf')), hasLength(1));
+    expect(find.textContaining('Đã lưu bản scan: /docs/'), findsOneWidget);
+  });
+
   test('problem+json becomes ApiProblem with code', () async {
     final api = ScanApi(baseUrl: Uri.parse('https://scan.test/api/v1'),
         client: MockClient((r) async => http.Response.bytes(utf8.encode(jsonEncode({'type': 'x', 'title': 'AUTH_REQUIRED',

@@ -21,6 +21,21 @@ class JobScreen extends StatefulWidget {
 class _JobScreenState extends State<JobScreen> {
   JobViewState _state = const JobViewState(JobStage.uploading);
   StreamSubscription<JobViewState>? _subscription;
+  bool _scanning = false;
+  String? _scanPath;
+  String? _scanError;
+
+  Future<void> _scanPdf() async {
+    setState(() { _scanning = true; _scanError = null; });
+    try {
+      final path = await widget.repository.scanPdf();
+      if (mounted) setState(() => _scanPath = path);
+    } catch (error) {
+      if (mounted) setState(() => _scanError = error is StateError ? error.message : 'Không tạo được bản scan.');
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
 
   @override
   void initState() {
@@ -88,6 +103,13 @@ class _JobScreenState extends State<JobScreen> {
           if (_state.stage == JobStage.done) ...[
             Text('Đã lưu file Word: ${_state.filePath}'),
             for (final warning in _state.warnings) Text(warning),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+                onPressed: _scanning ? null : _scanPdf,
+                icon: const Icon(Icons.picture_as_pdf),
+                label: Text(_scanning ? 'Đang tạo bản scan…' : 'Tải bản scan (PDF)')),
+            if (_scanPath != null) Text('Đã lưu bản scan: $_scanPath'),
+            if (_scanError != null) Text(_scanError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 16),
             LowConfidenceView(lines: _state.lowConfidence),
           ],

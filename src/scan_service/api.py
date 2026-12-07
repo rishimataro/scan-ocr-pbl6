@@ -151,6 +151,23 @@ def sniff_image(data: bytes, settings: Settings):
     return mime, width, height
 
 
+def export_problem(fmt: str, mode: str, pdf_kind: str | None) -> str | None:
+    """None when the export can be made: editable DOCX, or the scan feature's image PDF (T098). -> message."""
+    if fmt == 'docx':
+        if pdf_kind is not None:
+            return 'pdf_kind chỉ dùng cho format pdf.'
+        if mode != 'editable':
+            return 'Chỉ hỗ trợ mode editable (quyết định FR-015 A).'
+        return None
+    if fmt == 'pdf':
+        if pdf_kind == 'image':
+            return None
+        if pdf_kind is None:
+            return 'PDF cần pdf_kind (hiện có: image).'
+        return 'Chỉ có PDF ảnh (pdf_kind=image); PDF tìm kiếm được ở US4.'
+    return f'format không hỗ trợ: {fmt}'
+
+
 def create_app(settings: Settings | None = None, start_worker: bool = True, processor=None) -> FastAPI:
     settings = settings or Settings()
     locked = model_lock.verify_profiles(settings.locked_profile_ids(), settings.manifest_path)   # refuse on mismatch
@@ -392,10 +409,9 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, proc
         revision = store.get_revision(body.revision_id)
         if revision is None or revision['document_id'] != document_id:
             raise ApiProblem(404, 'NOT_FOUND', 'Không tìm thấy revision.')
-        if body.format != 'docx' or body.pdf_kind is not None:
-            raise ApiProblem(422, 'INVALID_INPUT', 'Bản MVP chỉ xuất DOCX (PDF ở US4).')
-        if body.mode != 'editable':
-            raise ApiProblem(422, 'INVALID_INPUT', 'Chỉ hỗ trợ mode editable (quyết định FR-015 A).')
+        problem = export_problem(body.format, body.mode, body.pdf_kind)
+        if problem:
+            raise ApiProblem(422, 'INVALID_INPUT', problem)
         failed = [p for p in revision['ir'].get('pages', []) if p.get('status') == 'failed']
         if failed and not body.allow_partial:
             raise ApiProblem(409, 'STATE_CONFLICT', 'Có trang lỗi; gửi allow_partial=true để xuất phần còn lại.')

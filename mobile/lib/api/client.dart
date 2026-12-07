@@ -195,6 +195,13 @@ class ScanApi {
         'allow_partial': allowPartial, 'include_unreviewed': true},
       idempotencyKey: idempotencyKey));
 
+  /// T098 scan feature: image PDF of the flattened pages after the server's scan enhancement (not searchable).
+  Future<JobInfo> createScanPdfExport(String documentId, String revisionId, {required String idempotencyKey,
+      bool allowPartial = false}) async => JobInfo.fromJson(await _json('POST', '/documents/$documentId/exports', 202,
+      body: {'revision_id': revisionId, 'format': 'pdf', 'mode': 'editable', 'pdf_kind': 'image',
+        'allow_partial': allowPartial, 'include_unreviewed': true},
+      idempotencyKey: idempotencyKey));
+
   Future<ExportInfo> getExport(String exportId) async =>
       ExportInfo.fromJson(await _json('GET', '/exports/$exportId', 200));
 
