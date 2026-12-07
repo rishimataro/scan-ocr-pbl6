@@ -12,7 +12,7 @@ import unicodedata
 
 from docx import Document
 from docx.enum.section import WD_SECTION
-from docx.enum.text import WD_BREAK, WD_COLOR_INDEX
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_COLOR_INDEX
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor
@@ -126,6 +126,37 @@ def _table(document, element, flagged, low_confidence_threshold):
 
 
 HEADING_PT = {1: 16, 2: 14}
+ALIGN = {'left': WD_ALIGN_PARAGRAPH.LEFT, 'center': WD_ALIGN_PARAGRAPH.CENTER, 'right': WD_ALIGN_PARAGRAPH.RIGHT,
+         'justify': WD_ALIGN_PARAGRAPH.JUSTIFY}
+RUNNING = ('header', 'footer', 'page_number')       # T102: kept out of the body, in the page's header / footer
+
+
+def _layout(paragraph, element):
+    """T103: alignment and indents measured on the photo (style.alignment, indent_pt, first_line_indent_pt); an
+    element without them keeps Word's default (left, no indent)."""
+    style = element.get('style') or {}
+    if style.get('alignment') in ALIGN:
+        paragraph.alignment = ALIGN[style['alignment']]
+    if style.get('indent_pt'):
+        paragraph.paragraph_format.left_indent = Pt(min(style['indent_pt'], TEXT_WIDTH_PT * 0.8))
+    if style.get('first_line_indent_pt'):
+        paragraph.paragraph_format.first_line_indent = Pt(min(style['first_line_indent_pt'], TEXT_WIDTH_PT * 0.5))
+    if style.get('right_indent_pt'):
+        paragraph.paragraph_format.right_indent = Pt(min(style['right_indent_pt'], TEXT_WIDTH_PT * 0.8))
+
+
+def _running(section, elements, flagged, low_confidence_threshold):
+    """This page's running header / footer (its own, not the previous page's)."""
+    for part, kinds in ((section.header, ('header',)), (section.footer, ('footer', 'page_number'))):
+        part.is_linked_to_previous = False
+        first = True
+        for element in elements:
+            if element['kind'] not in kinds:
+                continue
+            paragraph = part.paragraphs[0] if first and part.paragraphs else part.add_paragraph()
+            first = False
+            _runs(paragraph, _shown(element), flagged, low_confidence_threshold)
+            _layout(paragraph, element)
 
 
 def _heading(document, element, flagged, low_confidence_threshold):
@@ -133,6 +164,7 @@ def _heading(document, element, flagged, low_confidence_threshold):
     level = min(9, max(1, (element.get('style') or {}).get('heading_level') or 2))
     paragraph = document.add_paragraph(style=f'Heading {level}')
     _runs(paragraph, _shown(element), flagged, low_confidence_threshold)
+    _layout(paragraph, element)
     for run in paragraph.runs:
         _font(run, HEADING_PT.get(level, 12))
         run.bold = True
@@ -180,12 +212,21 @@ def write_docx(ir: dict, low_confidence_threshold=None, images=None) -> bytes:
     for page in ir['pages']:
         flagged.update(w.split(':', 1)[1] for w in page['warnings'] if w.startswith('low_confidence:'))
     pages = {page['page_id']: page for page in ir['pages']}
+    # with a running header / footer anywhere, every page is its own section (each keeps its own footer);
+    # otherwise pages are split by a page break as before
+    sectioned = any(e['kind'] in RUNNING for p in ir['pages'] for e in p['elements'])
     first = True
     for page_id in ir['page_order']:
         page = pages[page_id]
         if not first:
-            document.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+            if sectioned:
+                document.add_section(WD_SECTION.NEW_PAGE)
+            else:
+                document.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
         first = False
+        if sectioned:
+            _running(document.sections[-1], page['elements'] if page['status'] != 'failed' else [],
+                     flagged, low_confidence_threshold)
         if page['status'] == 'failed':
             run = document.add_paragraph().add_run(f"[Trang {page['page_index'] + 1}: không xử lý được]")
             _font(run)
@@ -195,6 +236,8 @@ def write_docx(ir: dict, low_confidence_threshold=None, images=None) -> bytes:
         column = None                              # None: one-column flow; 'c1'/'c2': inside a two-column band
         for element_id in page['reading_order']:
             element = by_id[element_id]
+            if element['kind'] in RUNNING:
+                continue
             col_id = (element.get('attributes') or {}).get('col_id')
             if col_id != column:
                 if column is None:                 # entering the band: continuous section with two columns
@@ -211,7 +254,9 @@ def write_docx(ir: dict, low_confidence_threshold=None, images=None) -> bytes:
             elif element['kind'] in ('heading', 'title'):
                 _heading(document, element, flagged, low_confidence_threshold)
             else:
-                _runs(document.add_paragraph(), _shown(element), flagged, low_confidence_threshold)
+                paragraph = document.add_paragraph()
+                _runs(paragraph, _shown(element), flagged, low_confidence_threshold)
+                _layout(paragraph, element)
         if column is not None:
             _columns(document.add_section(WD_SECTION.CONTINUOUS), 1)
     buffer = io.BytesIO()

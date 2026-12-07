@@ -13,6 +13,7 @@ import numpy as np
 from .adapters.layout import body_height, column_of, heading_level, split_by_height
 from .adapters.reading_order import paragraphs, reading_rows
 from .adapters.structure import HEADING_LABELS, form_rows, region_of
+from . import paragraph_style
 from .text_fix import correct_line
 
 SCHEMA_VERSION = '1.0.0'
@@ -254,12 +255,14 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
                        if k_kind == 'paragraph' and value[0]['bbox'][1] > top), len(sequence))
             sequence.insert(at, (kind, index))
         free = [l for l in lines if l['cell'] is None and l['figure'] is None]
+        region_of_element = {}
         for number, (kind, value) in enumerate(sequence, start=1):
             element_id = f'{prefix}-e{number}'
             if kind == 'paragraph':
                 element = _paragraph(element_id, value, warnings, low_confidence_threshold)
                 if regions:
                     region = value[0]['region']
+                    region_of_element[element_id] = region
                     level = HEADING_LABELS.get(regions[region]['label']) if region is not None else None
                 else:
                     level = heading_level(value, body, width, free) if headings else None
@@ -277,6 +280,7 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
                 members = [l for l in lines if l['figure'] == value]
                 elements.append(_figure(element_id, figures[value], members, width, height, warnings,
                                         low_confidence_threshold))
+        paragraph_style.apply(elements, regions, region_of_element, height)
         if result.get('text_fix'):
             for element in elements:
                 _fix_text(element)

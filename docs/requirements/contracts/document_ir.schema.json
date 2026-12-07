@@ -259,6 +259,12 @@
         "indent_pt": {
           "type": "number"
         },
+        "first_line_indent_pt": {
+          "type": "number"
+        },
+        "right_indent_pt": {
+          "type": "number"
+        },
         "estimated": {
           "type": "boolean"
         }
