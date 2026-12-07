@@ -60,6 +60,7 @@ class DocumentCreate(Strict):
 class Prepare(Strict):
     rotation: int
     corners: list[list[float]] | None
+    outline: list[list[list[float]]] | None = None      # T099: points along the 4 edges
 
 
 class JobCreate(Strict):
@@ -100,7 +101,7 @@ def page_out(store: Store, page: dict) -> dict:
     prep = page['prepare_json'] or {}
     return {'id': page['id'], 'page_index': page['page_index'], 'width_px': art['width_px'], 'height_px': art['height_px'],
             'original_artifact_id': art['id'],
-            'prepare': {k: prep[k] for k in ('rotation', 'corners') if k in prep}}
+            'prepare': {k: prep[k] for k in ('rotation', 'corners', 'outline') if k in prep}}
 
 
 def job_out(job: dict) -> dict:
@@ -325,7 +326,8 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, proc
             raise ApiProblem(404, 'NOT_FOUND', 'Không tìm thấy trang.')
         art = store.get_artifact(page['original_artifact_id'])
         try:
-            prepare = validate_prepare(body.rotation, body.corners, art['width_px'], art['height_px'])
+            prepare = validate_prepare(body.rotation, body.corners, art['width_px'], art['height_px'],
+                                       outline=body.outline)
         except GeometryError as error:
             raise ApiProblem(422, 'INVALID_INPUT', str(error)) from error
         merged = {**(page['prepare_json'] or {}), **prepare}

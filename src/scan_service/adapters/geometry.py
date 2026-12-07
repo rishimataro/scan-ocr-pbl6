@@ -41,10 +41,45 @@ def validate_corners(corners, width: int, height: int) -> list:
     return [[round(x, 2), round(y, 2)] for x, y in pts]
 
 
-def validate_prepare(rotation, corners, width, height) -> dict:
+OUTLINE_POINTS = (2, 33)        # points per edge, ends included (T099)
+
+
+def validate_outline(outline, width: int, height: int):
+    """T099: 4 edges top tl->tr, right tr->br, bottom br->bl, left bl->tl, each 2..33 points [x, y] in original
+    pixels; each edge ends where the next starts and the 4 corners pass the quad rules. -> (outline, corners)."""
+    if outline is None:
+        return None, None
+    if len(outline) != 4:
+        raise GeometryError('Viền trang cần đúng 4 cạnh.')
+    lo, hi = OUTLINE_POINTS
+    edges = []
+    for edge in outline:
+        if not lo <= len(edge) <= hi or any(len(p) != 2 for p in edge):
+            raise GeometryError(f'Mỗi cạnh cần {lo}–{hi} điểm [x, y].')
+        pts = [(float(x), float(y)) for x, y in edge]
+        if any(not (np.isfinite(x) and np.isfinite(y)) for x, y in pts):
+            raise GeometryError('Tọa độ điểm viền không hợp lệ.')
+        if any(not (0 <= x <= width - 1 and 0 <= y <= height - 1) for x, y in pts):
+            raise GeometryError('Điểm viền nằm ngoài ảnh.')
+        edges.append(pts)
+    for i in range(4):
+        a, b = edges[i][-1], edges[(i + 1) % 4][0]
+        if abs(a[0] - b[0]) > 1 or abs(a[1] - b[1]) > 1:
+            raise GeometryError('Các cạnh viền phải nối liền nhau tại 4 góc.')
+    corners = validate_corners([e[0] for e in edges], width, height)
+    return [[[round(x, 2), round(y, 2)] for x, y in e] for e in edges], corners
+
+
+def validate_prepare(rotation, corners, width, height, outline=None) -> dict:
     if rotation not in ROTATIONS:
         raise GeometryError('rotation phải là 0, 90, 180 hoặc 270.')
-    return {'rotation': int(rotation), 'corners': validate_corners(corners, width, height)}
+    outline, from_outline = validate_outline(outline, width, height)
+    corners = validate_corners(corners, width, height)
+    if from_outline is not None:
+        if corners is not None and np.abs(np.subtract(corners, from_outline)).max() > 1:
+            raise GeometryError('corners phải trùng 4 góc của viền.')
+        corners = from_outline
+    return {'rotation': int(rotation), 'corners': corners, 'outline': outline}
 
 
 def _rotation_matrix(rotation, w, h):

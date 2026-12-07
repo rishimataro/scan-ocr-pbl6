@@ -5076,6 +5076,18 @@ components:
                 minItems: 4
                 maxItems: 4
               - type: 'null'
+            outline:
+              description: 'T099: the user''s page outline, 4 edges (top tl->tr, right tr->br, bottom br->bl, left bl->tl) of 2-33 points in original pixels; corners are its ends'
+              anyOf:
+              - type: array
+                items:
+                  type: array
+                  items: *id014
+                  minItems: 2
+                  maxItems: 33
+                minItems: 4
+                maxItems: 4
+              - type: 'null'
           required: []
           additionalProperties: false
       required:
@@ -5112,6 +5124,18 @@ components:
           anyOf:
           - type: array
             items: *id014
+            minItems: 4
+            maxItems: 4
+          - type: 'null'
+        outline:
+          description: 'T099: optional curved outline from the crop editor; when given the page is cut along it (Coons patch) instead of the quad, and corners may be null or must equal its ends'
+          anyOf:
+          - type: array
+            items:
+              type: array
+              items: *id014
+              minItems: 2
+              maxItems: 33
             minItems: 4
             maxItems: 4
           - type: 'null'

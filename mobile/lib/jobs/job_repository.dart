@@ -9,7 +9,7 @@ import 'package:http/http.dart' as http;
 import '../api/client.dart';
 
 class PageImage {
-  PageImage(this.bytes, this.mime, this.name, {this.corners, this.preview});
+  PageImage(this.bytes, this.mime, this.name, {this.corners, this.outline, this.preview});
 
   /// The original photo, uploaded as is (the server keeps it and rectifies with [corners]).
   final Uint8List bytes;
@@ -18,6 +18,10 @@ class PageImage {
 
   /// Page corners in [bytes] pixels, TL-TR-BR-BL; null = the server detects them.
   final List<List<double>>? corners;
+
+  /// T099: the page outline (4 edges of points, top tl->tr, right, bottom, left) when the user bent an edge;
+  /// its ends are [corners]. Null = cut the quad.
+  final List<List<List<double>>>? outline;
 
   /// On-device rectified preview (JPEG) shown in the page grid; never uploaded.
   final Uint8List? preview;
@@ -82,7 +86,7 @@ class JobRepository {
       }
       for (var i = 0; i < pages.length; i++) {
         if (_prepared.contains(i) || pages[i].corners == null) continue;
-        await api.setPrepare(_documentId!, _pageIds[i]!, corners: pages[i].corners);
+        await api.setPrepare(_documentId!, _pageIds[i]!, corners: pages[i].corners, outline: pages[i].outline);
         _prepared.add(i);
       }
       if (!_qualityChecked) {

@@ -369,7 +369,8 @@ class Processor:
         from .adapters.dewarp import prepare_page
         config = self.geometry_config()
         model = self.dewarp_model() if config.get('dewarp') == 'uvdoc' else None
-        return prepare_page(source, prepare.get('corners'), prepare.get('rotation', 0), config, model)
+        return prepare_page(source, prepare.get('corners'), prepare.get('rotation', 0), config, model,
+                            outline=prepare.get('outline'))
 
     @staticmethod
     def geometry_warnings(info):
@@ -464,7 +465,7 @@ class Processor:
         original, prepare, rectified, matrix, info = self.rectified(page)
         rectified, matrix, oriented = self.orient(rectified, matrix, prepare)
         page_warnings += self.geometry_warnings(info)
-        prepare['geometry'] = {key: info[key] for key in ('dewarp', 'corners_source', 'margin') if key in info}
+        prepare['geometry'] = {key: info[key] for key in ('dewarp', 'corners_source', 'margin', 'crop') if key in info}
         prepare['geometry']['size'] = list(rectified.shape[1::-1])
         if oriented is not None:
             info['orientation'] = oriented

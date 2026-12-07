@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
+import 'outline.dart';
 import 'quad.dart';
 
 class CornerDetector {
@@ -129,5 +130,32 @@ Uint8List rectifyEncoded(Uint8List bytes, Quad quad, {int jpegQuality = 92}) {
     }
     from.dispose();
     to.dispose();
+  }
+}
+
+/// T099: cut an encoded image along a curved outline (Coons patch, as coons_warp on the server). Straight outlines
+/// use [rectifyEncoded]. The preview is limited to [maxSide] pixels; the server cuts the full photo. Returns JPEG.
+Uint8List rectifyOutlineEncoded(Uint8List bytes, Outline outline, {int maxSide = 1600, int jpegQuality = 92}) {
+  final src = cv.imdecode(bytes, cv.IMREAD_COLOR);
+  final width = src.cols, height = src.rows;
+  if (outline.isStraight) {
+    src.dispose();
+    return rectifyEncoded(bytes, outline.corners, jpegQuality: jpegQuality);
+  }
+  final (fullW, fullH) = outline.outputSize(width, height);
+  final f = [1.0, maxSide / fullW, maxSide / fullH].reduce((a, b) => a < b ? a : b);
+  final w = (fullW * f).round().clamp(2, 1 << 15), h = (fullH * f).round().clamp(2, 1 << 15);
+  final maps = coonsMaps(outline.edgesPts(width, height), w, h);
+  final mapX = cv.Mat.fromList(h, w, cv.MatType.CV_32FC1, maps.x);
+  final mapY = cv.Mat.fromList(h, w, cv.MatType.CV_32FC1, maps.y);
+  final out = cv.remap(src, mapX, mapY, cv.INTER_LINEAR, borderMode: cv.BORDER_REPLICATE);
+  try {
+    final (ok, encoded) = cv.imencode('.jpg', out, params: cv.VecI32.fromList([cv.IMWRITE_JPEG_QUALITY, jpegQuality]));
+    if (!ok) throw StateError('JPEG encode failed');
+    return encoded;
+  } finally {
+    for (final d in [src, mapX, mapY, out]) {
+      d.dispose();
+    }
   }
 }

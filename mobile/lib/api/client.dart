@@ -165,10 +165,12 @@ class ScanApi {
   }
 
   /// Operation 5: corners in ORIGINAL image pixels, TL-TR-BR-BL (null = let the server find them), rotation clockwise.
+  /// T099: [outline] = 4 edges of points (top tl->tr, right, bottom, left) whose ends are [corners]; the server
+  /// then cuts along the curve. Left out when null (the quad contract).
   Future<Map<String, dynamic>> setPrepare(String documentId, String pageId,
-          {required List<List<double>>? corners, int rotation = 0}) =>
+          {required List<List<double>>? corners, List<List<List<double>>>? outline, int rotation = 0}) =>
       _json('PATCH', '/documents/$documentId/pages/$pageId/prepare', 200,
-          body: {'rotation': rotation, 'corners': corners});
+          body: {'rotation': rotation, 'corners': corners, if (outline != null) 'outline': outline});
 
   /// Operation 6 (POST): queue the server-side quality check (FR-003).
   Future<JobInfo> requestQuality(String documentId, String pageId) async =>

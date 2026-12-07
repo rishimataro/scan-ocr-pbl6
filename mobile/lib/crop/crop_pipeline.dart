@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
 import 'corner_detector.dart';
+import 'outline.dart';
 import 'quad.dart';
 
 class CaptureDraft {
@@ -54,4 +55,5 @@ CaptureDraft _prepare((Uint8List, String) input) {
 
 Future<CaptureDraft> prepareCapture(Uint8List bytes, String mime) => Isolate.run(() => _prepare((bytes, mime)));
 
-Future<Uint8List> rectifyInBackground(Uint8List bytes, Quad quad) => Isolate.run(() => rectifyEncoded(bytes, quad));
+Future<Uint8List> rectifyInBackground(Uint8List bytes, Outline outline) =>
+    Isolate.run(() => rectifyOutlineEncoded(bytes, outline));

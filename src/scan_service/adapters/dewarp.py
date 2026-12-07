@@ -103,13 +103,18 @@ def auto_corners(img_bgr: np.ndarray, config: dict | None, info: dict | None = N
     return quad
 
 
-def _prepare_outline(img_bgr, rotation, config, model, uvdoc):
-    """T091 path; None when the outline is not trusted (the caller then uses the whole photo)."""
-    from .page_detect import detect_outline
-    edges, detail = detect_outline(img_bgr)
+def _prepare_outline(img_bgr, rotation, config, model, uvdoc, edges=None):
+    """T091 path (auto outline); None when it is not trusted (the caller then uses the whole photo).
+    T099: `edges` given = the user's outline, used as is (corners_source user)."""
+    source, detail = 'user', None
     if edges is None:
-        return None
-    with_uvdoc = bool(config.get('outline_uvdoc', True))
+        from .page_detect import detect_outline
+        edges, detail = detect_outline(img_bgr)
+        source = 'auto'
+        if edges is None:
+            return None
+    edges = [np.asarray(e, np.float64) for e in edges]
+    with_uvdoc = bool(config.get('outline_uvdoc', True)) and config.get('dewarp', 'none') == 'uvdoc'
     if with_uvdoc and model is None:
         raise ValueError('UVDoc model is required when geometry.dewarp is "uvdoc".')
     h, w = img_bgr.shape[:2]
@@ -121,18 +126,22 @@ def _prepare_outline(img_bgr, rotation, config, model, uvdoc):
             from dewarp import dewarp_uvdoc as uvdoc
         image = uvdoc(image, model=model)
     image, matrix = _rotate(image, matrix, int(rotation))
-    info = {'dewarp': 'uvdoc' if with_uvdoc else 'outline', 'corners_source': 'auto', 'crop': 'outline',
+    info = {'dewarp': 'uvdoc' if with_uvdoc else 'outline', 'corners_source': source, 'crop': 'outline',
             'margin': margin, 'auto': detail, 'rotation': int(rotation),
             'quad': [e[0].round(2).tolist() for e in widened],
             'outline': [e.round(2).tolist() for e in widened]}
     return np.ascontiguousarray(image), matrix / matrix[2, 2], info
 
 
-def prepare_page(img_bgr: np.ndarray, corners, rotation: int, config: dict | None, model=None, _uvdoc=None):
+def prepare_page(img_bgr: np.ndarray, corners, rotation: int, config: dict | None, model=None, _uvdoc=None,
+                 outline=None):
     """Return (image, H_source_to_output, info). `model` is the loaded UVDoc net (required for 'uvdoc').
+    `outline` (T099): the user's 4 edges; the page is cut along them instead of the quad of `corners`.
 
     `_uvdoc` replaces src/dewarp.dewarp_uvdoc in unit tests only."""
     config = config or {}
+    if outline is not None:
+        return _prepare_outline(img_bgr, rotation, config, model, _uvdoc, edges=outline)
     if config.get('dewarp', 'none') == 'uvdoc' and corners is None and config.get('auto_corners') == 'outline':
         done = _prepare_outline(img_bgr, rotation, config, model, _uvdoc)
         if done is not None:

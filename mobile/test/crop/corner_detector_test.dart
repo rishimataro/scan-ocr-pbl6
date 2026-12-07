@@ -11,6 +11,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:docscan/crop/corner_detector.dart';
+import 'package:docscan/crop/outline.dart';
 import 'package:docscan/crop/quad.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
@@ -98,6 +99,21 @@ void main() {
       final quad = detector.detectEncoded(bytes)!;
       final jpeg = rectifyEncoded(bytes, quad);
       expect(jpeg.sublist(0, 2), [0xFF, 0xD8]);
+    });
+
+    test('T099: rectifyOutlineEncoded cuts along a bent edge (Coons patch), size from the arc lengths', () {
+      final bytes = File('${dir.path}/page_tilted_wood.png').readAsBytesSync();
+      final quad = detector.detectEncoded(bytes)!;
+      final top = (quad.tl + quad.tr).scale(0.5);
+      final bent = Outline.straight(quad).withMid(0, top + const Pt(0, -10));
+      final jpeg = rectifyOutlineEncoded(bytes, bent);
+      expect(jpeg.sublist(0, 2), [0xFF, 0xD8]);
+      final img = cv.imdecode(jpeg, cv.IMREAD_COLOR);
+      final src = cv.imdecode(bytes, cv.IMREAD_COLOR);
+      final (w, h) = bent.outputSize(src.cols, src.rows);
+      expect((img.cols, img.rows), (w, h));
+      img.dispose();
+      src.dispose();
     });
   }, skip: skip);
 }

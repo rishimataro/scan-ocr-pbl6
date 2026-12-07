@@ -35,7 +35,7 @@ Map<String, dynamic> job(String id, String status, {int progress = 0, List<Strin
 const qualityJobId = '00000000-0000-4000-8000-000000000007';
 
 MockClient fakeServer({required List<Map<String, dynamic>> processStates, required List<String> seen,
-    List<String> qualityFlags = const [], int? qualityPostStatus}) {
+    List<String> qualityFlags = const [], int? qualityPostStatus, List<Map<String, dynamic>>? prepareBodies}) {
   var poll = 0;
   return MockClient((request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
@@ -57,6 +57,7 @@ MockClient fakeServer({required List<Map<String, dynamic>> processStates, requir
           'original_artifact_id': 'a', 'prepare': {}}], 'warnings': []}, 201);
       case 'PATCH /documents/$docId/pages/$pageId/prepare':
         final body = jsonDecode(request.body) as Map<String, dynamic>;
+        prepareBodies?.add(body);
         return json({'id': pageId, 'page_index': 0, 'width_px': 4, 'height_px': 4, 'original_artifact_id': 'a',
           'prepare': body}, 200);
       case 'POST /documents/$docId/pages/$pageId/quality':
@@ -94,9 +95,9 @@ MockClient fakeServer({required List<Map<String, dynamic>> processStates, requir
   });
 }
 
-Widget app(JobRepository repository, {List<List<double>>? corners}) => MaterialApp(
+Widget app(JobRepository repository, {List<List<double>>? corners, List<List<List<double>>>? outline}) => MaterialApp(
     home: JobScreen(repository: repository,
-        pages: [PageImage(Uint8List.fromList([1, 2, 3]), 'image/jpeg', 'a.jpg', corners: corners)]));
+        pages: [PageImage(Uint8List.fromList([1, 2, 3]), 'image/jpeg', 'a.jpg', corners: corners, outline: outline)]));
 
 JobRepository repo(MockClient client) => JobRepository(
     api: ScanApi(baseUrl: Uri.parse('https://scan.test/api/v1'), client: client, tokens: MemoryTokens()),
@@ -140,6 +141,23 @@ void main() {
     expect(find.text('Hoàn tất'), findsOneWidget);
     expect(seen, containsAllInOrder(['POST /documents/$docId/sources', 'PATCH /documents/$docId/pages/$pageId/prepare',
       'POST /documents/$docId/pages/$pageId/quality', 'POST /documents/$docId/jobs']));
+  });
+
+  testWidgets('T099: the curved outline from the crop editor goes to operation 5 with its corners', (tester) async {
+    final seen = <String>[];
+    final bodies = <Map<String, dynamic>>[];
+    final outline = [
+      [[1.0, 1.0], [2.0, 0.5], [3.0, 1.0]],
+      [[3.0, 1.0], [3.0, 3.0]],
+      [[3.0, 3.0], [1.0, 3.0]],
+      [[1.0, 3.0], [1.0, 1.0]],
+    ];
+    await tester.pumpWidget(app(repo(fakeServer(processStates: doneStates, seen: seen, prepareBodies: bodies)),
+        corners: [[1, 1], [3, 1], [3, 3], [1, 3]], outline: outline));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn tất'), findsOneWidget);
+    expect(bodies.single['outline'], outline);
+    expect(bodies.single['corners'], [[1, 1], [3, 1], [3, 3], [1, 3]]);
   });
 
   testWidgets('T048: quality warning pauses before processing; "Vẫn xử lý" continues', (tester) async {

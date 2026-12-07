@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:docscan/crop/crop_editor_screen.dart';
 import 'package:docscan/crop/crop_pipeline.dart';
+import 'package:docscan/crop/outline.dart';
 import 'package:docscan/crop/quad.dart';
 import 'package:docscan/jobs/job_repository.dart';
 import 'package:flutter/material.dart';
@@ -20,15 +21,17 @@ final png1x1 = Uint8List.fromList(const [
 CaptureDraft draft({Quad? detected}) => CaptureDraft(upload: png1x1, mime: 'image/png', width: 400, height: 600,
     detected: detected, preview: detected == null ? null : png1x1, elapsedMs: 5);
 
-Future<PageImage?> openEditor(WidgetTester tester, CaptureDraft d, {List<Quad>? rectified}) async {
+Future<PageImage?> openEditor(WidgetTester tester, CaptureDraft d, {List<Outline>? rectified,
+    void Function(PageImage?)? onResult}) async {
   PageImage? result;
   await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) => TextButton(
       onPressed: () async {
         result = await Navigator.of(context).push<PageImage>(MaterialPageRoute(builder: (_) => CropEditorScreen(
-            draft: d, name: 'p.png', rectifier: (bytes, quad) async {
-              rectified?.add(quad);
+            draft: d, name: 'p.png', rectifier: (bytes, outline) async {
+              rectified?.add(outline);
               return png1x1;
             })));
+        onResult?.call(result);
       },
       child: const Text('open')))));
   await tester.tap(find.text('open'));
@@ -52,21 +55,22 @@ void main() {
     await tester.tap(find.text('Dùng ảnh này'));
     await tester.pumpAndSettle();
     expect(page!.corners, found.toJson());
+    expect(page!.outline, isNull, reason: 'straight edges keep the 4-corner contract');
     expect(page!.bytes, same(png1x1), reason: 'the original photo is uploaded, the preview is not');
   });
 
   testWidgets('US2-AS2: no page found -> whole image, hint, user drags a corner, then crops', (tester) async {
-    final rectified = <Quad>[];
+    final rectified = <Outline>[];
     await openEditor(tester, draft(), rectified: rectified);
-    expect(find.text('Chỉnh 4 góc trang'), findsOneWidget);
+    expect(find.text('Chỉnh mép trang'), findsOneWidget);
     expect(find.textContaining('Không tìm thấy mép trang'), findsOneWidget);
     await tester.drag(find.byKey(const Key('corner-0')), const Offset(30, 30));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cắt theo 4 góc'));
+    await tester.tap(find.text('Cắt theo viền'));
     await tester.pumpAndSettle();
     expect(rectified, hasLength(1));
-    expect(rectified.single.tl.x, greaterThan(0), reason: 'TL moved inwards from (0, 0)');
-    expect(rectified.single.tl.y, greaterThan(0));
+    expect(rectified.single.corners.tl.x, greaterThan(0), reason: 'TL moved inwards from (0, 0)');
+    expect(rectified.single.corners.tl.y, greaterThan(0));
     expect(find.text('Ảnh đã cắt'), findsOneWidget);
   });
 
@@ -76,7 +80,31 @@ void main() {
     await tester.drag(find.byKey(const Key('corner-0')), const Offset(2000, 2000));
     await tester.pumpAndSettle();
     expect(find.textContaining('TL-TR-BR-BL'), findsOneWidget);
-    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Cắt theo 4 góc'));
+    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Cắt theo viền'));
     expect(button.onPressed, isNull);
+  });
+
+  testWidgets('T099: drag the middle of the top edge to follow curled paper; the outline goes with the page',
+      (tester) async {
+    final rectified = <Outline>[];
+    PageImage? page;
+    await openEditor(tester, draft(detected: found), rectified: rectified, onResult: (p) => page = p);
+    await tester.tap(find.text('Chỉnh góc'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('mid-0')), findsOneWidget, reason: 'one handle in the middle of each edge');
+    expect(find.byKey(const Key('mid-3')), findsOneWidget);
+    await tester.drag(find.byKey(const Key('mid-0')), const Offset(0, -20));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cắt theo viền'));
+    await tester.pumpAndSettle();
+    expect(rectified.single.isStraight, isFalse, reason: 'the preview is cut along the bent edge');
+    await tester.tap(find.text('Dùng ảnh này'));
+    await tester.pumpAndSettle();
+    final outline = page!.outline!;
+    expect(outline, hasLength(4));
+    expect(outline[0].first, page!.corners![0]);
+    expect(outline[2].first, page!.corners![2]);
+    final top = outline[0];
+    expect(top[top.length ~/ 2][1], lessThan((50 + 40) / 2 - 5), reason: 'the top edge bulges upwards');
   });
 }
