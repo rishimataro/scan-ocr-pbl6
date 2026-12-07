@@ -22,6 +22,9 @@ FOOT_ZONE = 0.1                         # footer / page number: region inside th
 HEAD_ZONE = 0.05                        # ... running header: one line inside the top twentieth
 
 
+BODY_PT = 12                            # the DOCX body size (export/docx_writer.py)
+BIG = 1.25                              # a heading this much taller than the page's text gets its own size
+MAX_PT = 28.0
 STACK = 5.0                             # a stacked neighbour line lies within this many line heights
 
 
@@ -100,9 +103,10 @@ def page_role(label, bbox, height, lines):
     return None
 
 
-def apply(elements, regions, region_of_element, height):
+def apply(elements, regions, region_of_element, height, heights=None):
     """Mark running header / footer / page number elements (kind) and give every text element its alignment
-    and indents. region_of_element: element_id -> index into regions (or None)."""
+    and indents. region_of_element: element_id -> index into regions (or None). heights: element_id -> text
+    height in px (median over its lines of the polygon band thickness), for the font size (T106)."""
     every = [line['bbox'] for e in elements for line in (e.get('lines') or ()) if line.get('bbox')]
     em_all = float(np.median([b[3] - b[1] for b in every])) if every else 0.0
     for element in elements:
@@ -129,9 +133,29 @@ def apply(elements, regions, region_of_element, height):
                 style.pop('right_indent_pt', None)
             styled[element['element_id']] = style
     _stack(text, styled, frame, em)
+    if heights:
+        _sizes(text, styled, heights)
     for element in elements:
         if element['element_id'] in styled:
             element['style'] = {**(element.get('style') or {}), **styled[element['element_id']]}
+
+
+def _sizes(text, styled, heights):
+    """size_pt for a heading / title clearly taller than the page's text (median over its elements): the body
+    size times the ratio, to half a point, at most MAX_PT. Paragraphs are left at the body size: on the demo
+    pages a fifth more or less height came with accents, curl and stray fragments, not with a bigger font."""
+    measured = [heights[e['element_id']] for e in text if heights.get(e['element_id'])]
+    if not measured:
+        return
+    body = float(np.median(measured))
+    for element in text:
+        h = heights.get(element['element_id'])
+        style = styled.get(element['element_id'])
+        if not h or style is None or body <= 0 or element['kind'] not in ('heading', 'title'):
+            continue
+        ratio = h / body
+        if ratio >= BIG:
+            style['size_pt'] = min(MAX_PT, round(BODY_PT * ratio * 2) / 2)
 
 
 def _letterhead(element, elements, em):

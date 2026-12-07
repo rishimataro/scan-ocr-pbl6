@@ -65,7 +65,7 @@ def _code_indents(lines):
     return [max(0, round((l['bbox'][0] - left) / letter)) if letter > 0 else 0 for l in boxed]
 
 
-def _runs(paragraph, lines, flagged, low_confidence_threshold, keep_lines=False):
+def _runs(paragraph, lines, flagged, low_confidence_threshold, keep_lines=False, size=BODY_PT):
     """One run per line, joined by spaces (Word reflows); low-confidence lines are highlighted (FR-009). A code
     block (keep_lines) keeps its lines: a line break between them, monospace, each line indented as on the photo."""
     indents = _code_indents(lines) if keep_lines else [0] * len(lines)
@@ -77,11 +77,11 @@ def _runs(paragraph, lines, flagged, low_confidence_threshold, keep_lines=False)
             text += ' '
         run = paragraph.add_run(text)
         if keep_lines:
-            _font(run, family=CODE_FONT)
+            _font(run, size, family=CODE_FONT)
             if index < len(lines) - 1:
                 run.add_break()
         else:
-            _font(run)
+            _font(run, size)
         low = line['line_id'] in flagged or bool(flagged.intersection(line.get('line_ids', ()))) or (
             low_confidence_threshold is not None and line['confidence'] is not None
             and line['confidence'] < low_confidence_threshold)
@@ -192,7 +192,7 @@ def _heading(document, element, flagged, low_confidence_threshold):
     _runs(paragraph, _shown(element), flagged, low_confidence_threshold)
     _layout(paragraph, element)
     for run in paragraph.runs:
-        _font(run, HEADING_PT.get(level, 12))
+        _font(run, (element.get('style') or {}).get('size_pt') or HEADING_PT.get(level, 12))
         run.bold = True
         run.font.color.rgb = RGBColor(0, 0, 0)
 
@@ -282,7 +282,8 @@ def write_docx(ir: dict, low_confidence_threshold=None, images=None) -> bytes:
             else:
                 paragraph = document.add_paragraph()
                 _runs(paragraph, _shown(element), flagged, low_confidence_threshold,
-                      keep_lines=bool((element.get('style') or {}).get('keep_lines')))
+                      keep_lines=bool((element.get('style') or {}).get('keep_lines')),
+                      size=(element.get('style') or {}).get('size_pt') or BODY_PT)
                 _layout(paragraph, element)
         if column is not None:
             _columns(document.add_section(WD_SECTION.CONTINUOUS), 1)

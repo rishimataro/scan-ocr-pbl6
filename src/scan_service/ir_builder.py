@@ -255,11 +255,12 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
                        if k_kind == 'paragraph' and value[0]['bbox'][1] > top), len(sequence))
             sequence.insert(at, (kind, index))
         free = [l for l in lines if l['cell'] is None and l['figure'] is None]
-        region_of_element = {}
+        region_of_element, heights = {}, {}
         for number, (kind, value) in enumerate(sequence, start=1):
             element_id = f'{prefix}-e{number}'
             if kind == 'paragraph':
                 element = _paragraph(element_id, value, warnings, low_confidence_threshold)
+                heights[element_id] = float(np.median([l.get('height') or (l['bbox'][3] - l['bbox'][1]) for l in value]))
                 if regions:
                     region = value[0]['region']
                     region_of_element[element_id] = region
@@ -280,7 +281,7 @@ def build_page(result: dict, low_confidence_threshold=None) -> dict:
                 members = [l for l in lines if l['figure'] == value]
                 elements.append(_figure(element_id, figures[value], members, width, height, warnings,
                                         low_confidence_threshold))
-        paragraph_style.apply(elements, regions, region_of_element, height)
+        paragraph_style.apply(elements, regions, region_of_element, height, heights=heights)
         elements = code_block.merge(elements, regions, region_of_element, height)
         if result.get('text_fix'):
             for element in elements:

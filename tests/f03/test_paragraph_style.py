@@ -127,6 +127,40 @@ class PageTests(unittest.TestCase):
         self.assertEqual(head['kind'], 'header')
 
 
+class SizeTests(unittest.TestCase):
+    """T106: a heading clearly taller than the page's text (the polygon band thickness of its lines, median per
+    element) gets its size. Nothing else is sized: on the 23 demo pages a fifth more or less height came with
+    accents, curl and stray fragments, not with a different font (outputs/f03/us3_2026-12-07/size_list.txt)."""
+    def page(self, heights):
+        elements = [element(f'b{k}', [box(100, 900, 300 + 40 * k)]) for k in range(6)] +                    [element('t', [box(300, 700, 100)], kind='heading'), element('n', [box(100, 500, 600)])]
+        ps.apply(elements, [], {}, 2000, heights=heights)
+        return {e['element_id']: e['style'] for e in elements}
+
+    def test_large_heading_gets_a_size(self):
+        styles = self.page({**{f'b{k}': 30.0 for k in range(6)}, 't': 42.0, 'n': 33.0})
+        self.assertAlmostEqual(styles['t']['size_pt'], 12 * 42 / 30, delta=0.51)
+        self.assertNotIn('size_pt', styles['n'])
+        self.assertNotIn('size_pt', styles['b0'])
+
+    def test_heading_of_body_height_keeps_the_heading_size(self):
+        styles = self.page({**{f'b{k}': 30.0 for k in range(6)}, 't': 33.0, 'n': 30.0})
+        self.assertNotIn('size_pt', styles['t'])
+
+    def test_tall_paragraph_or_small_text_is_not_sized(self):
+        styles = self.page({**{f'b{k}': 30.0 for k in range(6)}, 't': 30.0, 'n': 45.0})
+        self.assertNotIn('size_pt', styles['n'])
+        styles = self.page({**{f'b{k}': 30.0 for k in range(6)}, 't': 30.0, 'n': 15.0})
+        self.assertNotIn('size_pt', styles['n'])
+
+    def test_size_stays_in_range(self):
+        styles = self.page({**{f'b{k}': 30.0 for k in range(6)}, 't': 120.0, 'n': 30.0})
+        self.assertEqual(styles['t']['size_pt'], ps.MAX_PT)
+
+    def test_without_heights_no_size(self):
+        styles = self.page(None)
+        self.assertFalse(any('size_pt' in s for s in styles.values()))
+
+
 class RoleTests(unittest.TestCase):
     def test_footer_and_number_near_the_bottom(self):
         self.assertEqual(ps.page_role('footer', [30, 1930, 350, 1975], 2000, 1), 'footer')
@@ -212,6 +246,17 @@ class IrAndDocxTests(unittest.TestCase):
         document = docx.Document(io.BytesIO(write_docx(ir)))
         paragraph = next(p for p in document.paragraphs if p.text.startswith('CHƯƠNG'))
         self.assertAlmostEqual(paragraph.paragraph_format.right_indent.pt, 120.0, delta=0.5)
+
+    def test_word_takes_the_size(self):
+        import copy
+        ir = copy.deepcopy(self.ir)
+        elements = ir['pages'][0]['elements']
+        elements[0]['style'] = {'alignment': 'center', 'size_pt': 17.0, 'estimated': True}
+        elements[1]['style'] = {'alignment': 'justify', 'size_pt': 8.0, 'estimated': True}
+        document = docx.Document(io.BytesIO(write_docx(ir)))
+        by_text = {p.text[:8]: p for p in document.paragraphs if p.text}
+        self.assertEqual({r.font.size.pt for r in by_text['CHƯƠNG 3'].runs}, {17.0})
+        self.assertEqual({r.font.size.pt for r in by_text['Như đã n'].runs}, {8.0})
 
     def test_ir_without_style_keeps_the_old_layout(self):
         import copy
