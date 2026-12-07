@@ -271,17 +271,24 @@ class Processor:
                   'ms': round((time.perf_counter() - started) * 1000, 1)}
         return {'figures': figures, 'columns': columns, 'layout': flags, 'record': record}
 
-    def find_page_structure(self, image, read_image, lines, polys):
+    def find_page_structure(self, image, read_image, lines, polys, alt_image=None):
         """Layout regions + ruled tables from the structure worker (T093). A line that runs across a cell border is
         cut there and the pieces are read again by VietOCR. On a worker failure the heuristics run instead, with
-        the warning layout_model_failed. -> (tables, found as find_page_layout, record, lines)."""
+        the warning layout_model_failed. -> (tables, found as find_page_layout, record, lines).
+        alt_image (T097): when a grid does not place every detected cell, cells are found again on this image (the
+        enhanced page) and, table by table, the better fitting grid is kept; regions stay from `image`."""
         from .adapters import layout, structure
         from .adapters import tables as table_adapter
         from .adapters.text_detector import TextDetectorError
         config = self.layout_config()
         started = time.perf_counter()
+        cells_on = config.get('tables', 'model') != 'none'
+        second = 0
         try:
-            regions, found_tables = self.structure_detector().structure(image, cells=config.get('tables', 'model') != 'none')
+            regions, found_tables = self.structure_detector().structure(image, cells=cells_on)
+            if cells_on and alt_image is not None and structure.imperfect(found_tables):
+                _regions, again = self.structure_detector().structure(alt_image, cells=True)
+                found_tables, second = structure.pick_tables(found_tables, again)
         except TextDetectorError as error:
             LOG.warning('structure worker failed: %s', error)
             tables, record = self.find_page_tables(image, lines)
@@ -330,7 +337,7 @@ class Processor:
                           for region in regions]
         record = {'mode': 'model', 'tables': len(kept), 'rejected': rejected,
                   'grids': [[t['rows'], t['cols']] for t in kept], 'regions': [r['label'] for r in regions],
-                  'figures': len(figures), 'lines_cut': cut, 'ms': round((time.perf_counter() - started) * 1000, 1)}
+                  'figures': len(figures), 'lines_cut': cut, 'tables_second_image': second, 'ms': round((time.perf_counter() - started) * 1000, 1)}
         found = {'figures': figures, 'columns': None, 'layout': {}, 'regions': public_regions, 'record': record}
         return [table_adapter.public(t) for t in kept], found, record, lines
 
@@ -529,7 +536,8 @@ class Processor:
         else:
             table_image = cv2.warpPerspective(rectified, deskew_matrix, (w, h), borderValue=(255, 255, 255))
         if self.layout_config().get('mode') == 'model':
-            tables, found, layout_record, lines = self.find_page_structure(table_image, selected, lines, polys)
+            tables, found, layout_record, lines = self.find_page_structure(
+                table_image, selected, lines, polys, alt_image=selected if table_image is not selected else None)
             page_warnings += layout_record.pop('warnings', [])
         else:
             tables, layout_record = self.find_page_tables(table_image, lines)

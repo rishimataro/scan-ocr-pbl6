@@ -160,6 +160,10 @@ def grid_from_cells(cells):
                 owner[r][c] = len(spans)
                 spans.append((r, c, 1, 1))
     filled = len(spans) - placed
+    if placed < len(cells) or filled:
+        ranked = _grid_by_column_order(boxes, scores, vs, row_shape, col_shape, table)
+        if ranked is not None:
+            return ranked
     table['stats'] = {'detected': len(cells), 'placed': placed, 'filled': filled}
     if (len(cells) - placed) / len(cells) > MAX_DROPPED or filled / (rows * cols) > MAX_FILLED:
         table['status'] = 'needs_review'
@@ -171,6 +175,109 @@ def grid_from_cells(cells):
             for cc in range(c, c + cs):
                 table['owner'][rr][cc] = index
     return table
+
+
+DUPLICATE_IOU = 0.7      # two detected boxes this alike are one cell (the higher score is kept)
+ROW_OVERLAP = 0.25       # the k-th cells of neighbouring columns share at least this share of the lower one's height
+
+
+def _iou(a, b):
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    if w <= 0 or h <= 0:
+        return 0.0
+    inter = w * h
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
+
+
+def _grid_by_column_order(boxes, scores, vs, row_shape, col_shape, base):
+    """Second grid for a table with no merged cells whose rows bend too sharply for one shared tilt + bend (a
+    creased page): every column holds one cell per row, so the k-th cell from the top of a column is row k.
+    Each row ruling is then fitted on its own through the column centres. None unless every cell spans one
+    column, every column has the same count, the k-th cells of neighbouring columns overlap in height,
+    and every cell's centre lands in its own slot."""
+    kept = []
+    for index in np.argsort(-scores):
+        if all(_iou(boxes[index], boxes[k]) < DUPLICATE_IOU for k in kept):
+            kept.append(int(index))
+    cols = len(vs) - 1
+    columns = [[] for _ in range(cols)]
+    for index in kept:
+        x0, y0, x1, y1 = boxes[index]
+        _top, _bottom, left, right = _corrected(boxes[index], row_shape, col_shape)
+        cy = (y0 + y1) / 2
+        c0, c1 = _nearest(vs, cy, left), _nearest(vs, cy, right)
+        if c1 - c0 != 1:
+            return None
+        columns[c0].append(index)
+    rows = len(columns[0])
+    if rows < 2 or any(len(column) != rows for column in columns):
+        return None
+    for column in columns:
+        column.sort(key=lambda k: boxes[k, 1] + boxes[k, 3])
+    for a, b in zip(columns, columns[1:]):
+        for r in range(rows):
+            top, bottom = max(boxes[a[r], 1], boxes[b[r], 1]), min(boxes[a[r], 3], boxes[b[r], 3])
+            low = min(boxes[a[r], 3] - boxes[a[r], 1], boxes[b[r], 3] - boxes[b[r], 1])
+            if bottom - top < ROW_OVERLAP * low:
+                return None                       # e.g. one column misses its top cell, another its bottom one
+    # a box is axis-aligned around a slanted cell: inside one column a shared border runs from the lower cell's
+    # top (its highest point) to the upper cell's bottom (its lowest), so their middle is the border at the
+    # column centre; the outer borders are moved by half the slant measured on the nearest inner border.
+    xs, ys = [], [[] for _ in range(rows + 1)]
+    for column in columns:
+        top, bottom = boxes[column, 1], boxes[column, 3]
+        xs.append(float((boxes[column, 0].mean() + boxes[column, 2].mean()) / 2))
+        slant = np.maximum(bottom[:-1] - top[1:], 0.0)
+        ys[0].append(float(top[0] + slant[0] / 2))
+        for r in range(1, rows):
+            ys[r].append(float((bottom[r - 1] + top[r]) / 2))
+        ys[rows].append(float(bottom[-1] - slant[-1] / 2))
+    xs = np.array(xs)
+    lo, hi = float(boxes[kept, 0].min()), float(boxes[kept, 2].max())
+    hs = [table_adapter._rule(xs, np.array(y), cols >= 4, lo, hi) for y in ys]
+    corners = [table_adapter._cross(h, v) for h in (hs[0], hs[-1]) for v in (vs[0], vs[-1])]
+    table = {**{k: v for k, v in base.items() if k not in ('cells', 'owner', 'stats')},
+             'bbox': [min(p[0] for p in corners), min(p[1] for p in corners),
+                      max(p[0] for p in corners), max(p[1] for p in corners)],
+             'rows': rows, 'cols': cols, 'status': 'valid', 'h_rules': hs, 'v_rules': vs, 'grid': 'column_order'}
+    table['owner'] = [[r * cols + c for c in range(cols)] for r in range(rows)]
+    for c, column in enumerate(columns):
+        for r, index in enumerate(column):
+            x0, y0, x1, y1 = boxes[index]
+            if table_adapter._slot(table, (x0 + x1) / 2, (y0 + y1) / 2) != (r, c):
+                return None
+    table['cells'] = [table_adapter._cell(table, r, c, 1, 1) for r in range(rows) for c in range(cols)]
+    table['stats'] = {'detected': len(boxes), 'placed': len(kept), 'filled': 0}
+    if (len(boxes) - len(kept)) / len(boxes) > MAX_DROPPED:
+        table['status'] = 'needs_review'
+    return table
+
+
+def grid_fit(table):
+    """Share of detected cells the grid placed, less the share of slots it had to fill: 1.0 is a perfect fit."""
+    stats = table.get('stats') or {}
+    if not stats.get('detected'):
+        return 1.0
+    return stats['placed'] / stats['detected'] - stats['filled'] / max(1, table['rows'] * table['cols'])
+
+
+def imperfect(tables):
+    return any(grid_fit(t) < 1.0 for t in tables)
+
+
+def pick_tables(first, second):
+    """Grids found on two images of one page: each grid of the first is swapped for the second's grid over the
+    same place (bbox IoU over 0.5) when that one fits its cells better. -> (tables, how many swapped)."""
+    out, swapped = [], 0
+    for table in first:
+        best = max(second, key=lambda t: _iou(t['bbox'], table['bbox']), default=None)
+        if best is not None and _iou(best['bbox'], table['bbox']) > 0.5 and grid_fit(best) > grid_fit(table):
+            out.append(best)
+            swapped += 1
+        else:
+            out.append(table)
+    return out, swapped
 
 
 def split_across_cells(table, box):

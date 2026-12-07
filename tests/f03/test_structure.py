@@ -117,6 +117,53 @@ class GridTests(unittest.TestCase):
     def test_too_few_cells_is_no_table(self):
         self.assertIsNone(structure.grid_from_cells([[0, 0, 10, 10, 0.9]]))
 
+    def test_kinked_table_rows_follow_each_column(self):
+        """Cell boxes the detector gave on the flattened page of demo photo 3029 (4 x 6, no merged cells). The
+        paper is creased: the rows drop by about 0.1 px per px over the two left columns and run flat on the
+        right, which no single tilt + bend fits, so the shared-shape grid put the left columns one row low.
+        Every column holds one cell per row, so the k-th cell from the top of each column is row k."""
+        cells = [  # exact worker output: rounding these to 0.1 px is enough to flip the shared-shape search
+            [207.80997467041016, 598.1849250793457, 312.2555389404297, 661.6809310913086, 0.9678], [311.5943603515625, 569.1359672546387, 598.295654296875, 651.8242568969727, 0.9673],
+            [696.2354736328125, 566.619010925293, 848.0806274414062, 622.3302764892578, 0.962], [847.249755859375, 557.8446674346924, 962.2402954101562, 618.1779479980469, 0.9602],
+            [209.60271072387695, 721.7098236083984, 310.3395080566406, 770.3771667480469, 0.9586], [598.2198181152344, 568.9231815338135, 696.6171264648438, 622.5178680419922, 0.9579],
+            [309.4984893798828, 691.9123077392578, 596.5986022949219, 757.9472351074219, 0.9575], [310.7951354980469, 621.2296981811523, 597.692138671875, 686.8079376220703, 0.9564],
+            [209.18255615234375, 687.1625823974609, 310.4298400878906, 732.0917510986328, 0.9558], [208.67678451538086, 652.3056945800781, 311.29383850097656, 696.1787414550781, 0.9539],
+            [310.35401916503906, 656.0520935058594, 597.1420593261719, 721.5042572021484, 0.9526], [846.9263916015625, 609.7440948486328, 961.913330078125, 653.4341201782227, 0.9496],
+            [694.1893310546875, 691.2335968017578, 846.2559814453125, 728.1142272949219, 0.9494], [158.45752239227295, 607.841381072998, 208.33523178100586, 662.0561141967773, 0.9494],
+            [695.21533203125, 654.1017456054688, 846.970947265625, 692.3073120117188, 0.9488], [597.6966857910156, 621.474479675293, 696.28662109375, 656.8485488891602, 0.9481],
+            [695.9901123046875, 618.8862152099609, 847.635986328125, 656.635871887207, 0.9474], [596.9483337402344, 656.3398742675781, 695.5975952148438, 692.5136871337891, 0.9464],
+            [846.4764404296875, 645.6922225952148, 961.0616455078125, 690.7180938720703, 0.9462], [845.9822387695312, 684.8439025878906, 960.36328125, 728.1319885253906, 0.946],
+            [596.1488647460938, 692.1359252929688, 694.7176513671875, 727.9881896972656, 0.9447], [159.26514148712158, 661.7673492431641, 208.90824127197266, 697.2397766113281, 0.9358],
+            [161.0916872024536, 732.4053192138672, 210.28475189208984, 774.4427642822266, 0.935], [160.30514907836914, 696.3414764404297, 209.4554672241211, 733.8170623779297, 0.9309],
+        ]
+        table = structure.grid_from_cells(cells)
+        self.assertEqual((table['rows'], table['cols'], table['status']), (4, 6, 'valid'))
+        self.assertEqual(table['stats'], {'detected': 24, 'placed': 24, 'filled': 0})
+        for x0, y0, x1, y1, _s in cells:            # a text line at each detected cell's centre lands in that cell
+            hit = table_adapter.assign_lines([table], [[x0 + 8, (y0 + y1) / 2 - 6, x1 - 8, (y0 + y1) / 2 + 6]])[0]
+            cell = table['cells'][hit[1]]
+            column = sorted(c for c in cells if abs(c[0] - x0) < 20)
+            self.assertEqual(cell['row'], sorted(c[1] for c in column).index(y0))
+
+    def test_synthetic_kinked_grid(self):
+        """A grid whose rows drop steeply left of x=300 and are flat right of it (a crease)."""
+        xs, ys = [100, 160, 300, 500, 620, 760], [200, 240, 275, 310, 345]
+        drop = lambda x: 0.11 * max(0.0, 300 - x)
+        cells = []
+        for r in range(len(ys) - 1):
+            for c in range(len(xs) - 1):
+                ends = [drop(x) for x in np.linspace(xs[c], xs[c + 1], 9)]
+                cells.append([xs[c], ys[r] + min(ends), xs[c + 1], ys[r + 1] + max(ends), 0.9])
+        table = structure.grid_from_cells(cells)
+        self.assertEqual((table['rows'], table['cols'], table['status']), (4, 5, 'valid'))
+        self.assertEqual(table['stats']['placed'], 20)
+
+    def test_column_order_is_not_used_when_a_cell_spans_columns(self):
+        """With a merged cell the k-th cell of a column is not row k; the shared-shape grid stays."""
+        table = structure.grid_from_cells(grid_cells(XS, YS, merges=[(0, 2, 1, 2)]))
+        self.assertIn((0, 2, 1, 2), spans(table))
+        self.assertEqual((table['rows'], table['cols']), (3, 4))
+
 
 class StraddleTests(unittest.TestCase):
     def test_line_across_a_column_ruling_is_cut_there(self):

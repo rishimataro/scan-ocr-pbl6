@@ -229,6 +229,46 @@ class StructureStageTests(unittest.TestCase):
         self.assertTrue(all('height' in l for l in lines))
         self.assertEqual(proc.layout_warning(), 'layout_model')
 
+    def test_a_grid_that_misses_cells_is_found_again_on_the_enhanced_page(self):
+        """Cells are found on the page before enhancement; when that grid does not place every detected cell the
+        enhanced page is asked too, and the grid placing the larger share of its cells is kept (photo 3032: the
+        first column was missed on the unenhanced page)."""
+        proc = processor(layout=model_layout(extra_args=['--miss-column-when-bright']))
+        proc._recognizer = EchoRecognizer()
+        try:
+            img, lines, polys = self.page()
+            enhanced = np.full_like(img, 200)
+            tables, _found, record, _lines = proc.find_page_structure(img, enhanced, lines, polys, alt_image=enhanced)
+        finally:
+            proc.close()
+        self.assertEqual((tables[0]['rows'], tables[0]['cols']), (3, 4))
+        self.assertEqual(record['tables_second_image'], 1)
+
+    def test_a_grid_that_places_every_cell_is_not_looked_for_again(self):
+        proc = processor(layout=model_layout(extra_args=['--miss-column-when-bright']))
+        proc._recognizer = EchoRecognizer()
+        try:
+            img, lines, polys = self.page()
+            first = np.full_like(img, 200)
+            tables, _found, record, _lines = proc.find_page_structure(first, first, lines, polys,
+                                                                      alt_image=np.full_like(img, 255))
+        finally:
+            proc.close()
+        self.assertEqual((tables[0]['rows'], tables[0]['cols']), (3, 4))
+        self.assertEqual(record['tables_second_image'], 0)
+
+    def test_the_second_grid_is_kept_only_when_it_places_more(self):
+        """Both pages miss the column: the first grid stays."""
+        proc = processor(layout=model_layout(extra_args=['--miss-column-when-bright']))
+        proc._recognizer = EchoRecognizer()
+        try:
+            img, lines, polys = self.page()
+            tables, _found, record, _lines = proc.find_page_structure(img, img, lines, polys, alt_image=img.copy())
+        finally:
+            proc.close()
+        self.assertEqual(tables[0]['cols'], 3)
+        self.assertEqual(record['tables_second_image'], 0)
+
     def test_worker_failure_falls_back_to_the_heuristics_with_a_warning(self):
         proc = processor(layout=model_layout(script=str(FAKE_STRUCTURE), extra_args=['--error'], tables='ruled'))
         try:
