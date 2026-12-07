@@ -181,11 +181,14 @@ def grid_from_cells(cells):
                 owner[r][c] = len(spans)
                 spans.append((r, c, 1, 1))
     filled = len(spans) - placed
+    table['stats'] = {'detected': len(cells), 'placed': placed, 'filled': filled}
     if placed < len(cells) or filled:
         ranked = _grid_by_column_order(boxes, scores, vs, row_shape, col_shape, table)
         if ranked is not None:
             return ranked
-    table['stats'] = {'detected': len(cells), 'placed': placed, 'filled': filled}
+        linked = _grid_by_linked_edges(boxes, scores, vs, row_shape, col_shape, table)
+        if linked is not None and grid_fit(linked) > grid_fit(table):
+            return linked
     if (len(cells) - placed) / len(cells) > MAX_DROPPED or filled / (rows * cols) > MAX_FILLED:
         table['status'] = 'needs_review'
     spans.sort()
@@ -211,16 +214,21 @@ def _iou(a, b):
     return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
 
 
+def _distinct(boxes, scores):
+    kept = []
+    for index in np.argsort(-scores):
+        if all(_iou(boxes[index], boxes[k]) < DUPLICATE_IOU for k in kept):
+            kept.append(int(index))
+    return kept
+
+
 def _grid_by_column_order(boxes, scores, vs, row_shape, col_shape, base):
     """Second grid for a table with no merged cells whose rows bend too sharply for one shared tilt + bend (a
     creased page): every column holds one cell per row, so the k-th cell from the top of a column is row k.
     Each row ruling is then fitted on its own through the column centres. None unless every cell spans one
     column, every column has the same count, the k-th cells of neighbouring columns overlap in height,
     and every cell's centre lands in its own slot."""
-    kept = []
-    for index in np.argsort(-scores):
-        if all(_iou(boxes[index], boxes[k]) < DUPLICATE_IOU for k in kept):
-            kept.append(int(index))
+    kept = _distinct(boxes, scores)
     cols = len(vs) - 1
     columns = [[] for _ in range(cols)]
     for index in kept:
@@ -272,6 +280,269 @@ def _grid_by_column_order(boxes, scores, vs, row_shape, col_shape, base):
     table['stats'] = {'detected': len(boxes), 'placed': len(kept), 'filled': 0}
     if (len(boxes) - len(kept)) / len(boxes) > MAX_DROPPED:
         table['status'] = 'needs_review'
+    return table
+
+
+LINK_GAP = 0.5           # cell edges closer than this share of the smaller cell (or of a row) are one border
+
+
+def _column_borders(boxes, members, gap):
+    """The row borders down one column, top to bottom: [(height at the column centre, slant, [(box, side), ...])].
+    A box is axis-aligned around a slanted cell, so the bottom of a cell and the top of the next one overlap by
+    the slant across the column: they are one border, at the middle of the two, unless a gap over half of `gap`
+    lies between them (a row with no cell in this column). An unshared top or bottom moves in by half the
+    slant of the nearest shared border. A cell whose centre is within `gap` of the one above is left out (placed
+    later, or dropped as a duplicate)."""
+    chain = []
+    for index in sorted(members, key=lambda k: boxes[k, 1] + boxes[k, 3]):
+        if chain and (boxes[index, 1] + boxes[index, 3]) / 2 - (boxes[chain[-1], 1] + boxes[chain[-1], 3]) / 2 < gap:
+            continue
+        chain.append(index)
+    borders = []
+    for k, index in enumerate(chain):
+        top = float(boxes[index, 1])
+        bottom = float(boxes[chain[k - 1], 3]) if k else None
+        if bottom is not None and top - bottom < gap / 2:
+            borders[-1] = ((bottom + top) / 2, max(bottom - top, 0.0), borders[-1][2] + [(index, 0)])
+        else:
+            borders.append((top, None, [(index, 0)]))
+        borders.append((float(boxes[index, 3]), None, [(index, 1)]))
+    known = [k for k, (_y, slant, _nodes) in enumerate(borders) if slant is not None]
+    out = []
+    for k, (y, slant, nodes) in enumerate(borders):
+        if slant is None:
+            slant = borders[min(known, key=lambda j: abs(j - k))][1] if known else 0.0
+            y = y + slant / 2 if nodes[0][1] == 0 else y - slant / 2
+        out.append((y, slant, nodes))
+    return out
+
+
+def _ends(column, sign):
+    """Heights of a column's borders at its left and right edge; sign +1: the left end is the lower one."""
+    return ([y + sign * slant / 2 for y, slant, _n in column], [y - sign * slant / 2 for y, slant, _n in column])
+
+
+def _slant_sign(columns, c):
+    """Which end of column c's slanted borders is the lower one: the side whose ends meet the neighbouring
+    columns' borders more closely."""
+    def miss(sign):
+        left, right = _ends(columns[c], sign)
+        cost = 0.0
+        for ends, k in ((left, c - 1), (right, c + 1)):
+            if 0 <= k < len(columns) and columns[k] and ends:
+                there = np.array([y for y, _s, _n in columns[k]])
+                cost += sum(float(np.min(np.abs(there - y))) for y in ends)
+        return cost
+    return 1.0 if miss(1.0) <= miss(-1.0) else -1.0
+
+
+def _align(a, b, skip):
+    """Pairs (i, j) of border heights a (one column's right edge) and b (the next column's left edge) that are one
+    row border, in order. The two can still differ (a crease between them, a box edge off its ruling), so a
+    pairing is scored by how much that difference changes from one pair to the next; a border left unpaired (a
+    merged cell on one side) costs `skip`."""
+    n, m = len(a), len(b)
+    if not n or not m:
+        return []
+    drift = np.array([[a[i] - b[j] for j in range(m)] for i in range(n)])
+    best = np.full((n, m), np.inf)
+    back = {}
+    for i in range(n):
+        for j in range(m):
+            if abs(drift[i, j]) > 3 * skip:
+                continue
+            cost, came = skip * (i + j) + abs(drift[i, j]) / 2, None
+            for p in range(i):
+                for q in range(j):
+                    if not np.isfinite(best[p, q]):
+                        continue
+                    change = abs(drift[i, j] - drift[p, q])
+                    if change > skip:
+                        continue
+                    value = best[p, q] + change + skip * (i - p - 1 + j - q - 1)
+                    if value < cost:
+                        cost, came = value, (p, q)
+            best[i, j] = cost
+            back[(i, j)] = came
+    total = best + skip * ((n - 1 - np.arange(n))[:, None] + (m - 1 - np.arange(m))[None, :])
+    if not np.isfinite(total).any() or total.min() >= skip * (n + m):
+        return []
+    at = tuple(int(v) for v in np.unravel_index(int(np.argmin(total)), total.shape))
+    pairs = []
+    while at is not None:
+        pairs.append(at)
+        at = back[at]
+    return pairs[::-1]
+
+
+def _row_order(level, after):
+    """Rulings top to bottom: each below every ruling above it in some column; ties by mean height. None on a
+    cycle."""
+    waiting = {g: 0 for g in level}
+    for g in level:
+        for h in after[g]:
+            waiting[h] += 1
+    ready = [g for g in level if not waiting[g]]
+    order = []
+    while ready:
+        ready.sort(key=lambda g: -np.mean(list(level[g].values())))
+        g = ready.pop()
+        order.append(g)
+        for h in after[g]:
+            waiting[h] -= 1
+            if not waiting[h]:
+                ready.append(h)
+    return order if len(order) == len(level) else None
+
+
+def _ruling_heights(order, level, cols):
+    """Height of every ruling at every column centre. Where a merged cell hides a ruling in a column, its height
+    is copied from the nearest column that has it, shifted as much as the nearest ruling (in order) seen in
+    both columns."""
+    rank = {g: k for k, g in enumerate(order)}
+    ys = np.zeros((len(order), cols))
+    for g in order:
+        for c in range(cols):
+            if c in level[g]:
+                ys[rank[g], c] = level[g][c]
+                continue
+            source = min(level[g], key=lambda d: (abs(d - c), d))
+            shared = [h for h in order if c in level[h] and source in level[h]]
+            ys[rank[g], c] = level[g][source]
+            if shared:
+                ref = min(shared, key=lambda h: abs(rank[h] - rank[g]))
+                ys[rank[g], c] += level[ref][c] - level[ref][source]
+    return ys
+
+
+def _grid_by_linked_edges(boxes, scores, vs, row_shape, col_shape, base):
+    """Third grid, for a creased page whose table also has merged cells (IMG_3033: neither one shared tilt +
+    bend nor the k-th cell of each column fits). Down every column the borders between single-column cells are
+    listed; the borders of neighbouring columns are paired in order (_align); paired borders are one row
+    ruling, fitted through its height at each column centre (copied from the nearest column, shifted by a
+    neighbouring ruling both share, where a merged cell hides it). Cells spanning columns are then placed on
+    the rulings nearest their top and bottom. None when the rulings cannot be put in one top-to-bottom order."""
+    kept = _distinct(boxes, scores)
+    cols = len(vs) - 1
+    heights = boxes[kept, 3] - boxes[kept, 1]
+    gap = LINK_GAP * float(np.median(heights))
+    span = {}
+    for index in kept:
+        _top, _bottom, left, right = _corrected(boxes[index], row_shape, col_shape)
+        cy = (boxes[index, 1] + boxes[index, 3]) / 2
+        c0, c1 = _nearest(vs, cy, left), _nearest(vs, cy, right)
+        if c1 > c0:
+            span[index] = (c0, c1)
+    columns = [_column_borders(boxes, [k for k, (c0, c1) in span.items() if c1 - c0 == 1 and c0 == c], gap)
+               for c in range(cols)]
+    parent = {}
+
+    def find(node):
+        parent.setdefault(node, node)
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    def union(a, b):
+        parent[find(a)] = find(b)
+    for column in columns:
+        for _y, _s, nodes in column:
+            for node in nodes:
+                union(node, nodes[0])
+    signs = [_slant_sign(columns, c) for c in range(cols)]
+    for c in range(cols - 1):
+        right = _ends(columns[c], signs[c])[1]
+        left = _ends(columns[c + 1], signs[c + 1])[0]
+        for i, j in _align(right, left, gap):
+            union(columns[c][i][2][0], columns[c + 1][j][2][0])
+    groups = {}
+    for c, column in enumerate(columns):
+        for y, _s, nodes in column:
+            groups.setdefault(find(nodes[0]), {}).setdefault(c, []).append(y)
+    if len(groups) < 2:
+        return None
+    level = {g: {c: float(np.mean(v)) for c, v in by.items()} for g, by in groups.items()}
+    after = {g: set() for g in groups}
+    for column in columns:
+        for (_y0, _s0, upper), (_y1, _s1, lower) in zip(column, column[1:]):
+            g0, g1 = find(upper[0]), find(lower[0])
+            if g0 == g1:
+                return None
+            after[g0].add(g1)
+    while True:
+        order = _row_order(level, after)
+        if order is None:
+            return None                           # a border both above and below another: no row order
+        ys = _ruling_heights(order, level, cols)
+        # one ruling cut in two where merged cells hide it on the columns between (the top of a two-row header
+        # under a cell spanning columns): neighbours in the order, on no common column, at one height
+        join = next((k for k in range(len(order) - 1) if not set(level[order[k]]) & set(level[order[k + 1]])
+                     and float(np.mean(np.abs(ys[k] - ys[k + 1]))) < gap), None)
+        if join is None:
+            break
+        keep, gone = order[join], order[join + 1]
+        level[keep].update(level.pop(gone))
+        after[keep] |= after.pop(gone)
+        for g in after:
+            if gone in after[g]:
+                after[g].discard(gone)
+                after[g].add(keep)
+        parent[gone] = keep
+    if cols > 1 and any(len(level[g]) < 2 for g in order):
+        return None                               # a border no neighbouring column has: a stray box, not a row
+    rank = {g: k for k, g in enumerate(order)}
+    rows = len(order) - 1
+    if rows < 1 or rows * cols < 2:
+        return None
+    mid_y = float(np.mean(boxes[kept, 1] + boxes[kept, 3])) / 2
+    xs = np.array([(table_adapter._at(vs[c], mid_y) + table_adapter._at(vs[c + 1], mid_y)) / 2 for c in range(cols)])
+    lo, hi = float(boxes[kept, 0].min()), float(boxes[kept, 2].max())
+    hs = [table_adapter._rule(xs, ys[k], cols >= 4, lo, hi) for k in range(len(order))]
+    corners = [table_adapter._cross(h, v) for h in (hs[0], hs[-1]) for v in (vs[0], vs[-1])]
+    table = {**{k: v for k, v in base.items() if k not in ('cells', 'owner', 'stats')},
+             'bbox': [min(p[0] for p in corners), min(p[1] for p in corners),
+                      max(p[0] for p in corners), max(p[1] for p in corners)],
+             'rows': rows, 'cols': cols, 'status': 'valid', 'h_rules': hs, 'v_rules': vs, 'grid': 'linked_edges'}
+    linked = {}
+    for column in columns:
+        for _y, _s, nodes in column:
+            for index, side in nodes:
+                linked[(index, side)] = rank[find(nodes[0])]
+    owner = [[None] * cols for _ in range(rows)]
+    spans = []
+    for index in sorted(span, key=lambda k: -scores[k]):
+        c0, c1 = span[index]
+        if (index, 0) in linked and (index, 1) in linked:
+            r0, r1 = linked[(index, 0)], linked[(index, 1)]
+        else:                                     # spans columns, or left out of its column's chain
+            r0 = int(np.argmin(np.abs(ys[:, c0:c1].min(axis=1) - boxes[index, 1])))
+            r1 = int(np.argmin(np.abs(ys[:, c0:c1].max(axis=1) - boxes[index, 3])))
+        if r1 <= r0:
+            continue
+        slots = [(r, c) for r in range(r0, r1) for c in range(c0, c1)]
+        if any(owner[r][c] is not None for r, c in slots):
+            continue
+        for r, c in slots:
+            owner[r][c] = len(spans)
+        spans.append((r0, c0, r1 - r0, c1 - c0))
+    placed = len(spans)
+    for r in range(rows):
+        for c in range(cols):
+            if owner[r][c] is None:
+                owner[r][c] = len(spans)
+                spans.append((r, c, 1, 1))
+    filled = len(spans) - placed
+    table['stats'] = {'detected': len(boxes), 'placed': placed, 'filled': filled}
+    if (len(boxes) - placed) / len(boxes) > MAX_DROPPED or filled / (rows * cols) > MAX_FILLED:
+        table['status'] = 'needs_review'
+    spans.sort()
+    table['cells'] = [table_adapter._cell(table, r, c, rs, cs) for r, c, rs, cs in spans]
+    table['owner'] = [[None] * cols for _ in range(rows)]
+    for index, (r, c, rs, cs) in enumerate(spans):
+        for rr in range(r, r + rs):
+            for cc in range(c, c + cs):
+                table['owner'][rr][cc] = index
     return table
 
 

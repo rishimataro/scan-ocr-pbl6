@@ -175,6 +175,37 @@ class GridTests(unittest.TestCase):
         self.assertEqual((table['rows'], table['cols'], table['status']), (4, 5, 'valid'))
         self.assertEqual(table['stats']['placed'], 20)
 
+    def test_creased_table_with_merged_cells_links_row_edges_column_to_column(self):
+        """IMG_3033: a creased page under a wide name column. Left of it every row ruling drops by a share of the
+        distance to the crease that grows down the page (20 px at the first data row, 45 px at the bottom), so no
+        shared tilt + bend fits; and the two-row header, a section row and merged header cells keep the k-th
+        cell of a column from being row k. Rows are found by linking cell edges from column to column."""
+        xs = [40, 80, 170, 640, 700, 760, 820, 880, 940, 1000, 1170, 1240, 1320]
+        ys = [40, 82, 125, 170] + [212 + 42 * k for k in range(9)]
+        drop = lambda r, x: (0.02 + 0.005 * r) * max(0.0, 640 - x)
+        cols = len(xs) - 1
+
+        def box(r, c, rs, cs):
+            tops = [ys[r] + drop(r, x) for x in np.linspace(xs[c], xs[c + cs], 9)]
+            bottoms = [ys[r + rs] + drop(r + rs, x) for x in np.linspace(xs[c], xs[c + cs], 9)]
+            return [xs[c], min(tops), xs[c + cs], max(bottoms), 0.9]
+        merges = [(0, c, 2, 1) for c in (0, 1, 2, 3, 4, 5, 11)] + [(0, 6, 1, 3), (0, 9, 1, 2), (2, 1, 1, cols - 1)]
+        taken = {(r + i, c + j) for r, c, rs, cs in merges for i in range(rs) for j in range(cs)} | {(2, 0)}
+        cells = [box(*m) for m in merges]
+        cells += [box(r, c, 1, 1) for r in range(len(ys) - 1) for c in range(cols) if (r, c) not in taken]
+        table = structure.grid_from_cells(cells)
+        self.assertEqual((table['rows'], table['cols']), (12, 12))
+        self.assertEqual(table['stats'], {'detected': len(cells), 'placed': len(cells), 'filled': 1})
+        self.assertTrue(structure.accept(table)[0])
+        for merge in merges:
+            self.assertIn(merge, spans(table))
+        for r in range(3, 12):                       # a text line in the middle of each data cell lands in it
+            for c in range(cols):
+                x = (xs[c] + xs[c + 1]) / 2
+                y = (ys[r] + ys[r + 1]) / 2 + drop(r, x)
+                hit = table_adapter.assign_lines([table], [[x - 8, y - 5, x + 8, y + 5]])[0]
+                self.assertEqual((table['cells'][hit[1]]['row'], table['cells'][hit[1]]['col']), (r, c))
+
     def test_column_order_is_not_used_when_a_cell_spans_columns(self):
         """With a merged cell the k-th cell of a column is not row k; the shared-shape grid stays."""
         table = structure.grid_from_cells(grid_cells(XS, YS, merges=[(0, 2, 1, 2)]))
