@@ -52,8 +52,9 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual(len(out),1)
         self.assertEqual([l['text_raw'] for l in out[0]['lines']],['read(value);','// '+PROSE,'}'])
 
-    def test_code_like_text_outside_algorithm_is_unchanged(self):
-        elements=[para('a',[line(100,400,200)],['read(value);'])]
+    def test_inline_code_mention_outside_algorithm_is_unchanged(self):
+        # O4 now recognizes standalone statements; an inline prose mention stays prose.
+        elements=[para('a',[line(100,800,200)],['Please use read(value); after checking the input.'])]
         self.assertEqual(self.merge(elements,[{'label':'text','bbox':[0,0,1000,1000]}]),elements)
 
     def test_short_prose_with_colon_does_not_become_singleton_code(self):

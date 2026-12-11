@@ -17,7 +17,7 @@ import re
 
 import numpy as np
 
-from . import paragraph_style
+from . import code_fallback, paragraph_style
 
 CODE_LABELS = ('algorithm',)
 FONT = 'Courier New'
@@ -180,7 +180,7 @@ def _comment_lines(elements, regions, mapping):
 def merge(elements, regions, region_of_element, height):
     """The page's elements with each run of code paragraphs merged into one keep_lines element."""
     if not regions:
-        return elements
+        return code_fallback.apply(elements, regions, region_of_element)
     boxes = [line['bbox'] for e in elements if e['kind'] in ('paragraph', 'heading', 'title')
              for line in e.get('lines') or ()]
     if not boxes:
@@ -219,5 +219,5 @@ def merge(elements, regions, region_of_element, height):
     # reorder existing source lines, retain the previous grouping for this page.
     sequence = lambda es: [l['line_id'] for e in es for l in e.get('lines') or ()]
     if sequence(out) != sequence(baseline):
-        return baseline
-    return out
+        return code_fallback.apply(baseline, regions, region_of_element)
+    return code_fallback.apply(out, regions, region_of_element)
