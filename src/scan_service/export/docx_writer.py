@@ -169,6 +169,9 @@ def _layout(paragraph, element):
         paragraph.paragraph_format.first_line_indent = Pt(min(style['first_line_indent_pt'], TEXT_WIDTH_PT * 0.5))
     if style.get('right_indent_pt'):
         paragraph.paragraph_format.right_indent = Pt(min(style['right_indent_pt'], TEXT_WIDTH_PT * 0.8))
+    for key, attr in (('spacing_before_pt', 'space_before'), ('spacing_after_pt', 'space_after')):
+        if style.get(key) is not None:
+            setattr(paragraph.paragraph_format, attr, Pt(style[key]))
 
 
 def _running(section, elements, flagged, low_confidence_threshold):
