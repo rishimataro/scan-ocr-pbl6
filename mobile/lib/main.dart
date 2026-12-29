@@ -99,6 +99,7 @@ class DocScanApp extends StatelessWidget {
         onOpenSaved: (context, scan, export) =>
             _open(context, store, scan.pages, saved: scan, export: export),
         pending: PendingStore(),
+        onScanStart: api.wake,
         onResume: (context, job) => _open(context, store, job.pages, resume: job),
       ),
     );

@@ -14,26 +14,62 @@ import numpy as np
 SOS, EOS = 1, 2
 SPECIAL_MAX = 3            # vocab ids 0..3 are pad/go/eos/mask
 MAX_DECODE_LENGTH = 128    # same as src/deployed_vietocr.py
+DECODE_TOGETHER = 16       # width groups decoded in one go
 
 
-def greedy_decode(model, img, max_seq_length=MAX_DECODE_LENGTH):
-    """Token-for-token equivalent of vietocr.tool.translate.translate (greedy), keeping tensors on device.
-
-    Returns (tokens N x T numpy, probs N x T numpy)."""
+def _next_logits(language_model, tokens, memory, visible, cache):
+    """LanguageTransformer.forward_decoder for the last position only. `cache` keeps each layer's keys and values."""
     import torch
-    from torch.nn.functional import softmax
+    from torch.nn.functional import linear, scaled_dot_product_attention
+
+    def project(attention, x, part):            # 0 query, 1 key, 2 value -> N x heads x T x size
+        rows = slice(part * attention.embed_dim, (part + 1) * attention.embed_dim)
+        out = linear(x, attention.in_proj_weight[rows], attention.in_proj_bias[rows])
+        return out.unflatten(-1, (attention.num_heads, -1)).permute(1, 2, 0, 3)
+
+    def attend(attention, x, keys, values, mask=None):
+        out = scaled_dot_product_attention(project(attention, x, 0), keys, values, attn_mask=mask)
+        return attention.out_proj(out.permute(2, 0, 1, 3).flatten(-2))
+    last = tokens.shape[0] - 1
+    x = language_model.embed_tgt(tokens[-1:]) * math.sqrt(language_model.d_model) + language_model.pos_enc.pe[last:last + 1]
+    decoder = language_model.transformer.decoder
+    for index, layer in enumerate(decoder.layers):          # post-norm layers, as nn.TransformerDecoderLayer.forward
+        own, cross = layer.self_attn, layer.multihead_attn
+        keys, values = project(own, x, 1), project(own, x, 2)
+        if index in cache:
+            old_keys, old_values, *seen = cache[index]
+            keys, values = torch.cat([old_keys, keys], dim=2), torch.cat([old_values, values], dim=2)
+        else:
+            seen = project(cross, memory, 1), project(cross, memory, 2)
+        cache[index] = keys, values, *seen
+        x = layer.norm1(x + attend(own, x, keys, values))
+        x = layer.norm2(x + attend(cross, x, *seen, mask=visible))
+        x = layer.norm3(x + layer._ff_block(x))
+    return language_model.fc(decoder.norm(x))[0]
+
+
+def greedy_decode(model, batches, max_seq_length=MAX_DECODE_LENGTH):
+    """Token-for-token equivalent of vietocr.tool.translate.translate (greedy), keeping tensors on device and the
+    attention keys and values of the characters already read (translate() computes them again for every character).
+
+    `batches`: image tensors, one per width. All their lines are decoded together; the padding that evens out their
+    lengths is masked. Returns (tokens N x T numpy, probs N x T numpy) in input order."""
+    import torch
+    from torch.nn.functional import pad, softmax
     model.eval()
     with torch.inference_mode():
-        src = model.cnn(img)
-        memory = model.transformer.forward_encoder(src)
-        n = img.shape[0]
-        tokens = torch.full((1, n), SOS, dtype=torch.long, device=img.device)
-        probs = [torch.ones(n, device=img.device)]
-        finished = torch.zeros(n, dtype=torch.bool, device=img.device)
-        length = 0
+        memories = [model.transformer.forward_encoder(model.cnn(img)) for img in batches]
+        longest = max(m.shape[0] for m in memories)
+        memory = torch.cat([pad(m, (0, 0, 0, 0, 0, longest - m.shape[0])) for m in memories], dim=1)
+        n, device = memory.shape[1], memory.device
+        lengths = torch.tensor([m.shape[0] for m in memories for _ in range(m.shape[1])], device=device)
+        visible = (torch.arange(longest, device=device) < lengths[:, None])[:, None, None]
+        tokens = torch.full((1, n), SOS, dtype=torch.long, device=device)
+        probs = [torch.ones(n, device=device)]
+        finished = torch.zeros(n, dtype=torch.bool, device=device)
+        length, cache = 0, {}
         while length <= max_seq_length and not bool(finished.all()):
-            output, memory = model.transformer.forward_decoder(tokens, memory)
-            last = softmax(output[:, -1, :].float(), dim=-1)
+            last = softmax(_next_logits(model.transformer, tokens, memory, visible, cache).float(), dim=-1)
             values, indices = torch.topk(last, 1, dim=-1)
             step = indices[:, 0]
             tokens = torch.cat([tokens, step[None, :]], dim=0)
@@ -95,20 +131,23 @@ class Recognizer:
         fast = self.fast_default if fast is None else fast
         results = [('', None)] * len(images)
         model, vocab = self.deployed.model, self.deployed.vocab
-        for group in self._buckets(images):
-            for start in range(0, len(group), self.batch):
-                part = group[start:start + self.batch]
-                batch = torch.stack([tensor for _, tensor in part]).to(self.device)
-                if fast:
-                    tokens, probs = greedy_decode(model, batch)
-                    confidences = [sequence_confidence(t, p) for t, p in zip(tokens, probs)]
-                else:
-                    with torch.inference_mode():
-                        tokens, char_probs = translate(batch, model, max_seq_length=MAX_DECODE_LENGTH)
-                    confidences = [None if not math.isfinite(float(c)) else round(float(c), 4) for c in char_probs]
-                texts = vocab.batch_decode(np.asarray(tokens).tolist())
-                for (index, _), text, confidence in zip(part, texts, confidences):
-                    results[index] = (text, confidence)
+        parts = [group[start:start + self.batch] for group in self._buckets(images)
+                 for start in range(0, len(group), self.batch)]
+        # lines of different widths go through the picture network apart but are decoded together
+        step = DECODE_TOGETHER if fast else 1
+        for start in range(0, len(parts), step):
+            chosen = parts[start:start + step]
+            batches = [torch.stack([tensor for _, tensor in part]).to(self.device) for part in chosen]
+            if fast:
+                tokens, probs = greedy_decode(model, batches)
+                confidences = [sequence_confidence(t, p) for t, p in zip(tokens, probs)]
+            else:
+                with torch.inference_mode():
+                    tokens, char_probs = translate(batches[0], model, max_seq_length=MAX_DECODE_LENGTH)
+                confidences = [None if not math.isfinite(float(c)) else round(float(c), 4) for c in char_probs]
+            texts = vocab.batch_decode(np.asarray(tokens).tolist())
+            for (index, _), text, confidence in zip([item for part in chosen for item in part], texts, confidences):
+                results[index] = (text, confidence)
         return results
 
     def read_boxes(self, img_bgr, boxes):

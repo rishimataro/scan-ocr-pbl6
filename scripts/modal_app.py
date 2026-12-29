@@ -12,6 +12,7 @@ WEIGHTS = ('models/retrain/m4_nafnet_all/best.pt', 'models/retrain/m4_nafnet_all
            'models/ocr/esp32_stage4/best_validation_metrics.json', 'models/dewarp/uvdoc_best_model.pkl')
 PADDLE_MODELS = ('models/text_det/PP-OCRv5_server_det', 'models/layout/PP-DocLayoutV3',
                  'models/table/RT-DETR-L_wired_table_cell_det')
+STUCK_SECONDS = 20 * 60       # no progress for this long: let Modal stop the container, the restart closes the job
 CODE = ('src', 'configs', 'assets/fonts', 'docs/requirements/contracts')
 
 image = (modal.Image.debian_slim(python_version='3.12')
@@ -48,14 +49,18 @@ def serve():
     from scan_service.config import Settings
 
     logging.basicConfig(level=logging.INFO)
-    api = create_app(Settings(data_dir=Path('/data')))
+    api = create_app(Settings(data_dir=Path('/data'), warm_up=True))
     url = serve.get_web_url()
 
     def stay_awake():
         """Modal stops a container without requests, so a running job calls its own address until it ends."""
+        store, seen, since = api.state.store, None, time.monotonic()
         while True:
             time.sleep(30)
-            if api.state.store.running_jobs() or api.state.store.queued_job_ids():
+            now = store.running_jobs(), store.queued_job_ids()
+            if now != seen:
+                seen, since = now, time.monotonic()
+            if any(now) and time.monotonic() - since < STUCK_SECONDS:
                 try:
                     urllib.request.urlopen(url, timeout=20).close()
                 except OSError:         # the 404 is expected; the request alone counts

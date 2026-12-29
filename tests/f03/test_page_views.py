@@ -1,6 +1,8 @@
 """APP-PREP-01: the server returns one page's image per processing step (cut/flattened/rotated, then M4 scan
 enhancement) so the app can show preprocessing. No model is loaded: the enhancer is a stand-in (invert)."""
 import sys
+import threading
+import time
 import unittest
 from unittest.mock import Mock
 
@@ -78,6 +80,50 @@ class PageImageApiTests(unittest.TestCase):
         self.assertEqual(first.content, second.content)
         exported, _ = write_image_export(ir, self.store.read_artifact, 'png', lambda image: 255 - image)
         np.testing.assert_array_equal(pixels(first.content), pixels(exported))
+
+    def test_exports_reuse_the_enhanced_picture_even_after_a_restart(self):
+        ir = self.processed()
+        shown = pixels(self.client.get(self.url('enhanced'), headers=self.headers).content)
+        app = create_app(self.store.settings, start_worker=False)       # the server slept and woke up again
+        processor, store = app.state.jobs.processor, app.state.store
+
+        def again(image):
+            raise AssertionError('enhanced twice')
+        processor.scan_enhancer = lambda: (again, 'm4')
+        revision = store.get_document(self.doc)['current_revision_id']
+        for fmt, kind in (('png', None), ('pdf', 'image'), ('pdf', 'searchable')):
+            job = store.create_job(self.doc, store.get_document(self.doc)['owner_id'], 'export',
+                                   {'revision_id': revision, 'format': fmt, 'mode': 'high_fidelity', 'pdf_kind': kind})
+            result = processor.export(job, Mock())
+            export = store.get_export(result['output_id'])
+            self.assertEqual(export['diagnostics']['enhanced'], 1)
+            if fmt == 'png':
+                np.testing.assert_array_equal(pixels(store.read_artifact(export['artifact_id'])), shown)
+        self.assertEqual(self.calls, 1)
+
+    def test_the_same_export_request_twice_at_once_makes_one_job(self):
+        """A phone that times out sends the request again while the first one is still being answered."""
+        self.processed()
+        body = {'revision_id': self.store.get_document(self.doc)['current_revision_id'], 'format': 'docx',
+                'mode': 'editable', 'pdf_kind': None, 'allow_partial': False, 'include_unreviewed': True}
+        look, answers = self.store.idem_get, []
+
+        def slow(*args):
+            found = look(*args)
+            time.sleep(0.2)
+            return found
+        self.store.idem_get = slow
+
+        def send():
+            answers.append(self.client.post(f'{PREFIX}/documents/{self.doc}/exports', json=body,
+                                            headers={**self.headers, 'Idempotency-Key': 'same-key-1'}))
+        threads = [threading.Thread(target=send) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual([a.status_code for a in answers], [202, 202])
+        self.assertEqual(answers[0].json()['id'], answers[1].json()['id'])
 
     def test_both_pictures_are_ready_before_the_page_is_read(self):
         """APP-FLOW-02: the app offers the enhancement before OCR; no revision exists yet."""

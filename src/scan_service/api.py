@@ -211,6 +211,8 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, proc
     async def lifespan(_app):
         if start_worker:
             jobs.start()
+            if settings.warm_up:
+                threading.Thread(target=processor.warm_up, name='f03-warm-up', daemon=True).start()
 
             def retention_loop():
                 while not stop.wait(600):
@@ -286,14 +288,15 @@ def create_app(settings: Settings | None = None, start_worker: bool = True, proc
 
     def idempotent(user_id, route, key, payload, create):
         request_hash = canonical_sha(payload)
-        found = store.idem_get(user_id, route, key)
-        if found is not None:
-            if found['request_hash'] != request_hash:
-                raise ApiProblem(409, 'STATE_CONFLICT', 'Idempotency-Key đã dùng cho yêu cầu khác.')
-            return found['response']
-        response = create()
-        store.idem_put(user_id, route, key, request_hash, response)
-        return response
+        with store.lock:                # the same request sent twice at once must not run twice
+            found = store.idem_get(user_id, route, key)
+            if found is not None:
+                if found['request_hash'] != request_hash:
+                    raise ApiProblem(409, 'STATE_CONFLICT', 'Idempotency-Key đã dùng cho yêu cầu khác.')
+                return found['response']
+            response = create()
+            store.idem_put(user_id, route, key, request_hash, response)
+            return response
 
     # ----------------------------------------------------------------------- routes
     prefix = '/api/v1'

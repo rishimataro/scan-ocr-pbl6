@@ -127,6 +127,10 @@ class TextDetector:
             raise TextDetectorError('Bộ phát hiện dòng không khởi động được.')
         return self
 
+    def warm_up(self):
+        with self._lock:                # as request(): two threads must not start two workers
+            self.start()
+
     @staticmethod
     def _read_stdout(proc, replies):
         for raw in proc.stdout:

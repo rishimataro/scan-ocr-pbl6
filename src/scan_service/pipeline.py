@@ -5,6 +5,8 @@ as `failed` (job PARTIAL/FAILED); nothing is faked when a model is missing.
 """
 from __future__ import annotations
 
+import functools
+import hashlib
 import io
 import json
 import logging
@@ -88,6 +90,15 @@ def _clip_box(box, width, height):
     return [x0, y0, max(min(int(x1), width), x0 + 1), max(min(int(y1), height), y0 + 1)]
 
 
+def loads_once(method):
+    """The page, export, preview and warm-up threads share the models: only one of them may load."""
+    @functools.wraps(method)
+    def locked(self):
+        with self._load_lock:
+            return method(self)
+    return locked
+
+
 class PageDecodeError(ValueError):
     pass
 
@@ -117,7 +128,7 @@ class Processor:
         self.store, self.settings, self.locked = store, settings, dict(locked)
         self.profile, self.profile_sha = profile, profile_sha
         self._recognizer, self._dewarp_model, self._detector, self._structure = None, None, None, None
-        self._scan_views, self._scan_lock = {}, threading.Lock()
+        self._scan_lock, self._load_lock = threading.Lock(), threading.RLock()
         self._previews = {}
 
     # ------------------------------------------------------------------ models
@@ -126,6 +137,7 @@ class Processor:
             self.locked.update(model_lock.verify_profiles((profile_id,), self.settings.manifest_path))
         return self.locked[profile_id]
 
+    @loads_once
     def dewarp_model(self):
         """UVDoc, hash-checked against configs/f03_external_models.json before torch.load(weights_only=True)."""
         if self._dewarp_model is None:
@@ -134,6 +146,7 @@ class Processor:
             self._dewarp_model = dewarp.load_model(info['path'], self.settings.device)
         return self._dewarp_model
 
+    @loads_once
     def text_detector(self):
         """One persistent PP-OCRv5 detection worker (.venv-paddle); weights hash-checked before it starts."""
         if self._detector is None:
@@ -147,6 +160,7 @@ class Processor:
                                           timeout=float(config.get('timeout_s', 300)))
         return self._detector
 
+    @loads_once
     def structure_detector(self):
         """One persistent layout + table-cell worker (.venv-paddle, T093); weights hash-checked before it starts.
         Geometry and labels only: VietOCR reads every line."""
@@ -164,6 +178,26 @@ class Processor:
                                                 timeout=float(config.get('timeout_s', 300)), **dirs)
         return self._structure
 
+    def warm_up(self):
+        """Load every model while the user is still framing the page. Best effort: a failure shows up on the page."""
+        def attempt(load):
+            try:
+                load()
+            except Exception as error:      # noqa: BLE001
+                LOG.warning('warm-up: %s', type(error).__name__)
+        from .adapters.enhance import load_locked
+        started = time.perf_counter()
+        workers = [threading.Thread(target=attempt, args=(lambda get=get: get().warm_up(),), daemon=True)
+                   for get in (self.text_detector, self.structure_detector)]
+        for worker in workers:
+            worker.start()
+        for load in (self.recognizer, self.dewarp_model,
+                     lambda: load_locked(self.scan_enhancer()[1], self.settings.device, self.locked)):
+            attempt(load)
+        for worker in workers:
+            worker.join()
+        LOG.info('warm-up done in %.1fs', time.perf_counter() - started)
+
     def close(self):
         """Stop helper processes (called when the server shuts down)."""
         for name in ('_detector', '_structure'):
@@ -172,6 +206,7 @@ class Processor:
             if worker is not None:
                 worker.close()
 
+    @loads_once
     def recognizer(self):
         if self._recognizer is None:
             from .adapters.recognizer import Recognizer
@@ -682,21 +717,29 @@ class Processor:
                 self._previews[key] = self._save(doc_id, 'rectified', self.orient(image, matrix, prepare)[0])['id']
             return self._previews[key]
 
-    def scan_view(self, doc_id, artifact_id) -> dict:
-        """APP-PREP-01: one processed page after the scan enhancement, as the PNG/JPG export renders it.
-        -> artifact row. shortcut: the cache is in memory, so a restart computes the image again."""
-        from .export.image_pdf import page_image
+    def enhanced_once(self, doc_id, image) -> dict | None:
+        """The scan enhancement of a page picture, kept with the document's files: the picture the app shows and every
+        export share it, also after the server slept. -> artifact row, or None when the profile says raw."""
+        run, mode = self.scan_enhancer()
+        if run is None:
+            return None
+        kind = f'scan_view:{mode}:{hashlib.sha256(image.tobytes()).hexdigest()}'
         with self._scan_lock:                       # M4 on CPU takes tens of seconds: never run it twice at once
-            key = (doc_id, self.store.get_artifact(artifact_id)['sha256'])   # same pixels before and after reading
-            cached = self.store.get_artifact(self._scan_views.get(key))
-            if cached is not None:
-                return cached
-            run, _mode = self.scan_enhancer()
-            if run is None:
-                return self.store.get_artifact(artifact_id)
-            art = self._save(doc_id, 'scan_view', run(page_image(self.store.read_artifact(artifact_id))))
-            self._scan_views[key] = art['id']
-            return art
+            return self.store.find_artifact(doc_id, kind) or self._save(doc_id, kind, run(image))
+
+    def scan_view(self, doc_id, artifact_id) -> dict:
+        """APP-PREP-01: one processed page after the scan enhancement, as the exports render it. -> artifact row."""
+        from .export.image_pdf import page_image
+        return (self.enhanced_once(doc_id, page_image(self.store.read_artifact(artifact_id)))
+                or self.store.get_artifact(artifact_id))
+
+    def export_enhancer(self, doc_id):
+        """-> (image -> enhanced image, or None for raw; mode) for the exporters, reusing stored pictures."""
+        from .export.image_pdf import page_image
+        run, mode = self.scan_enhancer()
+        if run is None:
+            return None, mode
+        return lambda image: page_image(self.store.read_artifact(self.enhanced_once(doc_id, image)['id'])), mode
 
     def second_table_image(self, selected, enhanced, table_image, reading_enhanced=False):
         """T097/T098: a function giving the image for a second cell search, so the image is made only when needed.
@@ -757,7 +800,7 @@ class Processor:
         fmt = spec['format']
         revision = self.store.get_revision(spec['revision_id'])
         started = time.perf_counter()
-        run, mode = self.scan_enhancer()
+        run, mode = self.export_enhancer(job['document_id'])
         data, info = write_image_export(revision['ir'], self.store.read_artifact, fmt, run)
         mime = PNG_MIME if fmt == 'png' else JPG_MIME
         art = self.store.put_artifact(job['document_id'], 'export', data, mime, None, None)
@@ -768,7 +811,7 @@ class Processor:
                                           spec['mode'], spec.get('pdf_kind'),
                                           {'warnings': warnings, 'writer': f'image_export.{fmt}.v1',
                                            'scan_enhance': mode,
-                                           'model_sha': self.locked[profile_id]['sha256'] if profile_id else None,
+                                           'model_sha': self.lock(profile_id)['sha256'] if profile_id else None,
                                            'low_confidence_lines': low_confidence_lines(revision['ir']),
                                            'recognized_lines': recognized_lines(revision['ir']),
                                            'elapsed_seconds': self._elapsed_seconds(revision),
@@ -784,7 +827,7 @@ class Processor:
         searchable = spec.get('pdf_kind') == 'searchable'
         revision = self.store.get_revision(spec['revision_id'])
         started = time.perf_counter()
-        run, mode = self.scan_enhancer()
+        run, mode = self.export_enhancer(job['document_id'])
         data, info = (write_searchable_pdf if searchable else write_image_pdf)(revision['ir'], self.store.read_artifact, run)
         art = self.store.put_artifact(job['document_id'], 'export', data, PDF_MIME, None, None)
         failed = [p['page_index'] + 1 for p in revision['ir']['pages'] if p['status'] == 'failed']
@@ -794,7 +837,7 @@ class Processor:
         export = self.store.create_export(job['document_id'], revision['id'], job['id'], art['id'], spec['format'],
                                           spec['mode'], spec.get('pdf_kind'),
                                           {'warnings': warnings, 'writer': 'pdf_writer.v1' if searchable else 'image_pdf.v1', 'scan_enhance': mode,
-                                           'model_sha': self.locked[profile_id]['sha256'] if profile_id else None,
+                                           'model_sha': self.lock(profile_id)['sha256'] if profile_id else None,
                                            'low_confidence_lines': low_confidence_lines(revision['ir']),
                                            'recognized_lines': recognized_lines(revision['ir']),
                                            'elapsed_seconds': self._elapsed_seconds(revision),

@@ -31,6 +31,7 @@ class Settings:
     max_pixels: int = 25_000_000
     max_pages: int = 40
     max_upload_bytes: int = 40 * 1024 * 1024
+    warm_up: bool = False                       # load every model at start instead of on the first page
     profile_overrides: dict = field(default_factory=dict)
 
     def __post_init__(self):

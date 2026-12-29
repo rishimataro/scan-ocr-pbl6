@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import threading
 import uuid
@@ -325,6 +326,9 @@ class Store:
     def get_page(self, page_id):
         return self._one('SELECT * FROM document_pages WHERE id=?', (page_id,))
 
+    def find_artifact(self, doc_id, kind):
+        return self._one('SELECT * FROM artifacts WHERE document_id=? AND kind=?', (doc_id, kind))
+
     def list_pages(self, doc_id):
         return self._all('SELECT * FROM document_pages WHERE document_id=? ORDER BY page_index', (doc_id,))
 
@@ -402,7 +406,7 @@ class Store:
             return self.get_job(job_id)
 
     def running_jobs(self):
-        return self._all("SELECT id, status FROM processing_jobs WHERE status IN ('RUNNING','CANCEL_REQUESTED')")
+        return self._all("SELECT id, status, progress FROM processing_jobs WHERE status IN ('RUNNING','CANCEL_REQUESTED')")
 
     def queued_job_ids(self):
         return [r['id'] for r in self._all("SELECT id FROM processing_jobs WHERE status='QUEUED' ORDER BY created_at")]
@@ -466,7 +470,6 @@ class Store:
     def purge_document(self, doc_id) -> None:
         """Delete every stored byte and row of a document, then tombstone it (schema.sql purge order)."""
         with self.lock:
-            keys = [r['object_key'] for r in self._all('SELECT object_key FROM artifacts WHERE document_id=?', (doc_id,))]
             self.db.execute('BEGIN')
             try:
                 self.db.execute('UPDATE documents SET current_revision_id=NULL WHERE id=?', (doc_id,))
@@ -486,8 +489,7 @@ class Store:
             except Exception:
                 self.db.execute('ROLLBACK')
                 raise
-            for key in keys:
-                (self.settings.files_dir / key).unlink(missing_ok=True)
+            shutil.rmtree(self.settings.files_dir / doc_id, ignore_errors=True)     # with files that never got a row
 
 
 UUID_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')

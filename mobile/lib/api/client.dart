@@ -251,6 +251,15 @@ class ScanApi {
 
   Uri _url(String path) => baseUrl.replace(path: '${baseUrl.path}$path');
 
+  /// The server sleeps when nobody uses it: any request starts it and its models while the user frames the page.
+  Future<void> wake() async {
+    try {
+      await client.get(baseUrl);
+    } on Exception {
+      // The upload that follows reports a dead network.
+    }
+  }
+
   Future<String> _token() async {
     final existing = await tokens.read();
     if (existing != null) return existing;

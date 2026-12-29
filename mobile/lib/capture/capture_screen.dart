@@ -20,7 +20,7 @@ enum ScanMode { single, batch, gallery }
 
 class CaptureScreen extends StatefulWidget {
   const CaptureScreen({super.key, required this.onSubmit, this.store, this.onOpenSaved, this.pending, this.onResume,
-      ImagePicker? picker})
+      this.onScanStart, ImagePicker? picker})
     : _picker = picker;
   final OpenJob onSubmit;
   final ScanStore? store;
@@ -29,6 +29,9 @@ class CaptureScreen extends StatefulWidget {
   /// The document left in processing when the app stopped (T068); offered on the home screen.
   final PendingStore? pending;
   final ResumeJob? onResume;
+
+  /// Called when the user starts to take or choose a picture.
+  final VoidCallback? onScanStart;
   final ImagePicker? _picker;
 
   @override
@@ -120,6 +123,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
   Future<void> _capture(ScanMode mode) async {
     if (_busy) return;
     setState(() => _busy = true);
+    widget.onScanStart?.call();
     try {
       List<PageImage>? pages;
       switch (mode) {

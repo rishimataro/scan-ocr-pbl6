@@ -38,7 +38,7 @@ Chỉ cần triển khai lại khi đổi mã hoặc mô hình (đã làm xong B
 $env:PYTHONUTF8 = "1"; .venv\Scripts\python.exe -m modal deploy scripts/modal_app.py
 ```
 
-Địa chỉ không đổi giữa các lần triển khai, nên không phải build lại APK. Tắt hẳn máy chủ: `modal app stop docscan`.
+Địa chỉ không đổi giữa các lần triển khai, nên không phải build lại APK. Nên triển khai khi không ai đang quét: tài liệu đang đọc dở sẽ báo lỗi và phải bấm **Thử lại**. Tắt hẳn máy chủ: `modal app stop docscan`.
 
 ---
 
