@@ -38,6 +38,11 @@ class JobQueue:
 
     def start(self):
         if self._thread is None:
+            for job in self.store.running_jobs():       # closed, not re-run: a job that kills the server must not loop
+                if job['status'] == 'CANCEL_REQUESTED':
+                    self.store.update_job(job['id'], status='CANCELLED')
+                else:
+                    self.store.update_job(job['id'], status='FAILED', error_code='INTERNAL_ERROR', warnings=[FAILED_MESSAGE])
             for job_id in self.store.queued_job_ids():      # resume work queued before a restart
                 self._queue.put(job_id)
             self._thread = threading.Thread(target=self._loop, name='f03-gpu-worker', daemon=True)

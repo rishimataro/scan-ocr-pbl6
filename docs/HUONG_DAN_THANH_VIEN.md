@@ -1,6 +1,6 @@
 # Hướng dẫn thành viên: tải app và chạy F03 Scan-to-Word
 
-App Android chụp ảnh tài liệu, gửi lên máy chủ F03 chạy trên laptop, nhận về văn bản và xuất Word. Chỉ VietOCR đọc chữ. Máy chủ chạy CPU: khoảng 1 đến 3 phút cho mỗi trang.
+App Android chụp ảnh tài liệu, gửi lên máy chủ F03 trên Modal (chạy CPU), nhận về văn bản và xuất Word. Chỉ VietOCR đọc chữ. Không cần bật laptop, không cần chung Wi-Fi.
 
 > Lưu ý: các bước cài từ máy sạch dưới đây chưa được thử lại trên một máy khác. Người đầu tiên làm theo hãy sửa tài liệu này nếu gặp lệch.
 
@@ -8,9 +8,9 @@ App Android chụp ảnh tài liệu, gửi lên máy chủ F03 chạy trên lap
 
 | | Cách A: chỉ cài app, dùng máy chủ của người khác | Cách B: tự chạy máy chủ và tự build app |
 |---|---|---|
-| Cần | Điện thoại Android, chung Wi-Fi với máy chủ | Laptop Windows 16 GB RAM trở lên, khoảng 15 GB trống |
+| Cần | Điện thoại Android có mạng | Laptop Windows 16 GB RAM trở lên, khoảng 15 GB trống |
 | Thời gian | 10 phút | 1 đến 2 giờ |
-| Hạn chế | App có sẵn địa chỉ máy chủ, đổi địa chỉ phải build lại | Phải có trọng số mô hình |
+| Hạn chế | Ảnh được gửi lên máy chủ Modal | Phải có trọng số mô hình |
 
 Hầu hết thành viên chỉ cần cách A.
 
@@ -18,19 +18,27 @@ Hầu hết thành viên chỉ cần cách A.
 
 ## Cách A: cài app và dùng máy chủ của nhóm
 
-Người giữ máy chủ (hiện là chủ repo) cần đang chạy máy chủ và đưa cho bạn: **tệp APK** và **địa chỉ Wi-Fi của máy chủ**.
-
-1. Tải `docscan.apk` (khoảng 177 MB) từ: `<ĐIỀN LINK DRIVE CỦA NHÓM>`. Không có trong git.
+1. Tải `docscan.apk` từ: `<ĐIỀN LINK DRIVE CỦA NHÓM>`. Không có trong git.
 2. Chép vào điện thoại, mở tệp. Android sẽ hỏi cho phép **Cài ứng dụng không rõ nguồn gốc** cho trình duyệt hoặc ứng dụng Tệp: bật cho lần này.
-3. Nối điện thoại **cùng Wi-Fi** với laptop máy chủ.
-4. Mở app **docscan**. Cho phép quyền camera khi được hỏi.
-5. Chụp một trang, chỉnh góc, chọn **Xử lý**. Chờ 1 đến 3 phút.
+3. Mở app **docscan**. Cho phép quyền camera khi được hỏi.
+4. Chụp một trang, chỉnh góc, rồi chọn **Nhận diện văn bản**.
 
-Bản APK này là bản debug, nói chuyện với máy chủ qua HTTP không mã hóa, địa chỉ cố định lúc build (hiện `http://192.168.0.12:8000`). Nếu app báo **Mất kết nối**:
+App có sẵn địa chỉ máy chủ, dùng Wi-Fi nào hay 4G đều được. Cần biết:
 
-- Laptop máy chủ có đang chạy và cùng Wi-Fi không?
-- Địa chỉ IP của laptop có đổi không (Wi-Fi khác, khởi động lại router)? Nếu đổi, người giữ máy chủ phải build lại APK (Cách B, bước B4) và gửi bản mới.
-- Wi-Fi trường hoặc quán có thể chặn các máy nói chuyện với nhau. Dùng điểm phát Wi-Fi của một điện thoại.
+- Máy chủ tự ngủ khi không ai dùng, nên lần gọi đầu chờ lâu hơn để máy chủ khởi động.
+- Ảnh và kết quả nằm trên Modal, tự xóa sau 24 đến 36 giờ. **Đừng quét giấy tờ nhạy cảm** nếu bạn không muốn gửi chúng lên đó.
+- Đừng đăng APK hay địa chỉ máy chủ công khai: ai có địa chỉ cũng dùng được credit của nhóm.
+- App báo **Mất kết nối**: kiểm tra mạng, rồi thử lại. Vẫn lỗi thì báo người giữ máy chủ, có thể đã hết credit tháng.
+
+### Dành cho người giữ máy chủ
+
+Chỉ cần triển khai lại khi đổi mã hoặc mô hình (đã làm xong B1 đến B3, cài `.venv\Scripts\python.exe -m pip install modal==1.7.1` và đăng nhập bằng `modal setup`):
+
+```powershell
+$env:PYTHONUTF8 = "1"; .venv\Scripts\python.exe -m modal deploy scripts/modal_app.py
+```
+
+Địa chỉ không đổi giữa các lần triển khai, nên không phải build lại APK. Tắt hẳn máy chủ: `modal app stop docscan`.
 
 ---
 
@@ -61,13 +69,16 @@ Thư mục dự án nằm ở gốc repo (nơi có `src/`, `mobile/`, `configs/`
 
 ### B2. Lấy trọng số mô hình (không có trong git)
 
-Git bỏ qua `*.pt` và `*.pth`. Xin ba tệp từ người giữ (link: `<ĐIỀN LINK DRIVE CỦA NHÓM>`) và đặt đúng đường dẫn:
+Git không chứa trọng số. Xin thư mục `models` từ người giữ (link: `<ĐIỀN LINK DRIVE CỦA NHÓM>`) và đặt đúng đường dẫn. Cần đủ 6 mô hình, thiếu một là máy chủ không chạy:
 
-| Tệp | Đặt tại | SHA-256 bắt đầu bằng |
+| Mô hình | Đặt tại | SHA-256 bắt đầu bằng |
 |---|---|---|
 | NAFNet M4 | `models/retrain/m4_nafnet_all/best.pt` | `b9ff6d2a1a6e` |
-| NAFNet M4 DocLayNet | `models/retrain/m4_doclaynet_selected/best.pt` | `f29d7f917435` |
 | VietOCR | `models/ocr/esp32_stage4/best_vietocr.pth` | `77bc3964343d` |
+| UVDoc | `models/dewarp/uvdoc_best_model.pkl` | `7e90861b8a51` |
+| PP-OCRv5 (cả thư mục) | `models/text_det/PP-OCRv5_server_det/` | `183146fe9d99` (`inference.pdiparams`) |
+| PP-DocLayoutV3 (cả thư mục) | `models/layout/PP-DocLayoutV3/` | `70bd316b0582` (`inference.pdiparams`) |
+| RT-DETR-L ô bảng (cả thư mục) | `models/table/RT-DETR-L_wired_table_cell_det/` | `357321c2845f` (`inference.pdiparams`) |
 
 Kiểm tra:
 
@@ -75,9 +86,7 @@ Kiểm tra:
 Get-FileHash models/retrain/m4_nafnet_all/best.pt -Algorithm SHA256
 ```
 
-Máy chủ đối chiếu SHA với `configs/research_assets.json` và từ chối chạy nếu lệch. Đừng sửa hay ghi đè các tệp này.
-
-Các mô hình PP-OCR, UVDoc, SLANet được thư viện tự tải về `C:\Users\<tên>\.paddlex` lần chạy đầu, cần có mạng.
+Máy chủ đối chiếu SHA với `configs/research_assets.json` và `configs/f03_external_models.json`, và từ chối chạy nếu lệch. Đừng sửa hay ghi đè các tệp này.
 
 ### B3. Dựng môi trường Python và chạy máy chủ
 
@@ -127,7 +136,7 @@ flutter build apk --debug --target-platform android-arm64 --dart-define=SCAN_API
 
 APK nằm ở `mobile\build\app\outputs\flutter-apk\app-debug.apk`. Cài bằng một trong hai cách:
 
-- Chép sang điện thoại rồi mở tệp (như Cách A).
+- Chép sang điện thoại rồi mở tệp (như Cách A). Nếu Android báo khác chữ ký, gỡ bản cũ trước (tài liệu đã lưu trong app sẽ mất).
 - Cắm USB, bật **Gỡ lỗi USB** trong Tùy chọn nhà phát triển, rồi `adb install -r mobile\build\app\outputs\flutter-apk\app-debug.apk`.
 
 Chạy thẳng không cần tạo APK: `flutter run --dart-define=SCAN_API_BASE=http://<IP>:8000/api/v1`.
@@ -160,11 +169,11 @@ Sửa chữ chỉ ghi vào bản đã sửa, chữ gốc do VietOCR đọc đư�
 
 | Triệu chứng | Cách xử lý |
 |---|---|
-| App báo mất kết nối | Cùng Wi-Fi? Máy chủ đang chạy? IP đúng? Tường lửa cho phép cổng 8000? |
+| App báo mất kết nối | Cách A: kiểm tra mạng, thử lại. Cách B: cùng Wi-Fi? Máy chủ đang chạy? IP đúng? Tường lửa cho phép cổng 8000? |
 | Máy chủ báo SHA không khớp, không chạy | Tệp trọng số sai bản. Tải lại từ nguồn nhóm, không sửa tệp |
 | Máy chủ báo thiếu mô hình | Kiểm tra đường dẫn ở B2 |
 | Lỗi lúc tìm dòng chữ | Kiểm tra `.venv-paddle` (Python 3.10) đã cài `paddle_det.txt` |
-| Lần chạy đầu rất lâu | Đang tải mô hình về `.paddlex` và nạp bộ nhớ, đợi |
+| Lần chạy đầu rất lâu | Đang khởi động và nạp mô hình vào bộ nhớ, đợi |
 | Văn bản có ký tự `?` hoặc lỗi mã hóa khi chạy lệnh | Đặt `PYTHONUTF8=1` |
 | Không cài được APK | Bật cài ứng dụng không rõ nguồn gốc. Gỡ bản cũ nếu khác chữ ký |
 

@@ -401,6 +401,9 @@ class Store:
                 self._exec(f'UPDATE processing_jobs SET {sets} WHERE id=?', (*fields.values(), job_id))
             return self.get_job(job_id)
 
+    def running_jobs(self):
+        return self._all("SELECT id, status FROM processing_jobs WHERE status IN ('RUNNING','CANCEL_REQUESTED')")
+
     def queued_job_ids(self):
         return [r['id'] for r in self._all("SELECT id FROM processing_jobs WHERE status='QUEUED' ORDER BY created_at")]
 

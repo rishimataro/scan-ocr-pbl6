@@ -56,6 +56,19 @@ class JobQueueTests(unittest.TestCase):
         self.assertEqual(failed['error_code'], 'INTERNAL_ERROR')
         self.assertTrue(any('Lỗi' in w for w in failed['warnings']))
 
+    def test_jobs_cut_off_by_a_server_stop_are_closed_on_restart(self):
+        running = self.store.create_job(self.doc['id'], self.user, 'process', {})
+        self.store.update_job(running['id'], status='RUNNING')
+        cancelling = self.store.create_job(self.doc['id'], self.user, 'export', {})
+        self.store.update_job(cancelling['id'], status='RUNNING')
+        self.store.update_job(cancelling['id'], status='CANCEL_REQUESTED')
+        queue = self.start(lambda job, ctx: {'status': 'SUCCEEDED', 'warnings': []})
+        failed = self.store.get_job(running['id'])
+        self.assertEqual((failed['status'], failed['error_code']), ('FAILED', 'INTERNAL_ERROR'))
+        self.assertEqual(self.store.get_job(cancelling['id'])['status'], 'CANCELLED')
+        child = queue.retry(running['id'], self.user)
+        self.assertTrue(wait_for(lambda: self.store.get_job(child['id'])['status'] == 'SUCCEEDED'))
+
     def test_cancel_running_job(self):
         started = threading.Event()
 
