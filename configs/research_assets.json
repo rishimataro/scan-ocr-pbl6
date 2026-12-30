@@ -137,7 +137,7 @@
       "checkpoint": {
         "path": "models/ocr/esp32_stage4/best_vietocr.pth",
         "size_bytes": 151808803,
-        "sha256": "77bc3964343dc83e5321e59a96b07a83fcc51ce66df3c64145d902ab355bd287"
+        "sha256": "99eb8318897d382aad5a245359229fced4787839fa200f0a582c9226a752ba83"
       },
       "config": {
         "path": "models/ocr/esp32_stage4/config_stage3_inference.yml",
@@ -233,7 +233,7 @@
       "lineage": {
         "parent": "esp32_n2_from_v17_v1",
         "parent_status": "metadata_only",
-        "parent_checkpoint_sha256": "69f688e2194996fc0408ebc57d9d3510ffd1ab17035909602f25824c805c736b",
+        "parent_checkpoint_sha256": "77bc3964343dc83e5321e59a96b07a83fcc51ce66df3c64145d902ab355bd287",
         "evidence": [
           {
             "path": "models/ocr/esp32_stage4/run_metadata.json",
@@ -242,11 +242,11 @@
           },
           {
             "path": "models/ocr/esp32_stage4/best_validation_metrics.json",
-            "size_bytes": 2180,
-            "sha256": "df95a47dae1eaa8e5804a093f8d15c5604549892f1733b9edc261e1aeb692101"
+            "size_bytes": 2534,
+            "sha256": "ce0d6ec332c30eb0618383589fce2c7cc1c27f1980d9e228573ad88f6fe1ebe5"
           }
         ],
-        "notes": "Stage4 selected epoch0 is byte-identical to inherited Stage3 by local metadata SHA. Earlier VieBookRead continuation/V17 chain is not fully locally verified. 2026-12-16: checkpoint replaced by F03 v3 fine-tune (lr 5e-5, 3000 iter, Colab) of the previous Stage4 checkpoint (parent_checkpoint_sha256); previous files kept in models/ocr/esp32_stage4/previous_stage4_baseline/."
+        "notes": "Stage4 selected epoch0 is byte-identical to inherited Stage3 by local metadata SHA. Earlier VieBookRead continuation/V17 chain is not fully locally verified. 2026-12-16: checkpoint replaced by F03 v3 fine-tune (lr 5e-5, 3000 iter, Colab) of the previous Stage4 checkpoint (parent_checkpoint_sha256); previous files kept in models/ocr/esp32_stage4/previous_stage4_baseline/. 2026-12-30: replaced by F03 v4 (v3 data + ESP32 camera lines, lr 5e-5, 3750 iter, Colab), parent = v3; v3 files kept in models/ocr/esp32_stage4/previous_v3/."
       },
       "rights": {
         "status": "UNKNOWN",

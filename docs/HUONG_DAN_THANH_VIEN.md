@@ -74,7 +74,7 @@ Git không chứa trọng số. Xin thư mục `models` từ người giữ (lin
 | Mô hình | Đặt tại | SHA-256 bắt đầu bằng |
 |---|---|---|
 | NAFNet M4 | `models/retrain/m4_nafnet_all/best.pt` | `b9ff6d2a1a6e` |
-| VietOCR | `models/ocr/esp32_stage4/best_vietocr.pth` | `77bc3964343d` |
+| VietOCR | `models/ocr/esp32_stage4/best_vietocr.pth` | `99eb8318897d` |
 | UVDoc | `models/dewarp/uvdoc_best_model.pkl` | `7e90861b8a51` |
 | PP-OCRv5 (cả thư mục) | `models/text_det/PP-OCRv5_server_det/` | `183146fe9d99` (`inference.pdiparams`) |
 | PP-DocLayoutV3 (cả thư mục) | `models/layout/PP-DocLayoutV3/` | `70bd316b0582` (`inference.pdiparams`) |

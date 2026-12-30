@@ -1,52 +1,10 @@
 {
-  "checkpoint": "f03_v3_lr5e-5 best.pth (iter 1500, selected by real_val CER; tests unused for selection)",
-  "checkpoint_sha256": "77bc3964343dc83e5321e59a96b07a83fcc51ce66df3c64145d902ab355bd287",
-  "parent_checkpoint_sha256": "69f688e2194996fc0408ebc57d9d3510ffd1ab17035909602f25824c805c736b",
-  "selection_rule": "lowest real_val CER (test never used)",
-  "best_real_val_cer": 0.0081,
-  "baseline_on_v3_pack": {
-    "real_val.txt": {
-      "lines": 186,
-      "cer": 0.0732,
-      "exact": 0.301
-    },
-    "real_test_raw.txt": {
-      "lines": 49,
-      "cer": 0.1141,
-      "exact": 0.347
-    },
-    "real_test_clean.txt": {
-      "lines": 49,
-      "cer": 0.1228,
-      "exact": 0.408
-    },
-    "novel_test.txt": {
-      "lines": 117,
-      "cer": 0.06,
-      "exact": 0.256
-    },
-    "novel_test_pad.txt": {
-      "lines": 117,
-      "cer": 0.0302,
-      "exact": 0.282
-    },
-    "real_caps_test.txt": {
-      "lines": 10,
-      "cer": 0.1122,
-      "exact": 0.4
-    },
-    "synth_caps_test.txt": {
-      "lines": 150,
-      "cer": 0.0767,
-      "exact": 0.487
-    },
-    "synth_test.txt": {
-      "lines": 400,
-      "cer": 0.0208,
-      "exact": 0.838
-    }
-  },
-  "metrics_on_v3_pack": {
+  "checkpoint": "f03_v4_lr5e-5 best.pth (iter 3125, selected on validation; tests unused for selection)",
+  "checkpoint_sha256": "99eb8318897d382aad5a245359229fced4787839fa200f0a582c9226a752ba83",
+  "parent_checkpoint_sha256": "77bc3964343dc83e5321e59a96b07a83fcc51ce66df3c64145d902ab355bd287",
+  "selection_rule": "lowest real_val CER + esp_val CER, real_val at most .005 above the start weights (test never used)",
+  "best_score": 0.0639,
+  "baseline_on_v4_pack": {
     "real_val.txt": {
       "lines": 186,
       "cer": 0.0081,
@@ -61,6 +19,16 @@
       "lines": 49,
       "cer": 0.0325,
       "exact": 0.653
+    },
+    "esp_val.txt": {
+      "lines": 185,
+      "cer": 0.1791,
+      "exact": 0.049
+    },
+    "esp_test.txt": {
+      "lines": 317,
+      "cer": 0.126,
+      "exact": 0.167
     },
     "novel_test.txt": {
       "lines": 117,
@@ -88,5 +56,57 @@
       "exact": 0.907
     }
   },
-  "caveat": "Line-level CER on a small pack, labels read by Claude, not human-verified; not an independent accuracy claim."
+  "metrics_on_v4_pack": {
+    "real_val.txt": {
+      "lines": 186,
+      "cer": 0.0089,
+      "exact": 0.78
+    },
+    "real_test_raw.txt": {
+      "lines": 49,
+      "cer": 0.0349,
+      "exact": 0.714
+    },
+    "real_test_clean.txt": {
+      "lines": 49,
+      "cer": 0.0349,
+      "exact": 0.694
+    },
+    "esp_val.txt": {
+      "lines": 185,
+      "cer": 0.055,
+      "exact": 0.178
+    },
+    "esp_test.txt": {
+      "lines": 317,
+      "cer": 0.0303,
+      "exact": 0.429
+    },
+    "novel_test.txt": {
+      "lines": 117,
+      "cer": 0.0014,
+      "exact": 0.932
+    },
+    "novel_test_pad.txt": {
+      "lines": 117,
+      "cer": 0.0026,
+      "exact": 0.863
+    },
+    "real_caps_test.txt": {
+      "lines": 10,
+      "cer": 0.0408,
+      "exact": 0.6
+    },
+    "synth_caps_test.txt": {
+      "lines": 150,
+      "cer": 0.0135,
+      "exact": 0.813
+    },
+    "synth_test.txt": {
+      "lines": 400,
+      "cer": 0.0062,
+      "exact": 0.902
+    }
+  },
+  "caveat": "Small line sets. Phone/book labels read by Claude, not human-verified; ESP32 lines come from one document. Not an independent accuracy claim."
 }
