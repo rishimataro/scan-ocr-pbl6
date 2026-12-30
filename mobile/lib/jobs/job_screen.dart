@@ -26,6 +26,7 @@ class JobScreen extends StatefulWidget {
   });
 
   static const retakeResult = 'retake';
+  static const savedResult = 'saved';
   final JobRepository repository;
   final List<PageImage> pages;
   final ScanStore? store;
@@ -203,12 +204,36 @@ class _JobScreenState extends State<JobScreen> {
       if (!mounted) return;
       _saved = saved;
       _files.addAll(saved.files);
-      _notice('Đã lưu “$title” trên thiết bị.');
+      _notice('Đã lưu “$title”. Mở lại ở mục “Đã lưu” của ứng dụng.');
     } catch (error) {
       _notice(_error(error));
     } finally {
       if (mounted) setState(() => _busy = null);
     }
+  }
+
+  /// An unsaved result is gone once this screen closes, so ask; null (tapped outside) stays here.
+  Future<void> _leave() async {
+    if (_busy != null) return;
+    if (_saved == null) {
+      final save = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Tài liệu chưa được lưu'),
+          content: const Text('Nếu thoát bây giờ, kết quả nhận diện sẽ mất.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Không lưu')),
+            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Lưu tài liệu')),
+          ],
+        ),
+      );
+      if (!mounted || save == null) return;
+      if (save) {
+        await _save();
+        if (!mounted || _saved == null) return;
+      }
+    }
+    Navigator.pop(context, _saved == null ? null : JobScreen.savedResult);
   }
 
   Future<void> _expired() async {
@@ -269,7 +294,7 @@ class _JobScreenState extends State<JobScreen> {
       final written = await _store.exportCopy(path, name);
       if (!mounted || !written) return;
       setState(() => _busy = null);
-      again = await confirmAction(context, 'Đã lưu tệp', name, 'Xuất bản khác', dismiss: 'Xong');
+      again = await confirmAction(context, 'Đã lưu tệp', '$name nằm trong thư mục bạn vừa chọn.', 'Xuất bản khác', dismiss: 'Xong');
     } catch (error) {
       if (!mounted) return;
       setState(() => _busy = null);
@@ -304,7 +329,10 @@ class _JobScreenState extends State<JobScreen> {
       );
     }
     return PopScope(
-      canPop: _busy == null,
+      canPop: _busy == null && widget.saved != null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
       child: Scaffold(
         appBar: AppBar(title: Text(_saved?.title ?? 'Kết quả', overflow: TextOverflow.ellipsis)),
         body: ListView(

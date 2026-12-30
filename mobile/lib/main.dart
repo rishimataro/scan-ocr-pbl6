@@ -37,7 +37,7 @@ class DocScanApp extends StatelessWidget {
   final ServerUrlStore? serverStore;
   final Uri? defaultUrl;
 
-  Future<void> _open(
+  Future<Object?> _open(
     BuildContext context,
     ScanStore store,
     List<PageImage> pages, {
@@ -64,7 +64,7 @@ class DocScanApp extends StatelessWidget {
     } on FileSystemException {
       pending = null;                               // no room to keep it: process without resume support
     }
-    if (!context.mounted) return;
+    if (!context.mounted) return null;
     final repository = JobRepository(api: api, save: stage,
         checkpoint: pending?.update);
     if (resume != null) repository.restore(resume.snapshot);
@@ -94,6 +94,7 @@ class DocScanApp extends StatelessWidget {
         await directory.delete(recursive: true);
       }
     }
+    return result;
   }
 
   @override
@@ -110,6 +111,7 @@ class DocScanApp extends StatelessWidget {
           onOpenSaved: (context, scan, export) =>
               _open(context, store, scan.pages, saved: scan, export: export),
           pending: PendingStore(),
+          onScanStart: api.wake,
           onResume: (context, job) => _open(context, store, job.pages, resume: job),
           onConfigureServer: () => showServerUrlDialog(
             homeContext,

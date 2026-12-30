@@ -68,7 +68,10 @@ class _ProcessedScreenState extends State<ProcessedScreen> {
       final format = bytes.length > 1 && bytes[0] == 0xFF && bytes[1] == 0xD8 ? 'jpg' : 'png';
       final path = await widget.stage('scan-${widget.documentId}.$format', bytes);
       final written = await widget.store.exportCopy(path, 'Trang ${page + 1} ${_steps[step]!.toLowerCase()}.$format');
-      if (written) message = 'Đã lưu ảnh.';
+      if (written) {
+        message = 'Đã lưu ảnh vào thư mục bạn chọn.'
+            '${widget.nextLabel == null ? '' : ' Tài liệu được lưu sau bước nhận diện văn bản.'}';
+      }
     } catch (error) {
       message = error is ScanStoreException ? error.message : _error(error);
     }
@@ -99,7 +102,7 @@ class _ProcessedScreenState extends State<ProcessedScreen> {
                 child: FilledButton.icon(
                   onPressed: _saving ? null : _save,
                   icon: const Icon(Icons.save_alt),
-                  label: const Text('Lưu ảnh'),
+                  label: Text(widget.originals.length > 1 ? 'Lưu ảnh trang ${_page + 1}' : 'Lưu ảnh'),
                 ),
               )
             : const SizedBox.shrink(),

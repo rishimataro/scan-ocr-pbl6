@@ -1,3 +1,4 @@
+import 'package:docscan/api/client.dart';
 import 'package:docscan/capture/capture_screen.dart';
 import 'package:docscan/capture/live_capture_screen.dart';
 import 'package:docscan/crop/crop_editor_screen.dart';
@@ -6,8 +7,17 @@ import 'package:docscan/jobs/job_repository.dart';
 import 'package:docscan/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../crop/crop_editor_screen_test.dart' show draft;
+
+class NoPicture extends ImagePicker {
+  @override
+  Future<XFile?> pickImage({required ImageSource source, double? maxWidth, double? maxHeight, int? imageQuality,
+      CameraDevice preferredCameraDevice = CameraDevice.rear, bool requestFullMetadata = true}) async => null;
+}
 
 void main() {
   testWidgets('Camera controls keep gallery access when the shutter is unavailable', (tester) async {
@@ -51,6 +61,26 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('Choosing to scan wakes the server; a dead network then goes unnoticed', (tester) async {
+    final asked = <Uri>[];
+    final api = ScanApi(
+      baseUrl: Uri.parse('https://example.test/api/v1'),
+      client: MockClient((request) async {
+        asked.add(request.url);
+        throw http.ClientException('no network');
+      }),
+      tokens: SecureTokenStore(),
+    );
+    await tester.pumpWidget(MaterialApp(
+        home: CaptureScreen(onSubmit: (_, __) => null, onScanStart: api.wake, picker: NoPicture())));
+    await tester.pumpAndSettle();
+    expect(asked, isEmpty);
+    await tester.tap(find.text('Chọn ảnh'));
+    await tester.pumpAndSettle();
+    expect(asked, [Uri.parse('https://example.test/api/v1')]);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Reset restores the original outline after dragging a corner', (tester) async {
     await tester.pumpWidget(

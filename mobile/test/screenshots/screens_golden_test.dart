@@ -76,7 +76,7 @@ void main() {
 
   testWidgets('01 capture', (tester) async {
     phone(tester);
-    await tester.pumpWidget(frame(CaptureScreen(onSubmit: (_, __) {})));
+    await tester.pumpWidget(frame(CaptureScreen(onSubmit: (_, __) => null)));
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/01_capture.png'));
   });

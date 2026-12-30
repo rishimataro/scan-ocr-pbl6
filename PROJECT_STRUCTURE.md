@@ -103,7 +103,7 @@ document-enhancement/
 | `dataset/` | Ảnh suy biến tổng hợp (blur, color, jpeg, lowlight, noise, shading, mix), ảnh ESP32 và scan gốc, `trained_vietocr/` |
 | `models/retrain/m4_nafnet_all/` | **NAFNet M4**, đang phục vụ (SHA `b9ff6d2a…`) |
 | `models/retrain/m4_doclaynet_selected/` | NAFNet M4d (SHA `f29d7f91…`) |
-| `models/ocr/esp32_stage4/` | **VietOCR Stage 3**, đang phục vụ (SHA `69f688e2…`), kèm metrics val |
+| `models/ocr/esp32_stage4/` | **VietOCR F03 v4**, đang phục vụ (SHA `99eb8318…`), kèm metrics val |
 | `checkpoints/` | Mọi run huấn luyện: `retrain*`, `restore_v*`, `vietocr_ft_*`, `drnet`, `gcnet`, và `paddleocr_rec/` (M1/M2/M3 của PaddleOCR, trước ở `text-recognize/output`) |
 
 ### Kết quả và bằng chứng

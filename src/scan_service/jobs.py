@@ -1,4 +1,5 @@
-"""In-process queue with one worker thread (one GPU). Lifecycle follows data-model.md processing_jobs.status."""
+"""In-process queue: one worker thread for pages, one for exports (seconds of work that must not wait behind
+someone else's long document). Lifecycle follows data-model.md processing_jobs.status."""
 from __future__ import annotations
 
 import logging
@@ -32,26 +33,39 @@ class JobContext:
 class JobQueue:
     def __init__(self, store: Store, processor):
         self.store, self.processor = store, processor
-        self._queue: queue.Queue = queue.Queue()
-        self._thread = None
+        self._pages, self._exports = queue.Queue(), queue.Queue()
+        self._threads = []
         self._stop = threading.Event()
 
     def start(self):
-        if self._thread is None:
+        if not self._threads:
+            for job in self.store.running_jobs():       # closed, not re-run: a job that kills the server must not loop
+                self._close(job['id'])
             for job_id in self.store.queued_job_ids():      # resume work queued before a restart
-                self._queue.put(job_id)
-            self._thread = threading.Thread(target=self._loop, name='f03-gpu-worker', daemon=True)
-            self._thread.start()
+                self.submit(job_id)
+            self._threads = [threading.Thread(target=self._loop, args=(jobs,), name=name, daemon=True)
+                             for name, jobs in (('f03-pages', self._pages), ('f03-exports', self._exports))]
+            for thread in self._threads:
+                thread.start()
 
     def stop(self, timeout=10):
         self._stop.set()
-        self._queue.put(None)
-        if self._thread is not None:
-            self._thread.join(timeout)
-            self._thread = None
+        for jobs in (self._pages, self._exports):
+            jobs.put(None)
+        for thread in self._threads:
+            thread.join(timeout)
+        self._threads = []
 
     def submit(self, job_id):
-        self._queue.put(job_id)
+        (self._exports if self.store.get_job(job_id)['kind'] == 'export' else self._pages).put(job_id)
+
+    def _close(self, job_id):
+        """End a job nobody is working on any more."""
+        job = self.store.get_job(job_id)
+        if job is not None and job['status'] == 'CANCEL_REQUESTED':
+            self.store.update_job(job_id, status='CANCELLED')
+        elif job is not None and job['status'] == 'RUNNING':
+            self.store.update_job(job_id, status='FAILED', error_code='INTERNAL_ERROR', warnings=[FAILED_MESSAGE])
 
     def cancel(self, job_id) -> dict:
         job = self.store.get_job(job_id)
@@ -76,12 +90,19 @@ class JobQueue:
         self.submit(child['id'])
         return child
 
-    def _loop(self):
+    def _loop(self, jobs):
         while not self._stop.is_set():
-            job_id = self._queue.get()
+            job_id = jobs.get()
             if job_id is None:
                 break
-            self.run_one(job_id)
+            try:
+                self.run_one(job_id)
+            except Exception as error:      # noqa: BLE001 - cancelled or deleted under us, disk error: later jobs must run
+                LOG.error('job %s could not be recorded: %s', job_id, type(error).__name__)
+                try:
+                    self._close(job_id)
+                except Exception as again:      # noqa: BLE001
+                    LOG.error('job %s could not be closed: %s', job_id, type(again).__name__)
 
     def run_one(self, job_id):
         job = self.store.get_job(job_id)

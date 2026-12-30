@@ -21,6 +21,7 @@ class RetentionTests(unittest.TestCase):
         rev = self.store.create_revision(doc['id'], None, {'pages': []}, self.user)
         out = self.store.put_artifact(doc['id'], 'export', b'PK', 'application/pdf', None, None)
         export = self.store.create_export(doc['id'], rev['id'], job['id'], out['id'], 'pdf', 'editable', 'searchable')
+        self.store.db.execute("UPDATE processing_jobs SET status='SUCCEEDED' WHERE id=?", (job['id'],))
         self.store.db.execute('UPDATE export_files SET created_at=? WHERE id=?', (iso(exported_at), export['id']))
         return doc, [art, out]
 
@@ -46,6 +47,27 @@ class RetentionTests(unittest.TestCase):
         self.store.db.execute('UPDATE documents SET created_at=?, updated_at=? WHERE id=?',
                               (iso(now - timedelta(hours=30)), iso(now - timedelta(hours=30)), doc['id']))
         self.assertEqual(purge_expired(self.store, now=now), [doc['id']])
+
+    def test_a_document_being_processed_is_kept_until_the_job_ends(self):
+        now = datetime(2026, 12, 5, 12, tzinfo=timezone.utc)
+        doc, _ = self.exported_document(now - timedelta(hours=25))
+        job = self.store.create_job(doc['id'], self.user, 'process', {})
+        self.assertEqual(purge_expired(self.store, now=now), [])
+        self.store.update_job(job['id'], status='CANCELLED')
+        self.assertEqual(purge_expired(self.store, now=now), [doc['id']])
+
+    def test_files_without_a_row_go_too(self):
+        """A server stopped between writing a file and its row, or between deleting the rows and the files."""
+        now = datetime(2026, 12, 5, 12, tzinfo=timezone.utc)
+        doc, _ = self.exported_document(now - timedelta(hours=25))
+        fresh, fresh_files = self.exported_document(now)
+        files = self.store.settings.files_dir
+        (files / doc['id'] / 'cut-off.png').write_bytes(b'x')
+        (files / 'unknown-document').mkdir()
+        (files / 'unknown-document' / 'left.png').write_bytes(b'x')
+        purge_expired(self.store, now=now)
+        self.assertEqual([p.name for p in files.iterdir()], [fresh['id']])
+        self.assertTrue(all(self.store.artifact_path(a['id']).exists() for a in fresh_files))
 
 
 if __name__ == '__main__':

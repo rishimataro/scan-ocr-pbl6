@@ -52,7 +52,7 @@ void main() {
     await tester.tap(find.text('Lưu ảnh'));
     await tester.pumpAndSettle();
     expect(store.saved, ['/docs/scan-${flow.docId}.png -> Trang 1 nâng chất lượng.png']);
-    expect(find.text('Đã lưu ảnh.'), findsOneWidget);
+    expect(find.textContaining('Đã lưu ảnh vào thư mục bạn chọn'), findsOneWidget);
   });
 
   testWidgets('a server error is shown with a retry', (tester) async {

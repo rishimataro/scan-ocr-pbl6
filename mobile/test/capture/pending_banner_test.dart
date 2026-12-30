@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:docscan/capture/capture_screen.dart';
 import 'package:docscan/jobs/job_repository.dart';
+import 'package:docscan/jobs/job_screen.dart';
 import 'package:docscan/jobs/pending_job.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +26,7 @@ void main() {
 
   testWidgets('no pending document: no banner', (tester) async {
     await tester.pumpWidget(MaterialApp(
-        home: CaptureScreen(onSubmit: (_, __) {}, pending: PendingStore(root: root), onResume: (_, __) {})));
+        home: CaptureScreen(onSubmit: (_, __) => null, pending: PendingStore(root: root), onResume: (_, __) => null)));
     await settle(tester);
     expect(find.text('Tiếp tục xử lý'), findsNothing);
   });
@@ -38,7 +39,7 @@ void main() {
         ]));
     PendingJob? resumed;
     await tester.pumpWidget(MaterialApp(
-        home: CaptureScreen(onSubmit: (_, __) {}, pending: store, onResume: (_, job) => resumed = job)));
+        home: CaptureScreen(onSubmit: (_, __) => null, pending: store, onResume: (_, job) => resumed = job)));
     final banner = find.textContaining('2 trang đang xử lý dở');
     await settle(tester, () => banner.evaluate().isNotEmpty);
     expect(banner, findsOneWidget);
@@ -46,9 +47,22 @@ void main() {
     await settle(tester, () => resumed != null);
     expect(resumed?.pages.map((p) => p.name), ['a.png', 'b.png']);
 
+    expect(find.text('Quét tài liệu'), findsOneWidget, reason: 'nothing was saved: stay on the scan tab');
     await tester.tap(find.text('Bỏ'));
     await settle(tester, () => find.text('Tiếp tục xử lý').evaluate().isEmpty);
     expect(find.text('Tiếp tục xử lý'), findsNothing);
     expect(await tester.runAsync(store.load), isNull);
+  });
+
+  testWidgets('a saved scan returns to the library, where it is listed', (tester) async {
+    final store = PendingStore(root: root);
+    await tester.runAsync(() => store.start([PageImage(flow.pageBytes, 'image/png', 'a.png')]));
+    await tester.pumpWidget(MaterialApp(
+        home: CaptureScreen(onSubmit: (_, __) => null, pending: store, onResume: (_, __) => JobScreen.savedResult)));
+    await settle(tester, () => find.text('Tiếp tục xử lý').evaluate().isNotEmpty);
+    await tester.tap(find.text('Tiếp tục xử lý'));
+    await settle(tester, () => find.text('Tài liệu đã lưu').evaluate().isNotEmpty);
+    expect(find.text('Tài liệu đã lưu'), findsOneWidget);
+    await settle(tester); // let the reload finish reading before the folder is deleted
   });
 }
