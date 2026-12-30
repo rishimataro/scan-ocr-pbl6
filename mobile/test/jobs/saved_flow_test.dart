@@ -114,4 +114,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chọn định dạng'), findsOneWidget);
   });
+
+  Future<List<Object?>> finishScan(WidgetTester tester, _Picker store) async {
+    final results = <Object?>[];
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) => TextButton(
+      onPressed: () async => results.add(await Navigator.of(context).push<Object>(MaterialPageRoute(
+        builder: (_) => JobScreen(
+          repository: flow.repo(flow.fakeServer(processStates: flow.doneStates, seen: [])), store: store, pages: pages)))),
+      child: const Text('scan'),
+    ))));
+    await tester.tap(find.text('scan'));
+    await tester.pumpAndSettle();
+    return results;
+  }
+
+  testWidgets('Leaving an unsaved result asks first; saving there returns to the library', (tester) async {
+    final store = _Picker();
+    final results = await finishScan(tester, store);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(results, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'Lưu tài liệu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu trên thiết bị'));
+    await tester.pumpAndSettle();
+    expect(store.local, isNotNull);
+    expect(results, [JobScreen.savedResult]);
+  });
+
+  testWidgets('An unsaved result can still be dropped on purpose', (tester) async {
+    final store = _Picker();
+    final results = await finishScan(tester, store);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Không lưu'));
+    await tester.pumpAndSettle();
+    expect(store.local, isNull);
+    expect(results, [null]);
+  });
+
+  testWidgets('A cancelled title keeps the result on screen', (tester) async {
+    final results = await finishScan(tester, _Picker());
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Lưu tài liệu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hủy'));
+    await tester.pumpAndSettle();
+    expect(results, isEmpty);
+    expect(find.text('Hoàn tất xử lý'), findsOneWidget);
+  });
 }

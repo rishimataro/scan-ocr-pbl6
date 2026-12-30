@@ -7,14 +7,16 @@ import '../crop/crop_editor_screen.dart';
 import '../crop/crop_pipeline.dart';
 import '../documents/document_screen.dart';
 import '../jobs/job_repository.dart';
+import '../jobs/job_screen.dart';
 import '../jobs/pending_job.dart';
 import '../library/library_screen.dart';
 import '../library/scan_store.dart';
 import '../theme/app_theme.dart';
 import 'live_capture_screen.dart';
 
-typedef OpenJob = FutureOr<void> Function(BuildContext context, List<PageImage> pages);
-typedef ResumeJob = FutureOr<void> Function(BuildContext context, PendingJob job);
+/// Both give back the result of the job screen.
+typedef OpenJob = FutureOr<Object?> Function(BuildContext context, List<PageImage> pages);
+typedef ResumeJob = FutureOr<Object?> Function(BuildContext context, PendingJob job);
 
 enum ScanMode { single, batch, gallery }
 
@@ -61,11 +63,16 @@ class _CaptureScreenState extends State<CaptureScreen> {
     if (job == null || _busy) return;
     setState(() => _busy = true);
     try {
-      await widget.onResume?.call(context, job);
+      _showSaved(await widget.onResume?.call(context, job));
     } finally {
       if (mounted) setState(() => _busy = false);
       await _loadPending();
     }
+  }
+
+  /// A document saved from this scan is shown where it now lives.
+  void _showSaved(Object? result) {
+    if (mounted && result == JobScreen.savedResult) setState(() => _library = true);
   }
 
   Future<void> _dropPending() async {
@@ -145,7 +152,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
           final picked = await _gallery();
           if (mounted && picked != null) pages = await _review([picked]);
       }
-      if (mounted && pages != null && pages.isNotEmpty) await widget.onSubmit(context, pages);
+      if (mounted && pages != null && pages.isNotEmpty) _showSaved(await widget.onSubmit(context, pages));
       await _loadPending();
     } on Exception {
       if (mounted) {

@@ -73,7 +73,7 @@ void main() {
       tokens: SecureTokenStore(),
     );
     await tester.pumpWidget(MaterialApp(
-        home: CaptureScreen(onSubmit: (_, __) {}, onScanStart: api.wake, picker: NoPicture())));
+        home: CaptureScreen(onSubmit: (_, __) => null, onScanStart: api.wake, picker: NoPicture())));
     await tester.pumpAndSettle();
     expect(asked, isEmpty);
     await tester.tap(find.text('Chọn ảnh'));

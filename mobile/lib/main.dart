@@ -27,7 +27,7 @@ class DocScanApp extends StatelessWidget {
   const DocScanApp({super.key, required this.api});
   final ScanApi api;
 
-  Future<void> _open(
+  Future<Object?> _open(
     BuildContext context,
     ScanStore store,
     List<PageImage> pages, {
@@ -54,7 +54,7 @@ class DocScanApp extends StatelessWidget {
     } on FileSystemException {
       pending = null;                               // no room to keep it: process without resume support
     }
-    if (!context.mounted) return;
+    if (!context.mounted) return null;
     final repository = JobRepository(api: api, save: stage,
         checkpoint: pending?.update);
     if (resume != null) repository.restore(resume.snapshot);
@@ -84,6 +84,7 @@ class DocScanApp extends StatelessWidget {
         await directory.delete(recursive: true);
       }
     }
+    return result;
   }
 
   @override
